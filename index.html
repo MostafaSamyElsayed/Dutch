@@ -2710,6 +2710,7 @@ const DEFAULT_STATE = {
   vocab: {},           // key -> {box, seen, right, wrong}
   custom: [],          // [{id, theme, a, n, en, ex}]
   oef: {},             // 't1:4' -> true
+  practice: {},        // practice item id -> {ok, tries, last}
   verbsDone: {},       // verb id -> true
   drafts: {},          // theme id -> text
   logs: [],            // [{date, thema, mins, note}]
@@ -2750,7 +2751,7 @@ function loadState() {
   const raw = readRaw();
   if (raw) { try { parsed = JSON.parse(raw); } catch (e) { parsed = null; } }
   const s = Object.assign({}, DEFAULT_STATE, parsed || {});
-  ['listened','shadowed','confidence','notes','vocab','oef','drafts','days','verbsDone'].forEach(k => {
+  ['listened','shadowed','confidence','notes','vocab','oef','practice','drafts','days','verbsDone'].forEach(k => {
     if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
   });
   ['custom','logs'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
@@ -2979,7 +2980,7 @@ function speak(text) {
 function fullWord(w) { return (w.a === 'de' || w.a === 'het') ? w.a + ' ' + w.n : w.n; }
 
 /* ---------- navigation ---------- */
-const VIEWS = ['today','thema','review','words','audio','verbs','grammar','progress'];
+const VIEWS = ['today','thema','review','words','oefenen','audio','verbs','grammar','progress'];
 let view = 'today';
 let themaId = 1;
 let themaTab = 'teksten';
@@ -3014,6 +3015,7 @@ function paintChrome() {
     navItem('today', 'clock', 'Vandaag', ''),
     navItem('review', 'brain', 'Herhalen', due ? String(due) : ''),
     navItem('words', 'layers', 'Woorden', String(words().length)),
+    navItem('oefenen', 'pen', 'Oefenen', ''),
     navItem('audio', 'headphones', 'Luisteren (54)', ''),
     navItem('verbs', 'chart', 'Werkwoorden', String(IRREGULAR_VERBS.length)),
     navItem('grammar', 'book', 'Grammatica', ''),
@@ -3757,6 +3759,206 @@ VIEW_RENDER.progress = function () {
   '</div>';
 };
 /* ============================================================
+   OEFENEN — extra practice we wrote for each theme.
+   Four kinds: gap (fill the gap), order (word order), dehet (de or het),
+   short (short answer). Every item carries its answer and a short
+   English explanation of why the answer is right.
+   ============================================================ */
+const OEFEN = [{"k":"gap","id":"t1g1","t":1,"q":"Ik ___ in Utrecht.","opts":["woon","woont","wonen"],"a":"woon","why":"With ik the verb takes the stem alone: ik woon."},{"k":"gap","id":"t1g2","t":1,"q":"Hoe ___ u?","opts":["heet","heten","heette"],"a":"heet","why":"With u the verb takes stem + t: u heet."},{"k":"gap","id":"t1g3","t":1,"q":"Wij ___ uit Egypte.","opts":["kom","komt","komen"],"a":"komen","why":"With wij the verb takes the plural form: wij komen."},{"k":"gap","id":"t1g4","t":1,"q":"Zij ___ 28 jaar.","opts":["is","bent","zijn"],"a":"is","why":"Zij means she here, so the verb is is."},{"k":"order","id":"t1o1","t":1,"words":["heet","Ik","Sam"],"a":"Ik heet Sam.","why":"In a statement the subject comes first, then the verb."},{"k":"order","id":"t1o2","t":1,"words":["woon","Waar","je"],"a":"Waar woon je?","why":"In a question the verb comes before the subject."},{"k":"order","id":"t1o3","t":1,"words":["kom","Ik","uit","Egypte"],"a":"Ik kom uit Egypte.","why":"Country with uit: Ik kom uit Egypte."},{"k":"dehet","id":"t1d1","t":1,"n":"naam","a":"de","why":"naam is a de-word: de naam."},{"k":"dehet","id":"t1d2","t":1,"n":"adres","a":"het","why":"adres is a het-word: het adres."},{"k":"dehet","id":"t1d3","t":1,"n":"telefoonnummer","a":"het","why":"nummer is a het-word, and so is telefoonnummer: het telefoonnummer."},{"k":"short","id":"t1s1","t":1,"q":"Je heet Sam en je woont in Leiden. Waar woon je?","a":["ik woon in leiden","in leiden","leiden"],"model":"Ik woon in Leiden.","why":"Answer with the place: Ik woon in Leiden."},{"k":"short","id":"t1s2","t":1,"q":"Je hebt om drie uur een afspraak. Hoe laat heb je een afspraak?","a":["om drie uur","drie uur","om 3 uur","3 uur"],"model":"Ik heb om drie uur een afspraak.","why":"Time answers start with om: om drie uur."},{"k":"gap","id":"t2g1","t":2,"q":"Wij ___ een feest.","opts":["geven","geeft","geef"],"a":"geven","why":"With wij the verb takes the plural form: wij geven."},{"k":"gap","id":"t2g2","t":2,"q":"Hij ___ morgen 30 jaar.","opts":["wordt","worden","werd"],"a":"wordt","why":"With hij the verb takes stem + t: hij wordt."},{"k":"gap","id":"t2g3","t":2,"q":"Ik ___ een cadeau voor mijn moeder.","opts":["koop","koopt","kopen"],"a":"koop","why":"With ik the verb takes the stem alone: ik koop."},{"k":"gap","id":"t2g4","t":2,"q":"Zij ___ twee kinderen.","opts":["heeft","hebben","hebt"],"a":"heeft","why":"Zij means she here, so the verb is heeft."},{"k":"order","id":"t2o1","t":2,"words":["geef","Ik","een","feest"],"a":"Ik geef een feest.","why":"Subject, then verb, then the rest: Ik geef een feest."},{"k":"order","id":"t2o2","t":2,"words":["is","Wanneer","je","verjaardag"],"a":"Wanneer is je verjaardag?","why":"Question word first, then the verb, then the subject."},{"k":"order","id":"t2o3","t":2,"words":["eten","Wij","taart"],"a":"Wij eten taart.","why":"Wij takes the plural verb eten."},{"k":"dehet","id":"t2d1","t":2,"n":"feest","a":"het","why":"feest is a het-word: het feest."},{"k":"dehet","id":"t2d2","t":2,"n":"cadeau","a":"het","why":"cadeau is a het-word: het cadeau."},{"k":"dehet","id":"t2d3","t":2,"n":"verjaardag","a":"de","why":"verjaardag is a de-word: de verjaardag."},{"k":"short","id":"t2s1","t":2,"q":"Je verjaardag is op 5 mei. Wanneer is je verjaardag?","a":["op 5 mei","5 mei","op vijf mei","vijf mei"],"model":"Mijn verjaardag is op 5 mei.","why":"A date answers with op: op 5 mei."},{"k":"short","id":"t2s2","t":2,"q":"Je hebt twee broers. Hoeveel broers heb je?","a":["twee","twee broers","ik heb twee broers","2","2 broers"],"model":"Ik heb twee broers.","why":"The number is the answer: twee."},{"k":"gap","id":"t3g1","t":3,"q":"Ik ___ brood bij de bakker.","opts":["koop","koopt","kopen"],"a":"koop","why":"With ik the verb takes the stem alone: ik koop."},{"k":"gap","id":"t3g2","t":3,"q":"Hoeveel ___ deze appels?","opts":["kost","kosten","kostte"],"a":"kosten","why":"The subject appels is plural, so the verb is kosten."},{"k":"gap","id":"t3g3","t":3,"q":"Wij ___ naar de supermarkt.","opts":["gaan","gaat","ga"],"a":"gaan","why":"With wij the verb takes the plural form: wij gaan."},{"k":"gap","id":"t3g4","t":3,"q":"Hij ___ een kilo kaas.","opts":["neemt","nemen","neem"],"a":"neemt","why":"With hij the verb takes stem + t: hij neemt."},{"k":"order","id":"t3o1","t":3,"words":["wil","Ik","een","kilo","kaas"],"a":"Ik wil een kilo kaas.","why":"The modal wil comes next to the subject, the rest follows."},{"k":"order","id":"t3o2","t":3,"words":["kost","Hoeveel","dat"],"a":"Hoeveel kost dat?","why":"Question word first, then the verb, then dat."},{"k":"order","id":"t3o3","t":3,"words":["betalen","Wij","bij","de","kassa"],"a":"Wij betalen bij de kassa.","why":"Wij takes the plural verb betalen."},{"k":"dehet","id":"t3d1","t":3,"n":"brood","a":"het","why":"brood is a het-word: het brood."},{"k":"dehet","id":"t3d2","t":3,"n":"melk","a":"de","why":"melk is a de-word: de melk."},{"k":"dehet","id":"t3d3","t":3,"n":"winkel","a":"de","why":"winkel is a de-word: de winkel."},{"k":"short","id":"t3s1","t":3,"q":"Een kilo appels kost twee euro. Hoeveel kosten de appels?","a":["twee euro","2 euro","twee","2"],"model":"De appels kosten twee euro.","why":"The price is the answer: twee euro."},{"k":"short","id":"t3s2","t":3,"q":"Je wilt een kilo kaas kopen. Wat zeg je in de winkel?","a":["ik wil graag een kilo kaas","een kilo kaas graag","mag ik een kilo kaas","ik wil een kilo kaas"],"model":"Ik wil graag een kilo kaas.","why":"Ik wil graag ... is the polite way to ask for something."},{"k":"gap","id":"t4g1","t":4,"q":"Ik ___ met de fiets naar mijn werk.","opts":["ga","gaat","gaan"],"a":"ga","why":"With ik the verb takes the stem alone: ik ga."},{"k":"gap","id":"t4g2","t":4,"q":"De trein ___ om acht uur.","opts":["vertrekt","vertrekken","vertrok"],"a":"vertrekt","why":"De trein is singular, so the verb is vertrekt."},{"k":"gap","id":"t4g3","t":4,"q":"Wij ___ met de bus naar de stad.","opts":["gaan","gaat","ga"],"a":"gaan","why":"With wij the verb takes the plural form: wij gaan."},{"k":"gap","id":"t4g4","t":4,"q":"Hij ___ in Amsterdam.","opts":["woont","woon","wonen"],"a":"woont","why":"With hij the verb takes stem + t: hij woont."},{"k":"order","id":"t4o1","t":4,"words":["trein","De","komt","om","negen","uur"],"a":"De trein komt om negen uur.","why":"Subject, then verb, then the time."},{"k":"order","id":"t4o2","t":4,"words":["ga","Hoe","je","naar","school"],"a":"Hoe ga je naar school?","why":"Question word first, then the verb, then the subject."},{"k":"order","id":"t4o3","t":4,"words":["reis","Ik","graag","met","de","trein"],"a":"Ik reis graag met de trein.","why":"Graag comes after the verb."},{"k":"dehet","id":"t4d1","t":4,"n":"trein","a":"de","why":"trein is a de-word: de trein."},{"k":"dehet","id":"t4d2","t":4,"n":"station","a":"het","why":"station is a het-word: het station."},{"k":"dehet","id":"t4d3","t":4,"n":"fiets","a":"de","why":"fiets is a de-word: de fiets."},{"k":"short","id":"t4s1","t":4,"q":"Je gaat met de bus naar je werk. Hoe ga je naar je werk?","a":["met de bus","ik ga met de bus","de bus"],"model":"Ik ga met de bus.","why":"Transport goes with met: met de bus."},{"k":"short","id":"t4s2","t":4,"q":"De trein vertrekt om 8 uur. Hoe laat vertrekt de trein?","a":["om 8 uur","8 uur","om acht uur","acht uur"],"model":"De trein vertrekt om acht uur.","why":"Time answers start with om: om acht uur."},{"k":"gap","id":"t5g1","t":5,"q":"Ik ___ graag voetbal.","opts":["speel","speelt","spelen"],"a":"speel","why":"With ik the verb takes the stem alone: ik speel."},{"k":"gap","id":"t5g2","t":5,"q":"Wij ___ in het weekend naar de film.","opts":["gaan","gaat","ga"],"a":"gaan","why":"With wij the verb takes the plural form: wij gaan."},{"k":"gap","id":"t5g3","t":5,"q":"Zij ___ elke dag een boek.","opts":["leest","lezen","las"],"a":"leest","why":"Zij means she here, so the verb is leest."},{"k":"gap","id":"t5g4","t":5,"q":"Hij ___ graag naar muziek.","opts":["luistert","luisteren","luister"],"a":"luistert","why":"With hij the verb takes stem + t: hij luistert."},{"k":"order","id":"t5o1","t":5,"words":["speel","Ik","graag","tennis"],"a":"Ik speel graag tennis.","why":"Graag comes straight after the verb."},{"k":"order","id":"t5o2","t":5,"words":["doe","Wat","je","in","je","vrije","tijd"],"a":"Wat doe je in je vrije tijd?","why":"Question word first, then the verb, then the subject."},{"k":"order","id":"t5o3","t":5,"words":["gaan","Wij","zaterdag","naar","de","film"],"a":"Wij gaan zaterdag naar de film.","why":"Time comes before the place."},{"k":"dehet","id":"t5d1","t":5,"n":"film","a":"de","why":"film is a de-word: de film."},{"k":"dehet","id":"t5d2","t":5,"n":"boek","a":"het","why":"boek is a het-word: het boek."},{"k":"dehet","id":"t5d3","t":5,"n":"muziek","a":"de","why":"muziek is a de-word: de muziek."},{"k":"short","id":"t5s1","t":5,"q":"Je speelt graag tennis. Wat doe je in je vrije tijd?","a":["ik speel tennis","tennis","ik speel graag tennis"],"model":"Ik speel graag tennis.","why":"Say what you do: Ik speel graag tennis."},{"k":"short","id":"t5s2","t":5,"q":"Je leest elke avond een boek. Wanneer lees je?","a":["elke avond","in de avond","ik lees elke avond"],"model":"Ik lees elke avond.","why":"Elke avond means every evening."},{"k":"gap","id":"t6g1","t":6,"q":"Wij ___ een huis in Utrecht.","opts":["hebben","heeft","heb"],"a":"hebben","why":"With wij the verb takes the plural form: wij hebben."},{"k":"gap","id":"t6g2","t":6,"q":"De keuken ___ klein.","opts":["is","zijn","bent"],"a":"is","why":"De keuken is singular, so the verb is is."},{"k":"gap","id":"t6g3","t":6,"q":"Ik ___ in een flat.","opts":["woon","woont","wonen"],"a":"woon","why":"With ik the verb takes the stem alone: ik woon."},{"k":"gap","id":"t6g4","t":6,"q":"Er ___ twee slaapkamers in het huis.","opts":["zijn","is","bent"],"a":"zijn","why":"Er is followed by the plural: er zijn twee slaapkamers."},{"k":"order","id":"t6o1","t":6,"words":["huis","Het","heeft","een","tuin"],"a":"Het huis heeft een tuin.","why":"Subject, then verb, then what it has."},{"k":"order","id":"t6o2","t":6,"words":["woon","Waar","je"],"a":"Waar woon je?","why":"In a question the verb comes before the subject."},{"k":"order","id":"t6o3","t":6,"words":["zit","Ik","in","de","woonkamer"],"a":"Ik zit in de woonkamer.","why":"Subject, then verb, then the place."},{"k":"dehet","id":"t6d1","t":6,"n":"huis","a":"het","why":"huis is a het-word: het huis."},{"k":"dehet","id":"t6d2","t":6,"n":"keuken","a":"de","why":"keuken is a de-word: de keuken."},{"k":"dehet","id":"t6d3","t":6,"n":"raam","a":"het","why":"raam is a het-word: het raam."},{"k":"short","id":"t6s1","t":6,"q":"Je woont in een flat met twee kamers. Hoeveel kamers heeft je flat?","a":["twee","twee kamers","2","2 kamers"],"model":"Mijn flat heeft twee kamers.","why":"The number is the answer: twee kamers."},{"k":"short","id":"t6s2","t":6,"q":"Je woont in Rotterdam. Waar woon je?","a":["in rotterdam","rotterdam","ik woon in rotterdam"],"model":"Ik woon in Rotterdam.","why":"Answer with the place: Ik woon in Rotterdam."},{"k":"gap","id":"t7g1","t":7,"q":"Ik ___ me niet lekker.","opts":["voel","voelt","voelen"],"a":"voel","why":"With ik the verb takes the stem alone: ik voel."},{"k":"gap","id":"t7g2","t":7,"q":"Hij ___ naar de dokter.","opts":["gaat","gaan","ga"],"a":"gaat","why":"With hij the verb takes stem + t: hij gaat."},{"k":"gap","id":"t7g3","t":7,"q":"Wij ___ veel water.","opts":["drinken","drinkt","drink"],"a":"drinken","why":"With wij the verb takes the plural form: wij drinken."},{"k":"gap","id":"t7g4","t":7,"q":"Zij ___ hoofdpijn.","opts":["heeft","hebben","heb"],"a":"heeft","why":"Zij means she here, so the verb is heeft."},{"k":"order","id":"t7o1","t":7,"words":["heb","Ik","pijn","aan","mijn","hoofd"],"a":"Ik heb pijn aan mijn hoofd.","why":"Pijn aan + body part: Ik heb pijn aan mijn hoofd."},{"k":"order","id":"t7o2","t":7,"words":["heb","Waar","je","pijn"],"a":"Waar heb je pijn?","why":"Question word first, then the verb, then the subject."},{"k":"order","id":"t7o3","t":7,"words":["moet","Ik","naar","de","dokter"],"a":"Ik moet naar de dokter.","why":"Moet comes right after the subject, then the infinitive is understood from naar de dokter."},{"k":"dehet","id":"t7d1","t":7,"n":"dokter","a":"de","why":"dokter is a de-word: de dokter."},{"k":"dehet","id":"t7d2","t":7,"n":"hoofd","a":"het","why":"hoofd is a het-word: het hoofd."},{"k":"dehet","id":"t7d3","t":7,"n":"medicijn","a":"het","why":"medicijn is a het-word: het medicijn."},{"k":"short","id":"t7s1","t":7,"q":"Je hebt pijn aan je hoofd. Waar heb je pijn?","a":["aan mijn hoofd","mijn hoofd","hoofd"],"model":"Ik heb pijn aan mijn hoofd.","why":"Name the body part: aan mijn hoofd."},{"k":"short","id":"t7s2","t":7,"q":"Je moet om 10 uur bij de dokter zijn. Hoe laat moet je bij de dokter zijn?","a":["om 10 uur","10 uur","om tien uur","tien uur"],"model":"Ik moet om tien uur bij de dokter zijn.","why":"Time answers start with om: om tien uur."},{"k":"gap","id":"t8g1","t":8,"q":"Hij ___ blauwe ogen.","opts":["heeft","hebben","heb"],"a":"heeft","why":"With hij the verb takes stem + t: hij heeft."},{"k":"gap","id":"t8g2","t":8,"q":"Mijn broer ___ heel lang.","opts":["is","bent","zijn"],"a":"is","why":"Mijn broer is singular, so the verb is is."},{"k":"gap","id":"t8g3","t":8,"q":"Wij ___ allebei bruin haar.","opts":["hebben","heeft","heb"],"a":"hebben","why":"With wij the verb takes the plural form: wij hebben."},{"k":"gap","id":"t8g4","t":8,"q":"Hij ___ graag nieuwe mensen.","opts":["ontmoet","ontmoeten","ontmoette"],"a":"ontmoet","why":"With hij the verb takes stem + t, and ontmoeten already ends in t: hij ontmoet."},{"k":"order","id":"t8o1","t":8,"words":["heeft","Zij","lang","haar"],"a":"Zij heeft lang haar.","why":"Subject, then verb, then what she has."},{"k":"order","id":"t8o2","t":8,"words":["ziet","Hoe","hij","eruit"],"a":"Hoe ziet hij eruit?","why":"Uitzien splits: ziet ... eruit, with the question word first."},{"k":"order","id":"t8o3","t":8,"words":["is","Mijn","broer","heel","aardig"],"a":"Mijn broer is heel aardig.","why":"Subject first, then the verb is, then the description."},{"k":"dehet","id":"t8d1","t":8,"n":"neus","a":"de","why":"neus is a de-word: de neus."},{"k":"dehet","id":"t8d2","t":8,"n":"gezicht","a":"het","why":"gezicht is a het-word: het gezicht."},{"k":"dehet","id":"t8d3","t":8,"n":"haar","a":"het","why":"haar meaning hair is a het-word: het haar."},{"k":"short","id":"t8s1","t":8,"q":"Je hebt bruin haar. Welke kleur haar heb je?","a":["bruin","bruin haar","ik heb bruin haar"],"model":"Ik heb bruin haar.","why":"The colour is the answer: bruin."},{"k":"short","id":"t8s2","t":8,"q":"Je bent vriendelijk en rustig. Hoe ben je?","a":["vriendelijk en rustig","vriendelijk","rustig"],"model":"Ik ben vriendelijk en rustig.","why":"Name the two qualities: vriendelijk en rustig."},{"k":"gap","id":"t9g1","t":9,"q":"Ik ___ als leraar.","opts":["werk","werkt","werken"],"a":"werk","why":"With ik the verb takes the stem alone: ik werk."},{"k":"gap","id":"t9g2","t":9,"q":"Zij ___ Nederlands.","opts":["studeert","studeren","studeerde"],"a":"studeert","why":"Zij means she here, so the verb is studeert."},{"k":"gap","id":"t9g3","t":9,"q":"Wij ___ om negen uur een vergadering.","opts":["hebben","heeft","heb"],"a":"hebben","why":"With wij the verb takes the plural form: wij hebben."},{"k":"gap","id":"t9g4","t":9,"q":"Hij ___ op kantoor.","opts":["werkt","werk","werken"],"a":"werkt","why":"With hij the verb takes stem + t: hij werkt."},{"k":"order","id":"t9o1","t":9,"words":["werk","Ik","in","een","ziekenhuis"],"a":"Ik werk in een ziekenhuis.","why":"Subject, then verb, then the place."},{"k":"order","id":"t9o2","t":9,"words":["doe","Wat","je","voor","werk"],"a":"Wat doe je voor werk?","why":"Wat doe je voor werk? is the fixed way to ask about a job."},{"k":"order","id":"t9o3","t":9,"words":["studeert","Zij","aan","de","universiteit"],"a":"Zij studeert aan de universiteit.","why":"Studeren aan + place: aan de universiteit."},{"k":"dehet","id":"t9d1","t":9,"n":"baan","a":"de","why":"baan is a de-word: de baan."},{"k":"dehet","id":"t9d2","t":9,"n":"kantoor","a":"het","why":"kantoor is a het-word: het kantoor."},{"k":"dehet","id":"t9d3","t":9,"n":"opleiding","a":"de","why":"Words ending in -ing are de-words: de opleiding."},{"k":"short","id":"t9s1","t":9,"q":"Je werkt als leraar. Wat doe je voor werk?","a":["ik ben leraar","leraar","ik werk als leraar"],"model":"Ik werk als leraar.","why":"Answer with als + the job: als leraar."},{"k":"short","id":"t9s2","t":9,"q":"Je studeert Nederlands aan de universiteit. Wat studeer je?","a":["nederlands","ik studeer nederlands"],"model":"Ik studeer Nederlands.","why":"The subject you study is the answer: Nederlands."},{"k":"gap","id":"t10g1","t":10,"q":"Gisteren ___ ik thuis.","opts":["was","waren","ben"],"a":"was","why":"The past of zijn with ik is was: gisteren was ik thuis."},{"k":"gap","id":"t10g2","t":10,"q":"Vorig jaar ___ wij in Egypte.","opts":["woonden","woonde","wonen"],"a":"woonden","why":"The past plural of wonen is woonden: wij woonden."},{"k":"gap","id":"t10g3","t":10,"q":"Ik ___ gisteren een boek.","opts":["las","lees","lezen"],"a":"las","why":"The past of lezen with ik is las: ik las."},{"k":"gap","id":"t10g4","t":10,"q":"Morgen ___ ik naar Amsterdam.","opts":["ga","ging","gaat"],"a":"ga","why":"Morgen is the future, so the present ga is used: morgen ga ik."},{"k":"order","id":"t10o1","t":10,"words":["was","Ik","gisteren","thuis"],"a":"Ik was gisteren thuis.","why":"Subject, then verb, then the time, then the place."},{"k":"order","id":"t10o2","t":10,"words":["woonden","Wij","vorig","jaar","in","Caïro"],"a":"Wij woonden vorig jaar in Caïro.","why":"Time comes before the place."},{"k":"order","id":"t10o3","t":10,"words":["ga","Volgend","jaar","ik","naar","Nederland"],"a":"Volgend jaar ga ik naar Nederland.","why":"When the sentence opens with time, the verb comes before the subject: volgend jaar ga ik."},{"k":"dehet","id":"t10d1","t":10,"n":"jaar","a":"het","why":"jaar is a het-word: het jaar."},{"k":"dehet","id":"t10d2","t":10,"n":"week","a":"de","why":"week is a de-word: de week."},{"k":"dehet","id":"t10d3","t":10,"n":"verleden","a":"het","why":"verleden is a het-word: het verleden."},{"k":"short","id":"t10s1","t":10,"q":"Je was gisteren thuis. Waar was je gisteren?","a":["thuis","ik was thuis","gisteren thuis"],"model":"Ik was gisteren thuis.","why":"The place is the answer: thuis."},{"k":"short","id":"t10s2","t":10,"q":"Je gaat volgend jaar naar Nederland. Wanneer ga je naar Nederland?","a":["volgend jaar","ik ga volgend jaar","naar nederland volgend jaar"],"model":"Ik ga volgend jaar naar Nederland.","why":"Time answers can start with the time itself: volgend jaar."}];
+
+let prac = { on: false, theme: 1, items: [], i: 0, answered: false, ok: false, picked: null, order: [], bank: [], typed: '', done: false };
+
+function pracNorm(s) {
+  return String(s || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function pracSame(user, accepted) {
+  const u = pracNorm(user);
+  if (!u) return false;
+  const uw = u.split(' ');
+  return accepted.some(a => {
+    const n = pracNorm(a);
+    if (!n) return false;
+    if (n === u) return true;
+    const aw = n.split(' ');
+    return aw.every(w => uw.indexOf(w) >= 0);
+  });
+}
+function pracScore() {
+  let ok = 0, seen = 0;
+  OEFEN.forEach(it => {
+    const r = state.practice && state.practice[it.id];
+    if (r) { seen++; if (r.ok) ok++; }
+  });
+  return { ok: ok, seen: seen, total: OEFEN.length };
+}
+function pracThemeScore(theme) {
+  let ok = 0, seen = 0, total = 0;
+  OEFEN.forEach(it => {
+    if (it.t !== Number(theme)) return;
+    total++;
+    const r = state.practice && state.practice[it.id];
+    if (r) { seen++; if (r.ok) ok++; }
+  });
+  return { ok: ok, seen: seen, total: total };
+}
+function pracStart(theme) {
+  prac.on = true;
+  prac.theme = Number(theme);
+  prac.items = OEFEN.filter(it => it.t === prac.theme);
+  prac.i = 0;
+  prac.done = false;
+  pracLoad();
+  render();
+}
+function pracLoad() {
+  const it = prac.items[prac.i];
+  prac.answered = false; prac.ok = false; prac.picked = null; prac.typed = '';
+  prac.order = [];
+  prac.bank = it && it.k === 'order' ? it.words.map((w, i) => ({ w: w, i: i, used: false })) : [];
+}
+function pracRecord(ok) {
+  const it = prac.items[prac.i];
+  if (!it) return;
+  if (!state.practice || typeof state.practice !== 'object') state.practice = {};
+  const prev = state.practice[it.id] || { ok: false, tries: 0 };
+  state.practice[it.id] = { ok: !!(prev.ok || ok), tries: (prev.tries || 0) + 1, last: Date.now() };
+  markDay();
+  save(true);
+}
+function pracNext() {
+  if (prac.i + 1 >= prac.items.length) { prac.done = true; render(); return; }
+  prac.i++;
+  pracLoad();
+  render();
+}
+function pracStop() { prac.on = false; prac.done = false; render(); }
+
+/* ---------- pieces ---------- */
+function pracFeedback(it) {
+  const good = prac.ok;
+  return '<div class="card pad-sm" style="border-color:' + (good ? 'rgba(21,128,61,.45)' : 'rgba(185,28,28,.35)') + ';background:' + (good ? '#F7FDF9' : '#FEF6F6') + '">' +
+    '<div class="bold" style="color:' + (good ? 'var(--green)' : '#B91C1C') + '">' + (good ? 'Goed.' : 'Niet goed.') + '</div>' +
+    (!good ? '<div class="small mt8">Het antwoord is: <b>' + esc(pracCorrectText(it)) + '</b></div>' : '') +
+    '<div class="tiny muted mt8">' + esc(it.why) + '</div>' +
+    '</div>' +
+    '<button class="btn btn-primary" data-act="oef-next">' + (prac.i + 1 >= prac.items.length ? 'Klaar' : 'Volgende') + '</button>';
+}
+function pracCorrectText(it) {
+  if (it.k === 'order') return it.a;
+  if (it.k === 'short') return it.model;
+  if (it.k === 'dehet') return it.a + ' ' + it.n;
+  return it.a;
+}
+function pracGapSentence(it) {
+  const parts = String(it.q).split('___');
+  const shown = prac.answered ? it.a : '\u00a0';
+  const left = parts[0].replace(/\s+$/, '');
+  const right = (parts[1] || '').replace(/^\s+/, '');
+  return esc(left) + ' <span style="display:inline-block;min-width:64px;border-bottom:2px solid var(--tulip);text-align:center;font-weight:800;color:' + (prac.answered ? 'var(--green)' : 'var(--muted)') + '">' + esc(shown) + '</span> ' + esc(right);
+}
+
+VIEW_RENDER.oefenen = function () {
+  if (prac.on) return pracSession();
+  const s = pracScore();
+  return '<div class="stack">' +
+    '<div><h1>Oefenen</h1><p class="small muted">Extra oefeningen bij elk thema. Twaalf per thema, in vier soorten: invullen, woordvolgorde, de of het, en een kort antwoord.</p></div>' +
+    '<div class="card pad-sm">' +
+      '<div class="row-between"><div class="bold">' + s.ok + ' van ' + s.total + ' goed</div>' +
+      '<div class="tiny muted">' + s.seen + ' gedaan</div></div>' +
+      bar(Math.round(s.ok / Math.max(1, s.total) * 100)) +
+    '</div>' +
+    '<div class="stack-sm">' +
+      THEMAS.map(t => {
+        const ts = pracThemeScore(t.id);
+        return '<div class="card pad-sm">' +
+          '<div class="row-between" style="gap:10px;align-items:center">' +
+            '<div style="min-width:0;flex:1 1 150px"><div class="bold">Thema ' + t.id + ' · ' + esc(t.title) + '</div>' +
+            '<div class="tiny muted">' + ts.ok + ' / ' + ts.total + ' goed' + (ts.seen && ts.seen < ts.total ? ' · ' + ts.seen + ' gedaan' : '') + '</div></div>' +
+            '<button class="btn btn-sm btn-primary" style="flex:0 0 auto" data-act="oef-start" data-theme="' + t.id + '">' + (ts.seen ? 'Verder' : 'Start') + '</button>' +
+          '</div>' +
+          bar(Math.round(ts.ok / Math.max(1, ts.total) * 100)) +
+        '</div>';
+      }).join('') +
+    '</div>' +
+  '</div>';
+};
+
+function pracSession() {
+  if (prac.done) {
+    const right = prac.items.filter(it => {
+      const r = state.practice && state.practice[it.id];
+      return r && r.ok;
+    }).length;
+    return '<div class="stack">' +
+      '<div class="card pad" style="text-align:center">' +
+        '<div class="tiny bold muted">THEMA ' + prac.theme + '</div>' +
+        '<h2 style="margin:6px 0">Klaar</h2>' +
+        '<p class="small muted">' + right + ' van ' + prac.items.length + ' goed in dit thema.</p>' +
+      '</div>' +
+      '<button class="btn btn-primary" data-act="oef-start" data-theme="' + prac.theme + '">Opnieuw</button>' +
+      '<button class="btn btn-line" data-act="oef-stop">Terug naar overzicht</button>' +
+    '</div>';
+  }
+  const it = prac.items[prac.i];
+  if (!it) return '<div class="card pad">Geen oefeningen.</div>';
+  const kinds = { gap: 'Invullen', order: 'Woordvolgorde', dehet: 'De of het', short: 'Kort antwoord' };
+  let body = '';
+  if (it.k === 'gap') {
+    body = '<div class="big-answer" style="font-size:1.05rem;line-height:1.5">' + pracGapSentence(it) + '</div>' +
+      '<div class="stack-sm mt12">' +
+        it.opts.map(o => {
+          let cls = 'btn btn-line';
+          if (prac.answered) {
+            if (o === it.a) cls = 'btn btn-green';
+            else if (o === prac.picked) cls = 'btn btn-line" style="border-color:#B91C1C;color:#B91C1C';
+          }
+          return '<button class="' + cls + '"' + (prac.answered ? ' disabled' : '') + ' data-act="oef-pick" data-v="' + esc(o) + '">' + esc(o) + '</button>';
+        }).join('') +
+      '</div>';
+  } else if (it.k === 'dehet') {
+    body = '<div style="text-align:center;padding:14px 0 6px"><div class="tiny bold muted">Kies het lidwoord</div>' +
+      '<div style="font-size:1.7rem;font-weight:800;margin-top:6px">' + esc(it.n) + '</div></div>' +
+      '<div class="grid g2 mt12">' +
+        ['de', 'het'].map(a => {
+          let cls = 'btn btn-line';
+          if (prac.answered) {
+            if (a === it.a) cls = 'btn btn-green';
+            else if (a === prac.picked) cls = 'btn btn-line" style="border-color:#B91C1C;color:#B91C1C';
+          }
+          return '<button class="' + cls + '"' + (prac.answered ? ' disabled' : '') + ' data-act="oef-pick" data-v="' + a + '">' + a + '</button>';
+        }).join('') +
+      '</div>';
+  } else if (it.k === 'order') {
+    const chosen = prac.order.map(x => '<button class="chip" style="font-size:.86rem;padding:7px 11px" data-act="oef-unword" data-i="' + x.i + '">' + esc(x.w) + '</button>').join(' ');
+    const left = prac.bank.filter(b => !b.used).map(b => '<button class="chip" style="font-size:.86rem;padding:7px 11px;background:#fff" data-act="oef-word" data-i="' + b.i + '">' + esc(b.w) + '</button>').join(' ');
+    body = '<div class="tiny bold muted">Zet de woorden in de goede volgorde</div>' +
+      '<div style="min-height:52px;border:1px dashed var(--line);border-radius:12px;padding:8px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+        (chosen || '<span class="tiny muted">Tik de woorden hieronder aan.</span>') + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">' + left + '</div>' +
+      (prac.answered ? '' : '<div class="row mt12" style="gap:8px">' +
+        '<button class="btn btn-primary" style="flex:1" data-act="oef-check-order"' + (prac.order.length === prac.bank.length ? '' : ' disabled') + '>Controleer</button>' +
+        '<button class="btn btn-line" data-act="oef-clear">Wissen</button></div>');
+  } else if (it.k === 'short') {
+    body = '<div class="tiny bold muted">Antwoord in het Nederlands</div>' +
+      '<p class="bold" style="font-size:1.02rem;margin:8px 0">' + esc(it.q) + '</p>' +
+      '<input type="text" id="pracIn" data-act="prac-in" autocomplete="off" autocapitalize="sentences" placeholder="Typ je antwoord" value="' + esc(prac.typed) + '"' + (prac.answered ? ' disabled' : '') + '>' +
+      (prac.answered ? '' : '<button class="btn btn-primary mt12" style="width:100%" data-act="oef-check-short">Controleer</button>');
+  }
+  return '<div class="stack">' +
+    '<div class="row-between"><button class="btn btn-sm btn-line" data-act="oef-stop">Stop</button>' +
+      '<div class="tiny bold muted">' + (prac.i + 1) + ' / ' + prac.items.length + ' · ' + pracThemeScore(prac.theme).ok + ' goed</div></div>' +
+    bar(Math.round((prac.i + (prac.answered ? 1 : 0)) / Math.max(1, prac.items.length) * 100)) +
+    '<div class="card pad">' +
+      '<div class="row-between" style="margin-bottom:6px"><span class="chip">' + kinds[it.k] + '</span><span class="chip">Thema ' + it.t + '</span></div>' +
+      body +
+    '</div>' +
+    (prac.answered ? pracFeedback(it) : '') +
+  '</div>';
+}
+/* ============================================================
    Interaction
    ============================================================ */
 let awArt = 'de';
@@ -3920,7 +4122,7 @@ function importFile(file) {
       toast('Dit lijkt geen De Opmaat-back-up'); return;
     }
     const merged = Object.assign({}, DEFAULT_STATE, obj);
-    ['listened','shadowed','confidence','notes','vocab','oef','drafts','days','verbsDone'].forEach(k => {
+    ['listened','shadowed','confidence','notes','vocab','oef','practice','drafts','days','verbsDone'].forEach(k => {
       if (!merged[k] || typeof merged[k] !== 'object' || Array.isArray(merged[k])) merged[k] = {};
     });
     ['custom','logs'].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
@@ -4082,6 +4284,56 @@ document.addEventListener('click', function (e) {
       if (wrap) wrap.querySelectorAll('.ans-key').forEach(x => x.classList.toggle('hide'));
       break;
     }
+    case 'oef-start': pracStart(d.theme); break;
+    case 'oef-stop': pracStop(); break;
+    case 'oef-next': pracNext(); break;
+    case 'oef-clear': prac.order = []; prac.bank.forEach(b => { b.used = false; }); render(); break;
+    case 'oef-word': {
+      const b = prac.bank.find(x => String(x.i) === String(d.i));
+      if (!b || b.used) break;
+      b.used = true; prac.order.push(b); render();
+      const el = document.getElementById('pracIn'); if (el) el.focus();
+      break;
+    }
+    case 'oef-unword': {
+      const at = prac.order.findIndex(x => String(x.i) === String(d.i));
+      if (at < 0) break;
+      const b = prac.order[at];
+      prac.bank.forEach(x => { if (x.i === b.i) x.used = false; });
+      prac.order.splice(at, 1); render();
+      break;
+    }
+    case 'oef-pick': {
+      if (prac.answered) break;
+      const it = prac.items[prac.i];
+      prac.picked = d.v;
+      prac.answered = true;
+      prac.ok = String(d.v) === String(it.a);
+      pracRecord(prac.ok);
+      render();
+      break;
+    }
+    case 'oef-check-order': {
+      if (prac.answered) break;
+      const it = prac.items[prac.i];
+      const said = prac.order.map(x => x.w).join(' ');
+      prac.answered = true;
+      prac.ok = pracNorm(said) === pracNorm(it.a);
+      pracRecord(prac.ok);
+      render();
+      break;
+    }
+    case 'oef-check-short': {
+      if (prac.answered) break;
+      const it = prac.items[prac.i];
+      const el = document.getElementById('pracIn');
+      prac.typed = el ? el.value : prac.typed;
+      prac.answered = true;
+      prac.ok = pracSame(prac.typed, it.a);
+      pracRecord(prac.ok);
+      render();
+      break;
+    }
     case 'oef': {
       const k = d.k;
       state.oef[k] = el.checked;
@@ -4173,6 +4425,8 @@ document.addEventListener('input', function (e) {
     saveSoon();
   } else if (act === 'word-q') {
     wordFilter.q = el.value; liveFilter(el.value);
+  } else if (act === 'prac-in') {
+    prac.typed = el.value;
   } else if (act === 'audio-q') {
     audioFilter.q = el.value; liveFilter(el.value);
   } else if (act === 'verb-q') {
@@ -4211,6 +4465,12 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') { closeModal(); closeSidebar(); }
   if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
     e.preventDefault(); openSearch();
+  }
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'pracIn') {
+    e.preventDefault();
+    const b = document.querySelector('[data-act="oef-check-short"]');
+    if (b) b.click();
+    return;
   }
   if (e.key === 'Enter' && $('#awN') && document.activeElement === $('#awN')) {
     e.preventDefault(); const en = $('#awEn'); if (en) en.focus();
