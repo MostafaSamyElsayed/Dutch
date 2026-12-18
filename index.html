@@ -2712,6 +2712,7 @@ const DEFAULT_STATE = {
   oef: {},             // 't1:4' -> true
   practice: {},        // practice item id -> {ok, tries, last}
   werk: {},            // work phrase id -> true ('ken ik')
+  klank: {},           // sound id -> {right, total}
   verbsDone: {},       // verb id -> true
   drafts: {},          // theme id -> text
   logs: [],            // [{date, thema, mins, note}]
@@ -2752,7 +2753,7 @@ function loadState() {
   const raw = readRaw();
   if (raw) { try { parsed = JSON.parse(raw); } catch (e) { parsed = null; } }
   const s = Object.assign({}, DEFAULT_STATE, parsed || {});
-  ['listened','shadowed','confidence','notes','vocab','oef','practice','werk','drafts','days','verbsDone'].forEach(k => {
+  ['listened','shadowed','confidence','notes','vocab','oef','practice','werk','klank','drafts','days','verbsDone'].forEach(k => {
     if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
   });
   ['custom','logs'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
@@ -2981,7 +2982,7 @@ function speak(text) {
 function fullWord(w) { return (w.a === 'de' || w.a === 'het') ? w.a + ' ' + w.n : w.n; }
 
 /* ---------- navigation ---------- */
-const VIEWS = ['today','thema','review','words','oefenen','werk','audio','verbs','grammar','progress'];
+const VIEWS = ['today','thema','review','words','oefenen','werk','klanken','audio','verbs','grammar','progress'];
 let view = 'today';
 let themaId = 1;
 let themaTab = 'teksten';
@@ -3018,6 +3019,7 @@ function paintChrome() {
     navItem('words', 'layers', 'Woorden', String(words().length)),
     navItem('oefenen', 'pen', 'Oefenen', ''),
     navItem('werk', 'mic', 'Werk', ''),
+    navItem('klanken', 'volume', 'Klanken', ''),
     navItem('audio', 'headphones', 'Luisteren (54)', ''),
     navItem('verbs', 'chart', 'Werkwoorden', String(IRREGULAR_VERBS.length)),
     navItem('grammar', 'book', 'Grammatica', ''),
@@ -3130,7 +3132,7 @@ function trackRow(tr) {
       '<div class="ttl">' + esc(tr.title) + '</div>' +
       '<div class="sub">Thema ' + tr.thema + ' · ' + tr.type + '</div>' +
       '<div class="acts">' +
-        driveLink(tr) +
+        driveLink(tr) + embedPlay(tr) +
         '<button class="btn btn-sm ' + (l ? 'btn-green' : 'btn-line') + '" data-act="flag" data-flag="listened" data-id="' + tr.id + '">' + icon('check') + ' Beluisterd</button>' +
         '<button class="btn btn-sm ' + (sh ? 'btn-navy' : 'btn-line') + '" data-act="flag" data-flag="shadowed" data-id="' + tr.id + '">' + icon('mic') + ' Nagezegd</button>' +
       '</div>' +
@@ -3196,13 +3198,18 @@ VIEW_RENDER.today = function () {
       masteryLine(m) +
     '</div>' +
 
+    planLine() +
+
     '<div class="stack-sm">' +
       THEMAS.map(x => {
         const tm = themeMastery(x.id);
+        const pace = themePace(x.id);
+        const col = pace.tone === 'red' ? '#B91C1C' : (pace.tone === 'green' ? 'var(--green)' : 'var(--muted)');
         return '<button class="card pad-sm" style="width:100%;text-align:left" data-act="go-thema" data-thema="' + x.id + '">' +
           '<div class="row-between" style="flex-wrap:nowrap"><div class="bold" style="flex:1 1 auto;min-width:0">Thema ' + x.id + ' · ' + esc(x.title) + '</div><div class="bold" style="flex:0 0 auto">' + tm.pct + '%</div></div>' +
           bar(tm.pct) +
           masteryLine(tm) +
+          '<div class="tiny bold" style="margin-top:3px;color:' + col + '">' + esc(pace.label) + '</div>' +
         '</button>';
       }).join('') +
     '</div>' +
@@ -3284,7 +3291,7 @@ function themaLuisteren(t) {
       '<div class="card pad stack-sm">' +
         '<div class="row-between">' +
           '<div><h3>' + esc(ls.oef) + '</h3><p class="tiny muted">' + esc(ls.desc) + '</p></div>' +
-          driveLink(trs.find(function(x){ return x.id === ls.trackId; }) || AUDIO_TRACKS[0]) +
+          driveLink(trs.find(function(x){ return x.id === ls.trackId; }) || AUDIO_TRACKS[0]) + embedPlay(trs.find(function(x){ return x.id === ls.trackId; }) || AUDIO_TRACKS[0]) +
         '</div>' +
         (ls.qs ? ls.qs.map((q, qi) => mcq(q, 'ls' + li + '_' + qi)).join('') : '') +
         (ls.transcript ? '<details><summary>Transcript</summary><div class="stack-sm">' +
@@ -3584,7 +3591,7 @@ VIEW_RENDER.audio = function () {
   const done = AUDIO_TRACKS.filter(t => state.listened[t.id]).length;
   return '<div class="stack">' +
     '<div><h1>Luisteren</h1><p class="small muted">' + done + ' / ' + AUDIO_TRACKS.length + ' afgevinkt. Vink een oefening af zodra je hem in het boek of in de Drive-map gedaan hebt.</p>' +
-      '<p class="tiny muted mt8">Deze app speelt zelf geen audio af. Tik op <b>Open in Drive</b> bij een oefening om die track in je eigen Drive te openen.</p></div>' +
+      '<p class="tiny muted mt8">Afspelen in deze pagina gaat via je eigen Google-sessie. Tik op <b>Hier spelen</b> om te luisteren, of op <b>Open in Drive</b> om de track in je Drive te openen.</p></div>' +
     '<div class="card pad-sm stack-sm">' +
       '<input type="search" data-act="audio-q" value="' + esc(audioFilter.q) + '" placeholder="Zoek op titel of thema...">' +
       '<div class="row" style="gap:6px">' +
@@ -4239,6 +4246,352 @@ function sessView() {
   '</div>';
 }
 /* ============================================================
+   KLANKEN — the Dutch sounds an Arabic speaker reliably gets wrong.
+   Each screen: how to make it (mouth, not symbols), example words,
+   contrast pairs with two play buttons, and a 5-item listening quiz.
+   Speech follows the app rule: Dutch voice only, silent with a notice.
+   ============================================================ */
+const KLANKEN = [
+  {
+    id: 'ui', title: 'ui', sample: 'huis',
+    mouth: 'Start with your tongue low and relaxed as if you were going to say "ow", then push your lips forward into a small round opening while your tongue slides up at the same time. It is one smooth movement, not two sounds. English has nothing like it, so copy the recorded word rather than an English vowel.',
+    words: ['huis', 'tuin', 'uit', 'bruin', 'muis', 'duim', 'buik', 'huid'],
+    pairs: [['huis', 'hoes'], ['muis', 'moes'], ['tuin', 'toon'], ['buik', 'boek']]
+  },
+  {
+    id: 'eu', title: 'eu', sample: 'deur',
+    mouth: 'Round your lips as for "oh", keep them still and rounded, and try to say "e" as in "bed" behind them. The tongue stays flat and forward; the sound comes from the lips being round, not from the tongue moving back.',
+    words: ['deur', 'neus', 'leuk', 'kleur', 'reus', 'beurt', 'steun', 'zeuren'],
+    pairs: [['deur', 'door'], ['leuk', 'look'], ['reus', 'roos'], ['neus', 'noes']]
+  },
+  {
+    id: 'uu', title: 'uu', sample: 'muur',
+    mouth: 'Say "ee" as in "see", then round your lips tightly without moving your tongue at all. Hold it long. The tongue stays high and forward while the lips do all the work.',
+    words: ['muur', 'uur', 'duur', 'vuur', 'buur', 'zuur', 'kuur', 'guur'],
+    pairs: [['muur', 'moer'], ['uur', 'oor'], ['duur', 'door'], ['vuur', 'voor'], ['buur', 'boer']]
+  },
+  {
+    id: 'u', title: 'u (kort)', sample: 'bus',
+    mouth: 'Like the "u" in English "put": short, relaxed, lips only slightly round. It is not the "uh" of "but" and not the long uu. Keep it short and clipped.',
+    words: ['bus', 'mus', 'put', 'rug', 'hut', 'kus', 'dun', 'gul'],
+    pairs: [['bus', 'baas'], ['mus', 'muis'], ['put', 'poot'], ['hut', 'hoed']]
+  },
+  {
+    id: 'oe', title: 'oe', sample: 'boek',
+    mouth: 'Round your lips like "oo" in "book" and keep the tongue high and at the back. Short and round, without the glide that English "oo" in "food" has.',
+    words: ['boek', 'hoek', 'voet', 'poes', 'koek', 'zoet', 'roep', 'moet'],
+    pairs: [['boek', 'buik'], ['zoet', 'zout'], ['moet', 'mout'], ['voet', 'vat']]
+  },
+  {
+    id: 'ij', title: 'ij en ei', sample: 'tijd',
+    mouth: 'Start low and spread, as in "bed", then glide up towards "ee" in "see" with the lips wide. ij and ei are the same sound in Dutch, so tijd and zijn rhyme with each other, not with "tide".',
+    words: ['tijd', 'zijn', 'mijn', 'wijn', 'ijs', 'prijs', 'klein', 'trein'],
+    pairs: [['mijn', 'meen'], ['ijs', 'aas'], ['prijs', 'prees'], ['wijn', 'waan']]
+  },
+  {
+    id: 'g', title: 'g en ch', sample: 'goed',
+    mouth: 'A rasp from the back of the throat, the sound you make clearing your throat softly. g and ch are the same sound in Dutch. At the start of a word it is voiced, at the end it is lighter, but the mouth position does not change.',
+    words: ['goed', 'gaan', 'geven', 'nacht', 'licht', 'echt', 'lachen', 'toch'],
+    pairs: [['goed', 'hoed'], ['gaan', 'haan'], ['geld', 'held'], ['koud', 'goud']]
+  },
+  {
+    id: 'sch', title: 'sch', sample: 'school',
+    mouth: 'A sharp "s" followed straight away by the throaty g, with no vowel in between: s-ch. Keep the two parts close together; at the end of a word Dutch writes s and says s.',
+    words: ['school', 'schoen', 'schrijven', 'schoon', 'schip', 'schaats', 'schat', 'schaal'],
+    pairs: [['schaal', 'zaal'], ['schat', 'zat'], ['schop', 'sop'], ['schip', 'sip']]
+  },
+  {
+    id: 'lang', title: 'lang en kort', sample: 'man en maan',
+    mouth: 'Every Dutch vowel has a short and a long version, and the difference carries meaning. A long vowel is held about twice as long; in writing it is doubled (aa, ee, oo, uu) or followed by a single consonant. A short vowel is followed by two consonants or sits at the end of a syllable.',
+    words: ['man', 'maan', 'bos', 'boos', 'les', 'lees', 'tak', 'taak'],
+    pairs: [['man', 'maan'], ['bos', 'boos'], ['les', 'lees'], ['tak', 'taak'], ['wit', 'wiet']]
+  },
+  {
+    id: 'eind', title: 'hond, hont', sample: 'hond',
+    mouth: 'At the end of a word a written d sounds like t, a written b sounds like p, and a written v sounds like f. The spelling does not change, the sound does. Add a syllable and the real sound comes back: hond says hont, but honden says hond.',
+    words: ['hond', 'hand', 'land', 'kind', 'bad', 'heb', 'bord', 'hoed'],
+    pairs: [['hond', 'honden'], ['bad', 'baden'], ['heb', 'hebben'], ['hoed', 'hoeden']]
+  }
+];
+
+let klank = { id: null, open: null, on: false, items: [], i: 0, answered: false, ok: false, picked: null, played: false, score: { right: 0, total: 0 } };
+
+function klankById(id) { return KLANKEN.find(k => k.id === id) || null; }
+function klankScore(id) {
+  const s = state.klank && state.klank[id];
+  return s ? { right: s.right || 0, total: s.total || 0 } : { right: 0, total: 0 };
+}
+function klankTotalScore() {
+  let r = 0, t = 0;
+  KLANKEN.forEach(k => { const s = klankScore(k.id); r += s.right; t += s.total; });
+  return { right: r, total: t };
+}
+function klankStart(id) {
+  const k = klankById(id);
+  if (!k) return;
+  const items = [];
+  for (let i = 0; i < 5; i++) {
+    const pi = i % k.pairs.length;
+    items.push({ pair: k.pairs[pi], side: (i % 2 === 0) ? 0 : 1 });
+  }
+  klank = { id: id, on: true, items: items, i: 0, answered: false, ok: false, picked: null, played: false, score: { right: 0, total: 0 } };
+  render();
+}
+function klankStop() { klank.on = false; render(); }
+function klankNext() {
+  if (klank.i + 1 >= klank.items.length) {
+    if (!state.klank || typeof state.klank !== 'object') state.klank = {};
+    const prev = state.klank[klank.id] || { right: 0, total: 0 };
+    state.klank[klank.id] = { right: (prev.right || 0) + klank.score.right, total: (prev.total || 0) + klank.score.total, last: Date.now() };
+    markDay();
+    save(true);
+    klank.done = true;
+    render();
+    return;
+  }
+  klank.i++;
+  klank.answered = false; klank.ok = false; klank.picked = null; klank.played = false;
+  render();
+}
+
+VIEW_RENDER.klanken = function () {
+  if (klank.on) return klankView();
+  if (klank.open) return klankDetail(klank.open);
+  const tot = klankTotalScore();
+  return '<div class="stack">' +
+    '<div><h1>Klanken</h1><p class="small muted">De klanken die het lastigst zijn als je Arabisch spreekt. Per klank: hoe je hem maakt, voorbeeldwoorden, paren om te vergelijken en een luisterquiz.</p></div>' +
+    '<div class="card pad-sm"><div class="row-between"><div class="bold">' + tot.right + ' van ' + tot.total + ' goed in de quizzen</div><div class="tiny muted">' + KLANKEN.length + ' klanken</div></div>' +
+      bar(tot.total ? Math.round(tot.right / tot.total * 100) : 0) + '</div>' +
+    '<div class="stack-sm">' + KLANKEN.map(k => {
+      const s = klankScore(k.id);
+      return '<button class="card pad-sm" style="width:100%;text-align:left" data-act="klank-open" data-id="' + k.id + '">' +
+        '<div class="row-between" style="flex-wrap:nowrap"><div class="bold" style="flex:1 1 auto;min-width:0">' + esc(k.title) + ' <span class="tiny muted">· ' + esc(k.sample) + '</span></div>' +
+        '<div class="tiny muted" style="flex:0 0 auto">' + (s.total ? s.right + '/' + s.total : 'nieuw') + '</div></div>' +
+        '<div class="tiny muted" style="margin-top:4px">' + k.words.slice(0, 4).map(esc).join(' · ') + '</div>' +
+      '</button>';
+    }).join('') + '</div>' +
+  '</div>';
+};
+
+function klankDetail(id) {
+  const k = klankById(id);
+  if (!k) return '<div class="card pad">Niet gevonden.</div>';
+  return '<div class="stack">' +
+    '<div class="row-between"><button class="btn btn-sm btn-line" data-act="go" data-view="klanken">Terug</button>' +
+      '<div class="tiny bold muted">Klank</div></div>' +
+    '<div class="card pad">' +
+      '<div style="font-size:2rem;font-weight:800;line-height:1">' + esc(k.title) + '</div>' +
+      '<div class="tiny muted" style="margin-top:2px">zoals in ' + esc(k.sample) + '</div>' +
+      '<p class="small" style="margin-top:10px">' + esc(k.mouth) + '</p>' +
+      '<button class="btn btn-line btn-sm" data-act="say" data-say="' + esc(k.words.join(', ')) + '">' + icon('volume') + ' Hoor de woorden</button>' +
+    '</div>' +
+    '<div class="card pad-sm">' +
+      '<div class="tiny bold muted">Voorbeeldwoorden</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' +
+        k.words.map(w => '<button class="chip" style="background:#fff" data-act="say" data-say="' + esc(w) + '">' + icon('volume') + ' ' + esc(w) + '</button>').join('') +
+      '</div>' +
+    '</div>' +
+    '<div class="card pad-sm">' +
+      '<div class="tiny bold muted">Hoor het verschil</div>' +
+      k.pairs.map(p => '<div class="row" style="gap:8px;margin-top:8px">' +
+        '<button class="btn btn-line btn-sm" style="flex:1;min-width:0" data-act="say" data-say="' + esc(p[0]) + '">' + icon('volume') + ' ' + esc(p[0]) + '</button>' +
+        '<button class="btn btn-line btn-sm" style="flex:1;min-width:0" data-act="say" data-say="' + esc(p[1]) + '">' + icon('volume') + ' ' + esc(p[1]) + '</button>' +
+      '</div>').join('') +
+    '</div>' +
+    '<button class="btn btn-primary" data-act="klank-start" data-id="' + k.id + '">Luisterquiz · 5 vragen</button>' +
+  '</div>';
+}
+
+function klankView() {
+  const k = klankById(klank.id);
+  if (klank.done) {
+    return '<div class="stack">' +
+      '<div class="card pad" style="text-align:center">' +
+        '<div class="tiny bold muted">QUIZ · ' + esc(k.title) + '</div>' +
+        '<h2 style="margin:6px 0">' + klank.score.right + ' van ' + klank.score.total + ' goed</h2>' +
+        '<p class="small muted">Deze score wordt bij je voortgang opgeteld.</p>' +
+      '</div>' +
+      '<button class="btn btn-primary" data-act="klank-start" data-id="' + k.id + '">Nog een keer</button>' +
+      '<button class="btn btn-line" data-act="klank-stop">Terug naar Klanken</button>' +
+    '</div>';
+  }
+  const it = klank.items[klank.i];
+  if (!it) return '<div class="card pad">Geen quiz.</div>';
+  const target = it.pair[it.side];
+  if (!klank.played) { klank.played = true; setTimeout(() => speak(target), 60); }
+  return '<div class="stack">' +
+    '<div class="row-between"><button class="btn btn-sm btn-line" data-act="klank-stop">Stop</button>' +
+      '<div class="tiny bold muted">' + (klank.i + 1) + ' / ' + klank.items.length + ' · ' + esc(k.title) + '</div></div>' +
+    bar(Math.round((klank.i + (klank.answered ? 1 : 0)) / klank.items.length * 100)) +
+    '<div class="card pad" style="text-align:center">' +
+      '<div class="tiny bold muted">Welk woord hoorde je?</div>' +
+      '<button class="btn btn-line btn-sm" style="margin-top:10px" data-act="say" data-say="' + esc(target) + '">' + icon('volume') + ' Speel opnieuw</button>' +
+      '<div class="row" style="gap:8px;margin-top:14px">' +
+        it.pair.map((w, idx) => {
+          let cls = 'btn btn-line';
+          if (klank.answered) {
+            if (idx === it.side) cls = 'btn btn-green';
+            else if (idx === klank.picked) cls = 'btn btn-line" style="border-color:#B91C1C;color:#B91C1C';
+          }
+          return '<button class="' + cls + '" style="flex:1" ' + (klank.answered ? 'disabled' : '') + ' data-act="klank-pick" data-i="' + idx + '">' + esc(w) + '</button>';
+        }).join('') +
+      '</div>' +
+      (klank.answered ? '<div class="small mt12" style="color:' + (klank.ok ? 'var(--green)' : '#B91C1C') + ';font-weight:700">' + (klank.ok ? 'Goed.' : 'Niet goed.') + '</div>' +
+        '<div class="small mt8">Je hoorde: <b>' + esc(target) + '</b></div>' : '') +
+    '</div>' +
+    (klank.answered ? '<button class="btn btn-primary" data-act="klank-next">' + (klank.i + 1 >= klank.items.length ? 'Klaar' : 'Volgende') + '</button>' : '') +
+  '</div>';
+}
+/* ============================================================
+   PLAN — the dates he is working towards. Change them here only.
+   A2 by early March 2027, B1 by the end of June 2027.
+   ============================================================ */
+const PLAN = {
+  a2: '2027-03-01',      // target date for A2
+  b1: '2027-06-30',      // target date for B1
+  start: null            // first day of the plan; null = the day he first opened the app
+};
+
+const PLAN_MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+function planDate(str) {
+  const p = String(str).split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function planNice(d) { return d.getDate() + ' ' + PLAN_MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+function planStart() {
+  if (PLAN.start) return planDate(PLAN.start);
+  const c = state.createdAt ? new Date(state.createdAt) : new Date();
+  return new Date(c.getFullYear(), c.getMonth(), c.getDate());
+}
+function planInfo() {
+  const now = new Date();
+  const a2 = planDate(PLAN.a2), b1 = planDate(PLAN.b1), start = planStart();
+  const week = 7 * DAY;
+  const weeksLeft = Math.max(0, Math.ceil((a2 - now) / week));
+  const weeksTotal = Math.max(1, Math.ceil((a2 - start) / week));
+  const weeksElapsed = Math.max(0, Math.floor((now - start) / week));
+  let done = 0;
+  THEMAS.forEach(t => { if (themeMastery(t.id).pct >= 100) done++; });
+  const expected = Math.min(10, Math.round((weeksElapsed / weeksTotal) * 10 * 10) / 10);
+  return {
+    a2: a2, b1: b1, start: start, weeksLeft: weeksLeft, weeksTotal: weeksTotal,
+    weeksElapsed: weeksElapsed, themesDone: done, expectedThemes: expected
+  };
+}
+function themePace(id) {
+  const p = planInfo();
+  const m = themeMastery(id);
+  if (m.pct >= 100) return { label: 'klaar', tone: 'green' };
+  const week = 7 * DAY;
+  const due = new Date(p.start.getTime() + (Number(id) / 10) * p.weeksTotal * week);
+  const now = new Date();
+  if (now > due) {
+    const behind = Math.max(1, Math.ceil((now - due) / week));
+    return { label: behind + (behind === 1 ? ' week achter' : ' weken achter'), tone: 'red' };
+  }
+  const ahead = Math.ceil((due - now) / week);
+  return { label: 'op schema · nog ' + ahead + (ahead === 1 ? ' week' : ' weken'), tone: 'muted' };
+}
+function planLine() {
+  const p = planInfo();
+  return '<div class="card pad-sm" style="border-left:3px solid var(--tulip)">' +
+    '<div class="row-between"><div class="bold">Doel: A2 op ' + planNice(p.a2) + '</div>' +
+      '<div class="tiny bold" style="color:var(--tulip)">nog ' + p.weeksLeft + (p.weeksLeft === 1 ? ' week' : ' weken') + '</div></div>' +
+    '<div class="tiny muted" style="margin-top:4px">Daarna B1 op ' + planNice(p.b1) + '. Thema\'s klaar: ' + p.themesDone + ' van 10 · volgens het schema zou je nu op ' + String(p.expectedThemes).replace('.', ',') + ' staan.</div>' +
+  '</div>';
+}
+/* ============================================================
+   DRIVE EMBED (published version only)
+   A player that shows Google's own Drive preview for one file, created
+   only when he taps play on that row. Nothing of the publisher's audio
+   is served from this page; the frame points at his own private file.
+   The "Open in Drive" link stays on every row as the fallback.
+   ============================================================ */
+function embedPlay(tr) {
+  return '<button class="btn btn-sm btn-line" data-act="embed-play" data-id="' + tr.id + '">' + icon('play') + ' Hier spelen</button>';
+}
+function embedSlotHtml(tr) {
+  return '<div class="embed-slot" data-track="' + tr.id + '" style="margin-top:10px">' +
+    '<div class="row-between" style="gap:8px;margin-bottom:6px">' +
+      '<div class="tiny bold muted">Track ' + tr.id + ' · spelen via je Google-sessie</div>' +
+      '<button class="btn btn-sm btn-line" data-act="embed-close">Sluiten</button>' +
+    '</div>' +
+    '<div class="embed-frame" style="background:#0F2942;border-radius:12px;overflow:hidden">' +
+      '<iframe src="https://drive.google.com/file/d/' + tr.fileId + '/preview" allow="autoplay" ' +
+        'style="width:100%;height:200px;border:0;display:block" title="Drive voorbeeld track ' + tr.id + '"></iframe>' +
+    '</div>' +
+    '<div class="embed-fallback tiny" style="display:none;padding:10px;border:1px solid var(--line);border-radius:12px;color:var(--muted)">' +
+      'Het voorbeeld kon niet laden. Gebruik <b>Open in Drive</b> bij deze track.' +
+    '</div>' +
+  '</div>';
+}
+function embedHost(btn) {
+  return btn.closest('.rowcard') || btn.closest('.card') || btn.parentElement;
+}
+function embedClose(host) {
+  let slot = host && host.querySelector('.embed-slot');
+  if (!slot && host && host.parentNode) {
+    const nx = host.nextSibling;
+    if (nx && nx.classList && nx.classList.contains('embed-slot')) slot = nx;
+  }
+  if (slot) slot.remove();
+  const b = host && host.querySelector('[data-act="embed-play"]');
+  if (b) { b.classList.remove('btn-primary'); b.classList.add('btn-line'); }
+}
+function embedOpen(btn) {
+  const id = Number(btn.getAttribute('data-id'));
+  const tr = AUDIO_TRACKS.find(t => t.id === id);
+  const host = embedHost(btn);
+  if (!tr || !host) return;
+  const openSlot = (host.nextSibling && host.nextSibling.classList && host.nextSibling.classList.contains('embed-slot'))
+    ? host.nextSibling : host.querySelector('.embed-slot');
+  if (openSlot) {
+    const before = openSlot.previousElementSibling;
+    const b2 = before && before.querySelector ? before.querySelector('[data-act="embed-play"]') : null;
+    openSlot.remove();
+    if (b2) { b2.classList.remove('btn-primary'); b2.classList.add('btn-line'); }
+    return;
+  }
+  const wrap = document.createElement('div');
+  wrap.innerHTML = embedSlotHtml(tr);
+  const slot = wrap.firstChild;
+  /* the player sits below the row, not inside it, so the row keeps its layout */
+  if (host.parentNode) host.parentNode.insertBefore(slot, host.nextSibling); else host.appendChild(slot);
+  btn.classList.remove('btn-line');
+  btn.classList.add('btn-primary');
+  const iframe = slot.querySelector('iframe');
+  let loaded = false;
+  iframe.addEventListener('load', () => { loaded = true; });
+  iframe.addEventListener('error', () => { embedFail(slot); });
+  setTimeout(() => { if (!loaded) embedFail(slot); }, 8000);
+  try { iframe.focus(); } catch (e) {}
+  const y = slot.getBoundingClientRect();
+  if (y.bottom > window.innerHeight) slot.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function embedFail(slot) {
+  const frame = slot.querySelector('.embed-frame');
+  const fb = slot.querySelector('.embed-fallback');
+  if (frame) frame.style.display = 'none';
+  if (fb) fb.style.display = 'block';
+}
+
+document.addEventListener('click', function (e) {
+  const open = e.target.closest('[data-act="embed-play"]');
+  if (open) { e.preventDefault(); embedOpen(open); return; }
+  const close = e.target.closest('[data-act="embed-close"]');
+  if (close) {
+    e.preventDefault();
+    const slot = close.closest('.embed-slot');
+    if (slot) {
+      const before = slot.previousElementSibling;
+      const btn = before && before.querySelector ? before.querySelector('[data-act="embed-play"]') : null;
+      slot.remove();
+      if (btn) { btn.classList.remove('btn-primary'); btn.classList.add('btn-line'); }
+    }
+    return;
+  }
+});
+/* ============================================================
    Interaction
    ============================================================ */
 let awArt = 'de';
@@ -4402,7 +4755,7 @@ function importFile(file) {
       toast('Dit lijkt geen De Opmaat-back-up'); return;
     }
     const merged = Object.assign({}, DEFAULT_STATE, obj);
-    ['listened','shadowed','confidence','notes','vocab','oef','practice','werk','drafts','days','verbsDone'].forEach(k => {
+    ['listened','shadowed','confidence','notes','vocab','oef','practice','werk','klank','drafts','days','verbsDone'].forEach(k => {
       if (!merged[k] || typeof merged[k] !== 'object' || Array.isArray(merged[k])) merged[k] = {};
     });
     ['custom','logs'].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
@@ -4562,6 +4915,21 @@ document.addEventListener('click', function (e) {
     case 'key': {
       const wrap = document.getElementById('ex-' + d.uid);
       if (wrap) wrap.querySelectorAll('.ans-key').forEach(x => x.classList.toggle('hide'));
+      break;
+    }
+    case 'klank-open': klank.open = d.id; render(); break;
+    case 'klank-start': klank.open = d.id; klankStart(d.id); break;
+    case 'klank-stop': klank.on = false; klank.done = false; render(); break;
+    case 'klank-next': klankNext(); break;
+    case 'klank-pick': {
+      if (klank.answered) break;
+      const it = klank.items[klank.i];
+      klank.picked = Number(d.i);
+      klank.answered = true;
+      klank.ok = klank.picked === it.side;
+      klank.score.total++;
+      if (klank.ok) klank.score.right++;
+      markDay(); render();
       break;
     }
     case 'start-session': startSession('full'); break;
