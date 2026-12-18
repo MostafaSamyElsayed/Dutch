@@ -2700,6 +2700,15 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.,!?;:]+$/, '');
 const icon = (n, cls) => '<svg class="' + (cls || '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 
+/* the one vocabulary example that carries a name */
+function vocabEx(w) {
+  if (!w) return '';
+  if (w.n === 'naam' && w.ex === 'Mijn naam is Mostafa.') {
+    return state.name ? 'Mijn naam is ' + state.name + '.' : 'Mijn naam staat op het formulier.';
+  }
+  return w.ex || '';
+}
+
 /* ---------- storage: localStorage with a safe in-memory fallback ---------- */
 const KEY = 'de_opmaat_progress_v1';
 const DAY = 86400000;
@@ -2713,6 +2722,8 @@ const DEFAULT_STATE = {
   practice: {},        // practice item id -> {ok, tries, last}
   werk: {},            // work phrase id -> true ('ken ik')
   klank: {},           // sound id -> {right, total}
+  name: '',            // the name he types on first open; stays on this device
+  nameSet: false,      // true once he has been through the name screen
   verbsDone: {},       // verb id -> true
   drafts: {},          // theme id -> text
   logs: [],            // [{date, thema, mins, note}]
@@ -2757,6 +2768,8 @@ function loadState() {
     if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
   });
   ['custom','logs'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  if (typeof s.name !== 'string') s.name = '';
+  if (typeof s.nameSet !== 'boolean') s.nameSet = false;
   if (!s.createdAt) s.createdAt = new Date().toISOString();
   return s;
 }
@@ -3001,6 +3014,7 @@ function go(v, opts) {
 }
 
 function render() {
+  if (!state.nameSet && view !== 'naam') view = 'naam';
   const root = $('#view');
   root.innerHTML = VIEW_RENDER[view] ? VIEW_RENDER[view]() : '';
   paintChrome();
@@ -3023,7 +3037,8 @@ function paintChrome() {
     navItem('audio', 'headphones', 'Luisteren (54)', ''),
     navItem('verbs', 'chart', 'Werkwoorden', String(IRREGULAR_VERBS.length)),
     navItem('grammar', 'book', 'Grammatica', ''),
-    navItem('progress', 'award', 'Voortgang', '')
+    navItem('progress', 'award', 'Voortgang', ''),
+    navItem('naam', 'pen', 'Naam wijzigen', '')
   ].join('');
   $('#navThemas').innerHTML = THEMAS.map(t => {
     const st = themeStats(t.id);
@@ -3125,7 +3140,7 @@ function wordCard(w) {
     '</div>' +
     '<div class="vocab-word">' + esc(fullWord(w)) + '</div>' +
     '<div class="vocab-en">' + esc(w.en) + '</div>' +
-    (w.ex ? '<div class="vocab-ex"><span class="lbl">Voorbeeld</span>' + esc(w.ex) + '</div>' : '') +
+    (vocabEx(w) ? '<div class="vocab-ex"><span class="lbl">Voorbeeld</span>' + esc(vocabEx(w)) + '</div>' : '') +
     (learning ? '<div class="tiny muted bold">nog oefenen · box ' + s.box + '/5</div>' : '') +
     (w.custom ? '<div class="tiny bold" style="color:var(--delft)">eigen woord</div>' : '') +
   '</div>';
@@ -3145,6 +3160,23 @@ function trackRow(tr) {
     '</div>' +
   '</div>';
 }
+
+/* ================= NAME (first open) ================= */
+VIEW_RENDER.naam = function () {
+  const editing = !!state.nameSet;
+  return '<div class="stack">' +
+    (editing ? '<button class="btn btn-sm btn-line" data-act="name-cancel">Terug</button>' : '') +
+    '<div class="card pad stack-sm" style="margin-top:6px">' +
+      '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">De Opmaat</div>' +
+      '<h1 style="margin:2px 0 0">Hoe heet je?</h1>' +
+      '<p class="tiny muted" style="margin-top:2px">Type your first name. It stays on this device and is only used in the greeting.</p>' +
+      '<input type="text" id="naamIn" autocomplete="off" autocapitalize="words" placeholder="Je voornaam" maxlength="30" value="' + esc(state.name || '') + '" style="margin-top:10px">' +
+      '<button class="btn btn-primary" data-act="name-save" style="margin-top:10px">Verder</button>' +
+      (editing ? '<div class="tiny muted">Laat je het leeg, dan groet de app je zonder naam.</div>'
+               : '<div class="tiny muted">Je kunt dit later wijzigen via het menu.</div>') +
+    '</div>' +
+  '</div>';
+};
 
 /* ================= TODAY ================= */
 const OEF_LABELS = {
@@ -3179,7 +3211,7 @@ VIEW_RENDER.today = function () {
         '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">' + esc(prettyDate()) + '</div>' +
         '<span class="chip chip-tulip">' + icon('award') + ' ' + streak() + ' ' + (streak() === 1 ? 'dag' : 'dagen') + ' op rij</span>' +
       '</div>' +
-      '<h1 style="margin-top:6px">' + greet + ', Mostafa</h1>' +
+      '<h1 style="margin-top:6px">' + greet + (state.name ? ', ' + esc(state.name) : '') + '</h1>' +
     '</div>' +
 
     '<div class="hero">' +
@@ -3476,7 +3508,7 @@ function reviewCard() {
       '<div class="flash" data-act="flip">' +
         '<div class="front">' + esc(fullWord(w)) + '</div>' +
         (review.flipped
-          ? '<div class="back">' + esc(w.en) + '</div>' + (w.ex ? '<div class="small muted" style="font-style:italic">' + esc(w.ex) + '</div>' : '')
+          ? '<div class="back">' + esc(w.en) + '</div>' + (vocabEx(w) ? '<div class="small muted" style="font-style:italic">' + esc(vocabEx(w)) + '</div>' : '')
           : '<div class="tiny muted">Tik om het antwoord te zien</div>') +
       '</div>' +
       '<div class="row" style="justify-content:center;gap:8px">' +
@@ -3970,6 +4002,33 @@ function pracSession() {
    ============================================================ */
 const WERK_GROUPS = [{"id":1,"title":"Aan de telefoon"},{"id":2,"title":"Een call overnemen"},{"id":3,"title":"Onderbreken en vragen"},{"id":4,"title":"Escalatie"},{"id":5,"title":"Feedback aan een agent"},{"id":6,"title":"Met collega's en in een meeting"},{"id":7,"title":"Overdracht aan de volgende shift"}];
 const WERK = [{"g":1,"u":"Goedemiddag, u spreekt met Mostafa.","je":"Hoi, je spreekt met Mostafa.","en":"Good afternoon, this is Mostafa.","when":"Opening a call you answer yourself.","id":"w1"},{"g":1,"u":"Waarmee kan ik u van dienst zijn?","je":"Waarmee kan ik je helpen?","en":"How can I help you?","when":"Straight after the opening, to ask what the caller needs.","id":"w2"},{"g":1,"u":"Mag ik uw naam even vragen?","je":"Mag ik je naam even vragen?","en":"May I ask your name?","when":"Before you look anything up.","id":"w3"},{"g":1,"u":"Een momentje alstublieft, ik zoek het even op.","je":"Een momentje, ik zoek het even op.","en":"One moment please, let me look it up.","when":"You need a few seconds in the system.","id":"w4"},{"g":1,"u":"Mag ik uw klantnummer? Dan kijk ik het even na.","je":"Mag ik je klantnummer? Dan kijk ik het even na.","en":"May I have your customer number? Then I will check it.","when":"Checking a detail before you answer.","id":"w5"},{"g":1,"u":"Klopt het dat u in Utrecht woont?","je":"Klopt het dat je in Utrecht woont?","en":"Is it right that you live in Utrecht?","when":"Confirming a detail you see on screen.","id":"w6"},{"g":1,"u":"Ik heb het genoteerd. U hoort vandaag nog van ons.","je":"Ik heb het genoteerd. Je hoort vandaag nog van ons.","en":"I have written it down. You will hear from us today.","when":"Closing a call that needs follow-up.","id":"w7"},{"g":1,"u":"Dank u wel voor uw geduld. Fijne dag verder.","je":"Dank je wel voor je geduld. Fijne dag verder.","en":"Thank you for your patience. Have a good day.","when":"Closing the call.","id":"w8"},{"g":2,"u":"Goedemiddag, u spreekt met Mostafa. Ik neem het gesprek over van mijn collega.","je":"Hoi, je spreekt met Mostafa. Ik neem het gesprek over van mijn collega.","en":"Good afternoon, this is Mostafa. I am taking over this call from my colleague.","when":"Stepping into a live call.","id":"w9"},{"g":2,"u":"Ik heb het gesprek overgenomen. Waarmee kan ik u helpen?","je":"Ik heb het gesprek overgenomen. Waarmee kan ik je helpen?","en":"I have taken over the call. How can I help you?","when":"Your first line after the takeover.","id":"w10"},{"g":2,"u":"Ik heb de gegevens van mijn collega erbij.","je":"Ik heb de gegevens van mijn collega erbij.","en":"I have my colleague's notes in front of me.","when":"Showing the customer you are up to speed.","id":"w11"},{"g":2,"u":"Ik geef u terug aan mijn collega.","je":"Ik geef je terug aan mijn collega.","en":"I am handing you back to my colleague.","when":"Handing the call back.","id":"w12"},{"g":2,"u":"Ik verbind u door naar de juiste afdeling.","je":"Ik verbind je door naar de juiste afdeling.","en":"I am putting you through to the right department.","when":"Transferring to another team.","id":"w13"},{"g":2,"u":"Blijft u aan de lijn, dan zet ik u door.","je":"Blijf je aan de lijn, dan zet ik je door.","en":"Stay on the line and I will put you through.","when":"Just before a transfer.","id":"w14"},{"g":2,"u":"Mijn collega neemt het zo van mij over. Een momentje alstublieft.","je":"Mijn collega neemt het zo van me over. Een momentje.","en":"My colleague is taking over from me in a moment. One moment please.","when":"Waiting for a colleague to join.","id":"w15"},{"g":3,"u":"Sorry dat ik u onderbreek, maar ik wil iets belangrijks vragen.","je":"Sorry dat ik je onderbreek, maar ik wil iets belangrijks vragen.","en":"Sorry to interrupt, but I want to ask something important.","when":"Cutting in politely.","id":"w16"},{"g":3,"u":"Mag ik even iets vragen?","je":"Mag ik even iets vragen?","en":"May I ask something?","when":"A short question in the middle of a call.","id":"w17"},{"g":3,"u":"Kunt u dat nog een keer zeggen, alstublieft?","je":"Kun je dat nog een keer zeggen?","en":"Could you say that again, please?","when":"You missed something.","id":"w18"},{"g":3,"u":"Kunt u iets langzamer praten? Dan kan ik het beter volgen.","je":"Kun je iets langzamer praten? Dan kan ik het beter volgen.","en":"Could you speak a little slower? Then I can follow it better.","when":"The caller speaks too fast.","id":"w19"},{"g":3,"u":"Wat bedoelt u precies met ...?","je":"Wat bedoel je precies met ...?","en":"What exactly do you mean by ...?","when":"Asking what a word means.","id":"w20"},{"g":3,"u":"Hoe schrijf je dat?","je":"Hoe schrijf je dat?","en":"How do you spell that?","when":"Writing down a name or a street.","id":"w21"},{"g":3,"u":"Even kijken of ik het goed begrijp: u bedoelt dat ...?","je":"Even kijken of ik het goed begrijp: je bedoelt dat ...?","en":"Let me check I have this right: you mean that ...?","when":"Repeating back to be sure.","id":"w22"},{"g":3,"u":"Mag ik u even onderbreken? Ik wil dit graag goed doorgeven.","je":"Mag ik je even onderbreken? Ik wil dit graag goed doorgeven.","en":"May I interrupt for a moment? I want to pass this on correctly.","when":"Cutting in so you can write something down.","id":"w23"},{"g":4,"u":"Ik begrijp dat u boos bent. Ik wil dit graag voor u oplossen.","je":"Ik snap dat je boos bent. Ik wil dit graag voor je oplossen.","en":"I understand that you are angry. I want to put this right for you.","when":"Calming an angry customer.","id":"w24"},{"g":4,"u":"Het spijt me dat dit is gebeurd.","je":"Het spijt me dat dit is gebeurd.","en":"I am sorry this happened.","when":"Acknowledging a mistake.","id":"w25"},{"g":4,"u":"Ik heb even de tijd nodig om dit na te kijken. Mag ik u over tien minuten terugbellen?","je":"Ik heb even de tijd nodig om dit na te kijken. Mag ik je over tien minuten terugbellen?","en":"I need a moment to look into this. May I call you back in ten minutes?","when":"Buying time without losing the customer.","id":"w26"},{"g":4,"u":"Mag ik uw telefoonnummer? Dan bel ik u terug.","je":"Mag ik je telefoonnummer? Dan bel ik je terug.","en":"May I have your number? Then I will call you back.","when":"Setting up a callback.","id":"w27"},{"g":4,"u":"Ik kan dit nu niet direct oplossen, maar ik zorg dat u vandaag antwoord krijgt.","je":"Ik kan dit nu niet direct oplossen, maar ik zorg dat je vandaag antwoord krijgt.","en":"I cannot fix this right now, but I will make sure you have an answer today.","when":"When the fix is not yours to make.","id":"w28"},{"g":4,"u":"Ik beloof u dat ik dit persoonlijk opvolg.","je":"Ik beloof je dat ik dit persoonlijk opvolg.","en":"I promise you I will follow this up myself.","when":"Making a personal commitment.","id":"w29"},{"g":4,"u":"Ik noteer alles, zodat mijn collega's het ook weten.","je":"Ik noteer alles, zodat mijn collega's het ook weten.","en":"I am writing everything down so my colleagues know too.","when":"Protecting the next agent.","id":"w30"},{"g":4,"u":"Afgesproken: ik bel u morgen voor twaalf uur terug.","je":"Afgesproken: ik bel je morgen voor twaalf uur terug.","en":"Agreed: I will call you back tomorrow before twelve.","when":"Closing with a concrete promise.","id":"w31"},{"g":5,"u":null,"je":"Dat deed je goed, dank je wel.","en":"You did that well, thank you.","when":"Praising right after a call.","id":"w32"},{"g":5,"u":null,"je":"Ik zag dat je de klant rustig hield. Knap gedaan.","en":"I saw you kept the customer calm. Well done.","when":"Praising something specific you noticed.","id":"w33"},{"g":5,"u":null,"je":"Mag ik je een tip geven?","en":"May I give you a tip?","when":"Asking before you correct someone.","id":"w34"},{"g":5,"u":null,"je":"Volgende keer kun je eerst de naam vragen, dan gaat het makkelijker.","en":"Next time you could ask for the name first, that makes it easier.","when":"Correcting gently, with the next step attached.","id":"w35"},{"g":5,"u":null,"je":"Je hebt het goed opgelost, maar let even op je toon.","en":"You solved it well, but watch your tone.","when":"Correcting one thing after the praise.","id":"w36"},{"g":5,"u":null,"je":"Zullen we samen even naar dat gesprek kijken?","en":"Shall we listen to that call together?","when":"Reviewing a call together.","id":"w37"},{"g":5,"u":null,"je":"Kom je straks even bij me? Dan nemen we het door.","en":"Come by later? Then we will go through it.","when":"Agreeing a next step without an audience.","id":"w38"},{"g":6,"u":null,"je":"Ik ben het met je eens.","en":"I agree with you.","when":"Agreeing.","id":"w39"},{"g":6,"u":null,"je":"Daar ben ik het niet helemaal mee eens.","en":"I do not entirely agree with that.","when":"Disagreeing politely.","id":"w40"},{"g":6,"u":null,"je":"Mag ik daar iets over zeggen?","en":"May I say something about that?","when":"Asking for the floor.","id":"w41"},{"g":6,"u":null,"je":"Even terug naar het vorige punt.","en":"Back to the previous point.","when":"Bringing the meeting back on track.","id":"w42"},{"g":6,"u":null,"je":"Klopt het dat we dit morgen oppakken?","en":"Is it right that we pick this up tomorrow?","when":"Checking understanding before you leave.","id":"w43"},{"g":6,"u":null,"je":"Ik denk dat we dit beter eerst kunnen uitzoeken.","en":"I think we had better look into this first.","when":"Slowing a decision down.","id":"w44"},{"g":6,"u":null,"je":"Wie pakt dit op?","en":"Who is picking this up?","when":"Making sure an action has an owner.","id":"w45"},{"g":6,"u":null,"je":"Zullen we het er even over hebben als de meeting klaar is?","en":"Shall we talk about it once the meeting is done?","when":"Parking a side topic.","id":"w46"},{"g":7,"u":null,"je":"Ik draag de shift aan je over. Dit is de stand van zaken.","en":"I am handing the shift over to you. This is where things stand.","when":"Starting the handover.","id":"w47"},{"g":7,"u":null,"je":"Er staat nog een klant bij de balie.","en":"There is still a customer at the counter.","when":"Something is still running.","id":"w48"},{"g":7,"u":null,"je":"Deze klant wacht op een terugbelafspraak om drie uur.","en":"This customer is waiting for a callback at three.","when":"An open callback.","id":"w49"},{"g":7,"u":null,"je":"Bij deze klant moet je even opletten: we hebben hem al twee keer gebeld.","en":"Watch out with this customer: we have called him twice already.","when":"Warning about a difficult case.","id":"w50"},{"g":7,"u":null,"je":"Er is een klacht over de levering. Die staat nog open.","en":"There is a complaint about the delivery. It is still open.","when":"An open complaint.","id":"w51"},{"g":7,"u":null,"je":"Ik heb alles in het systeem gezet, je kunt het zo terugvinden.","en":"I have put everything in the system, you can find it easily.","when":"Pointing to your notes.","id":"w52"},{"g":7,"u":null,"je":"Als er iets onduidelijk is, bel me dan even.","en":"If anything is unclear, just call me.","when":"Offering backup.","id":"w53"}];
+/* Two phrases open with the speaker's own name. The name comes from the
+   name screen; with no name the line still works without a gap. */
+const WERK_NAME = {
+  w1: {
+    u: ['Goedemiddag, u spreekt met {naam}.', 'Goedemiddag, u spreekt met de klantenservice.'],
+    je: ['Hoi, je spreekt met {naam}.', 'Hoi, je spreekt met de klantenservice.'],
+    en: ['Good afternoon, this is {naam}.', 'Good afternoon, this is the customer service desk.']
+  },
+  w9: {
+    u: ['Goedemiddag, u spreekt met {naam}. Ik neem het gesprek over van mijn collega.',
+        'Goedemiddag, u spreekt met de klantenservice. Ik neem het gesprek over van mijn collega.'],
+    je: ['Hoi, je spreekt met {naam}. Ik neem het gesprek over van mijn collega.',
+        'Hoi, je spreekt met de klantenservice. Ik neem het gesprek over van mijn collega.'],
+    en: ['Good afternoon, this is {naam}. I am taking over this call from my colleague.',
+        'Good afternoon, this is the customer service desk. I am taking over this call from my colleague.']
+  }
+};
+function werkFix(p) {
+  const m = p && WERK_NAME[p.id];
+  if (!m) return p;
+  const out = Object.assign({}, p);
+  ['u', 'je', 'en'].forEach(f => {
+    if (m[f] && p[f] != null) out[f] = state.name ? m[f][0].replace('{naam}', state.name) : m[f][1];
+  });
+  return out;
+}
+
 let werkGroup = 'all';
 
 function werkCount() {
@@ -3990,6 +4049,7 @@ function werkLine(text, reg, id) {
   '</div>';
 }
 function werkRow(p) {
+  p = werkFix(p);
   const known = !!(state.werk && state.werk[p.id]);
   let lines = '';
   if (p.u && p.je && p.u !== p.je) {
@@ -4149,7 +4209,7 @@ function sessCardBody(st) {
     '<div style="font-size:1.5rem;font-weight:800;margin:10px 0;line-height:1.25">' + esc((w.a === 'de' || w.a === 'het' ? w.a + ' ' : '') + w.n) + '</div>' +
     (sess.flipped
       ? '<div class="small" style="font-weight:600">' + esc(w.en) + '</div>' +
-        (w.ex ? '<div class="tiny muted" style="margin-top:6px">' + esc(w.ex) + '</div>' : '') +
+        (vocabEx(w) ? '<div class="tiny muted" style="margin-top:6px">' + esc(vocabEx(w)) + '</div>' : '') +
         '<div class="row mt12" style="gap:8px">' +
           '<button class="btn btn-line" style="flex:1" data-act="sess-card" data-ok="0">Nog niet</button>' +
           '<button class="btn btn-primary" style="flex:1" data-act="sess-card" data-ok="1">Wist ik</button>' +
@@ -4214,7 +4274,7 @@ function sessOefBody(st) {
   '</div>';
 }
 function sessWerkBody(st) {
-  const p = st.p;
+  const p = werkFix(st.p);
   const lines = (p.u && p.je && p.u !== p.je)
     ? '<div class="row" style="gap:8px;align-items:flex-start"><span class="chip" style="font-size:.66rem;padding:2px 7px">u</span><div style="font-weight:700;line-height:1.35">' + esc(p.u) + '</div></div>' +
       '<div class="row" style="gap:8px;align-items:flex-start;margin-top:6px"><span class="chip" style="font-size:.66rem;padding:2px 7px">je</span><div style="font-weight:700;line-height:1.35">' + esc(p.je) + '</div></div>'
@@ -4237,10 +4297,10 @@ function sessFeedback(st) {
     why = st.it.why;
   } else if (st.k === 'card') {
     correct = st.w.en;
-    why = st.w.ex || '';
+    why = vocabEx(st.w);
   } else {
-    correct = st.p.je;
-    why = st.p.en;
+    correct = werkFix(st.p).je;
+    why = werkFix(st.p).en;
   }
   return '<div class="card pad-sm" style="border-color:' + (sess.ok ? 'rgba(21,128,61,.45)' : 'rgba(185,28,28,.35)') + ';background:' + (sess.ok ? '#F7FDF9' : '#FEF6F6') + '">' +
     '<div class="bold" style="color:' + (sess.ok ? 'var(--green)' : '#B91C1C') + '">' + (sess.ok ? 'Goed.' : 'Niet goed.') + '</div>' +
@@ -4788,6 +4848,8 @@ function importFile(file) {
       if (!merged[k] || typeof merged[k] !== 'object' || Array.isArray(merged[k])) merged[k] = {};
     });
     ['custom','logs'].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
+    if (typeof merged.name !== 'string') merged.name = '';
+    if (typeof merged.nameSet !== 'boolean') merged.nameSet = false;
     state = merged;
     buildWords();
     save(true);
@@ -4798,6 +4860,12 @@ function importFile(file) {
 }
 
 /* ---------- global click handling ---------- */
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter') return;
+  const t = e.target;
+  if (t && t.id === 'naamIn') { e.preventDefault(); const b = document.querySelector('[data-act="name-save"]'); if (b) b.click(); }
+});
+
 document.addEventListener('click', function (e) {
   const el = e.target.closest('[data-act]');
   if (!el) return;
@@ -4946,6 +5014,16 @@ document.addEventListener('click', function (e) {
       if (wrap) wrap.querySelectorAll('.ans-key').forEach(x => x.classList.toggle('hide'));
       break;
     }
+    case 'name-save': {
+      const el = document.getElementById('naamIn');
+      const v = el ? String(el.value || '').trim().replace(/\s+/g, ' ').slice(0, 30) : '';
+      state.name = v;
+      state.nameSet = true;
+      save(true);
+      go('today');
+      break;
+    }
+    case 'name-cancel': go('today'); break;
     case 'prac-jump': pracStart(Number(d.theme), d.kind); break;
     case 'prac-back': pracBack(); break;
     case 'prac-again': pracStart(prac.theme, prac.kind); break;
