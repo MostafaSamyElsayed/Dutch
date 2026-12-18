@@ -512,60 +512,60 @@ td{padding:9px 8px;border-bottom:1px solid var(--soft);vertical-align:top}
    =========================================================== */
 
     const AUDIO_TRACKS = [
-      { id: 1, thema: 1, type: 'Listening', title: 'Mila & Anne in de trein (p.12)' },
-      { id: 2, thema: 1, type: 'Listening', title: 'Persoonsgegevens Eva, Pieter, Willem-Alexander (p.20)' },
-      { id: 3, thema: 1, type: 'Listening', title: 'Willem & Theo maken een afspraak (p.25)' },
-      { id: 4, thema: 1, type: 'Listening', title: 'Voorwerpen in het lokaal (p.28)' },
-      { id: 5, thema: 1, type: 'Taalhulp', title: 'Taalhulp Kennismaken (p.17–18)' },
-      { id: 6, thema: 1, type: 'Taalhulp', title: 'Taalhulp Het Alfabet (p.19)' },
-      { id: 7, thema: 1, type: 'Taalhulp', title: 'Taalhulp Dagen, dagdelen, klok & maanden (p.19–20)' },
-      { id: 8, thema: 1, type: 'Taalhulp', title: 'Taalhulp Een afspraak maken (p.25)' },
-      { id: 9, thema: 1, type: 'Taalhulp', title: 'Taalhulp Getallen 0–1.000.000 (p.18)' },
-      { id: 10, thema: 2, type: 'Listening', title: 'Verjaardagsfeest van Simone (p.32)' },
-      { id: 11, thema: 2, type: 'Listening', title: 'Willem vertelt over zijn familie (p.39)' },
-      { id: 12, thema: 2, type: 'Listening', title: 'Mevrouw de Graaf stamboom (p.40)' },
-      { id: 13, thema: 2, type: 'Taalhulp', title: 'Taalhulp Wensen & Sociale Reacties (p.48)' },
-      { id: 14, thema: 3, type: 'Listening', title: 'Boodschappen: Bij de bakker (p.53)' },
-      { id: 15, thema: 3, type: 'Listening', title: 'Boodschappen: Bij de slager (p.54)' },
-      { id: 16, thema: 3, type: 'Listening', title: 'Boodschappen: Bij de groenteboer (p.54)' },
-      { id: 17, thema: 3, type: 'Listening', title: 'Koopavond: In de kledingwinkel (p.62)' },
-      { id: 18, thema: 3, type: 'Listening', title: 'Koopavond: In de schoenenzaak (p.63)' },
-      { id: 19, thema: 3, type: 'Listening', title: 'Vier personen over kleding/winkels (p.67)' },
-      { id: 20, thema: 3, type: 'Listening', title: 'Mila & Simone koffie drinken (p.68)' },
-      { id: 21, thema: 3, type: 'Taalhulp', title: 'Taalhulp Boodschappen doen & gewicht (p.55–56)' },
-      { id: 22, thema: 3, type: 'Taalhulp', title: 'Taalhulp Kleding en schoenen kopen (p.66)' },
-      { id: 23, thema: 3, type: 'Taalhulp', title: 'Taalhulp In een café/eetcafé/restaurant (p.69)' },
-      { id: 24, thema: 4, type: 'Listening', title: 'Op weg naar Schiphol in de dubbeldekker (p.75)' },
-      { id: 25, thema: 4, type: 'Listening', title: 'Reistijd Peter, Olga & Jaap (p.81)' },
-      { id: 26, thema: 4, type: 'Listening', title: 'Weekendje Maastricht deel 1 (p.84)' },
-      { id: 27, thema: 4, type: 'Listening', title: 'Weekendje Maastricht deel 2 (p.84)' },
-      { id: 28, thema: 4, type: 'Listening', title: 'Weekendje Maastricht deel 3 (p.85)' },
-      { id: 29, thema: 4, type: 'Taalhulp', title: 'Taalhulp Vervoermiddelen & Reistijd (p.80)' },
-      { id: 30, thema: 5, type: 'Listening', title: 'Willem & Linda in de kantine (p.95)' },
-      { id: 31, thema: 5, type: 'Listening', title: 'Werkdag van Agnes (p.103)' },
-      { id: 32, thema: 5, type: 'Listening', title: 'Studiedag van Jan (p.103)' },
-      { id: 33, thema: 5, type: 'Listening', title: 'Agnes belt Gerard om af te spreken (p.104)' },
-      { id: 34, thema: 5, type: 'Listening', title: 'Vrienden in de kantine van de tennisclub (p.108)' },
-      { id: 35, thema: 5, type: 'Taalhulp', title: 'Taalhulp Frequentie (p.96–97)' },
-      { id: 36, thema: 5, type: 'Taalhulp', title: 'Taalhulp De klok deel 2 (p.97–98)' },
-      { id: 37, thema: 5, type: 'Taalhulp', title: 'Taalhulp Tijdsaanduiding (p.98)' },
-      { id: 38, thema: 5, type: 'Taalhulp', title: "Taalhulp Vrije tijd en hobby's (p.105–106)" },
-      { id: 39, thema: 6, type: 'Listening', title: 'Willem & Mila bij de makelaar (p.117)' },
-      { id: 40, thema: 6, type: 'Listening', title: 'Beschrijving van een studeerkamer (p.126)' },
-      { id: 41, thema: 7, type: 'Listening', title: "Willem's gekneusde linkerenkel & huisarts (p.139)" },
-      { id: 42, thema: 7, type: 'Listening', title: 'Vivianne Koenders — familiepraktijk in Emmen (p.152)' },
-      { id: 43, thema: 7, type: 'Taalhulp', title: 'Taalhulp Bij de dokter (p.150)' },
-      { id: 44, thema: 8, type: 'Listening', title: 'Vakantieplannen: Peru vs. Griekenland (p.163)' },
-      { id: 45, thema: 8, type: 'Listening', title: 'Marleen van Doorn woont in Moskou (p.169)' },
-      { id: 46, thema: 8, type: 'Listening', title: 'Drie koppels: Carla/Tim, Doris/Julius, Karin/Joshua (p.175)' },
-      { id: 47, thema: 8, type: 'Listening', title: 'Persoonsbeschrijvingen: Alice & Henk (p.180)' },
-      { id: 48, thema: 8, type: 'Listening', title: 'Radio Bart van der Ploeg & Emma over Roderick (p.182)' },
-      { id: 49, thema: 9, type: 'Listening', title: 'Willem belt Taleninstituut Europa (p.187)' },
-      { id: 50, thema: 9, type: 'Listening', title: 'Maarten studeert bedrijfseconomie in Rotterdam (p.196)' },
-      { id: 51, thema: 9, type: 'Listening', title: 'Ellen — projectmanager reclamebureau (p.199)' },
-      { id: 52, thema: 9, type: 'Taalhulp', title: 'Taalhulp Telefoneren (p.188)' },
-      { id: 53, thema: 10, type: 'Listening', title: 'Mila vertelt over haar verleden, heden & toekomst (p.205)' },
-      { id: 54, thema: 10, type: 'Listening', title: 'Dimitris Simopoulou — 25 jaar Restaurant Athene (p.210)' }
+      { id: 1, thema: 1, type: 'Listening', fileId: '12GvSj6OcdY34AUgls_r1UNRg3Y3WKKcQ', title: 'Mila & Anne in de trein (p.12)' },
+      { id: 2, thema: 1, type: 'Listening', fileId: '1-CXKP2gUS4mP7qxN0qA-0eGPsmI7-xjY', title: 'Persoonsgegevens Eva, Pieter, Willem-Alexander (p.20)' },
+      { id: 3, thema: 1, type: 'Listening', fileId: '1tL_BNl-bygNIuWuNT24Y7H5gZkFn3yW-', title: 'Willem & Theo maken een afspraak (p.25)' },
+      { id: 4, thema: 1, type: 'Listening', fileId: '1s43ADsHAra7uX1pNnIzbX3qS6bqkRItD', title: 'Voorwerpen in het lokaal (p.28)' },
+      { id: 5, thema: 1, type: 'Taalhulp', fileId: '1Pn9TMbdkIPq6Rkfj7_ej2gaHLeSYur5i', title: 'Taalhulp Kennismaken (p.17–18)' },
+      { id: 6, thema: 1, type: 'Taalhulp', fileId: '1K-svdamvbD00TREqU5EPb8bW9cSFHJn8', title: 'Taalhulp Het Alfabet (p.19)' },
+      { id: 7, thema: 1, type: 'Taalhulp', fileId: '1a0tWGAbCZaVYP5k0io78oq5n5ZB4G7P8', title: 'Taalhulp Dagen, dagdelen, klok & maanden (p.19–20)' },
+      { id: 8, thema: 1, type: 'Taalhulp', fileId: '1Nm8J9-tq3lkVI-XwJOEoT9acgFD3t9uu', title: 'Taalhulp Een afspraak maken (p.25)' },
+      { id: 9, thema: 1, type: 'Taalhulp', fileId: '198xRAeCYUtqIFaOwkEZ_wY5N-1hH-9Cm', title: 'Taalhulp Getallen 0–1.000.000 (p.18)' },
+      { id: 10, thema: 2, type: 'Listening', fileId: '17B3uHdXqtcgkFVritEzT5WcDl6-e6DGK', title: 'Verjaardagsfeest van Simone (p.32)' },
+      { id: 11, thema: 2, type: 'Listening', fileId: '1l6yjOsfxmM2F6AA3EMUGUUXYYnU6pnHx', title: 'Willem vertelt over zijn familie (p.39)' },
+      { id: 12, thema: 2, type: 'Listening', fileId: '1MawJEOwCkwH3GawSzuaCh_LfSuVdShV4', title: 'Mevrouw de Graaf stamboom (p.40)' },
+      { id: 13, thema: 2, type: 'Taalhulp', fileId: '1VEl1_Jf7kizZLIkHFgmr7Uif1KlQht3w', title: 'Taalhulp Wensen & Sociale Reacties (p.48)' },
+      { id: 14, thema: 3, type: 'Listening', fileId: '1YpksxiScybcf7fSKRheSRBMocuMQqtlX', title: 'Boodschappen: Bij de bakker (p.53)' },
+      { id: 15, thema: 3, type: 'Listening', fileId: '1A7Y-gzw6_AEP-N7k98gpM7FGdAi6nDmL', title: 'Boodschappen: Bij de slager (p.54)' },
+      { id: 16, thema: 3, type: 'Listening', fileId: '1DDEw8qRiG1VTVhw4VFsQFsAtmtgXyEI1', title: 'Boodschappen: Bij de groenteboer (p.54)' },
+      { id: 17, thema: 3, type: 'Listening', fileId: '13sNQ5A3DJM5qoPhsJc1R_YYemSq8OGt_', title: 'Koopavond: In de kledingwinkel (p.62)' },
+      { id: 18, thema: 3, type: 'Listening', fileId: '1HqDqygbRmZC-dIXeOGoyH5XuXq1Pyy4O', title: 'Koopavond: In de schoenenzaak (p.63)' },
+      { id: 19, thema: 3, type: 'Listening', fileId: '1DiIStCXqSpjvXWNgZjeV96Ome8xaNhhU', title: 'Vier personen over kleding/winkels (p.67)' },
+      { id: 20, thema: 3, type: 'Listening', fileId: '1GVimcwqYNi1VQ6WLWzZPrV-x7Dj5FhL7', title: 'Mila & Simone koffie drinken (p.68)' },
+      { id: 21, thema: 3, type: 'Taalhulp', fileId: '1rmN1G-_JYW8dzAZOOsiU-T2DwwaV9Jfq', title: 'Taalhulp Boodschappen doen & gewicht (p.55–56)' },
+      { id: 22, thema: 3, type: 'Taalhulp', fileId: '1siCkRiH2JEVb8MQYezA4zaq0bhqQ5Mjx', title: 'Taalhulp Kleding en schoenen kopen (p.66)' },
+      { id: 23, thema: 3, type: 'Taalhulp', fileId: '11-qWtwVfCCGSTsFNngylFo7Ojty8vX9w', title: 'Taalhulp In een café/eetcafé/restaurant (p.69)' },
+      { id: 24, thema: 4, type: 'Listening', fileId: '1hAK2sBKV937sXaPR32Ud7FBXHaXirJPk', title: 'Op weg naar Schiphol in de dubbeldekker (p.75)' },
+      { id: 25, thema: 4, type: 'Listening', fileId: '1R1hxKaXFGKXmgO4djpRo6DHQpAm19F3R', title: 'Reistijd Peter, Olga & Jaap (p.81)' },
+      { id: 26, thema: 4, type: 'Listening', fileId: '1FF06EHpC9pKDO2pn-6vnUSA8CHcm1vED', title: 'Weekendje Maastricht deel 1 (p.84)' },
+      { id: 27, thema: 4, type: 'Listening', fileId: '1KgAlvsNNnVefNzxFSHTxAX2vJ5ROyG4x', title: 'Weekendje Maastricht deel 2 (p.84)' },
+      { id: 28, thema: 4, type: 'Listening', fileId: '1EXi9-kTUV2QM8cost66_atJ1iPFhgK8_', title: 'Weekendje Maastricht deel 3 (p.85)' },
+      { id: 29, thema: 4, type: 'Taalhulp', fileId: '14HhCgyPQwWvxKusYiRfi3eZaO9Ftmdwq', title: 'Taalhulp Vervoermiddelen & Reistijd (p.80)' },
+      { id: 30, thema: 5, type: 'Listening', fileId: '15be5C0SeAfxRuNkCTLuPitggZo8Xja1p', title: 'Willem & Linda in de kantine (p.95)' },
+      { id: 31, thema: 5, type: 'Listening', fileId: '1z_8QP_-pOlu1c24qBkAC4mD26Af9vQGS', title: 'Werkdag van Agnes (p.103)' },
+      { id: 32, thema: 5, type: 'Listening', fileId: '1p-HVz3R6qcZ78MQIA5RGmR6kb8Q02-zN', title: 'Studiedag van Jan (p.103)' },
+      { id: 33, thema: 5, type: 'Listening', fileId: '1UNAurznOC2awnUOSa5_kLU6-k9C5l76N', title: 'Agnes belt Gerard om af te spreken (p.104)' },
+      { id: 34, thema: 5, type: 'Listening', fileId: '13proDo8YO9hCIfZhqJE93nxSkrkujxCI', title: 'Vrienden in de kantine van de tennisclub (p.108)' },
+      { id: 35, thema: 5, type: 'Taalhulp', fileId: '1Ammr0h7I2dZdoksPdn5YJUWKq-I8sswg', title: 'Taalhulp Frequentie (p.96–97)' },
+      { id: 36, thema: 5, type: 'Taalhulp', fileId: '1y4z6RG1KsBfASmfrPvapE_K2jwc3iTfs', title: 'Taalhulp De klok deel 2 (p.97–98)' },
+      { id: 37, thema: 5, type: 'Taalhulp', fileId: '1yfx_35fgRiB4ov423WOs1nAxXlg8BtwW', title: 'Taalhulp Tijdsaanduiding (p.98)' },
+      { id: 38, thema: 5, type: 'Taalhulp', fileId: '1_wUVnSyQSjA5yaTceyr-6Lkr-I_kgfkJ', title: "Taalhulp Vrije tijd en hobby's (p.105–106)" },
+      { id: 39, thema: 6, type: 'Listening', fileId: '197phYXft6ram2w5vSwiAyhkQhxufeojj', title: 'Willem & Mila bij de makelaar (p.117)' },
+      { id: 40, thema: 6, type: 'Listening', fileId: '1VxlAlCyIBPDh6U-0ges32MKBzbQ9rnpf', title: 'Beschrijving van een studeerkamer (p.126)' },
+      { id: 41, thema: 7, type: 'Listening', fileId: '1gjUMMt2Btvu8Tsjj7oxjQdop0lPwELw6', title: "Willem's gekneusde linkerenkel & huisarts (p.139)" },
+      { id: 42, thema: 7, type: 'Listening', fileId: '1VsGQ0hHXh-s5Dw16sv9O1HDQ0Pzd_vvQ', title: 'Vivianne Koenders — familiepraktijk in Emmen (p.152)' },
+      { id: 43, thema: 7, type: 'Taalhulp', fileId: '1HXHcQFWK0YnkBvA1t0neIhHXGRoeiJ8v', title: 'Taalhulp Bij de dokter (p.150)' },
+      { id: 44, thema: 8, type: 'Listening', fileId: '1tX-t5ZJ5kZOKg02K5ZZxCDUAxochfeIM', title: 'Vakantieplannen: Peru vs. Griekenland (p.163)' },
+      { id: 45, thema: 8, type: 'Listening', fileId: '1tXKmqT5Yn3ejmZe6X-Ym9dshnQC5FHix', title: 'Marleen van Doorn woont in Moskou (p.169)' },
+      { id: 46, thema: 8, type: 'Listening', fileId: '1sp8mSMZb9rD0MnmHFEUe76-MF0L3WluA', title: 'Drie koppels: Carla/Tim, Doris/Julius, Karin/Joshua (p.175)' },
+      { id: 47, thema: 8, type: 'Listening', fileId: '1uJtalT-pXn5pHndT19lUlX66LTNRKtDd', title: 'Persoonsbeschrijvingen: Alice & Henk (p.180)' },
+      { id: 48, thema: 8, type: 'Listening', fileId: '1zo0Exh5eXKq_QKseIurVi2cVEhAgCC-G', title: 'Radio Bart van der Ploeg & Emma over Roderick (p.182)' },
+      { id: 49, thema: 9, type: 'Listening', fileId: '1kkFO6nfNxGhVwkk-CWl01GopYkZilTC4', title: 'Willem belt Taleninstituut Europa (p.187)' },
+      { id: 50, thema: 9, type: 'Listening', fileId: '1Qp27MB0vPJStya3-nPRaXO_CNd-tUsMw', title: 'Maarten studeert bedrijfseconomie in Rotterdam (p.196)' },
+      { id: 51, thema: 9, type: 'Listening', fileId: '1jfqRk0IDoqrtWbDr6EvW9I3UUgzDnEUr', title: 'Ellen — projectmanager reclamebureau (p.199)' },
+      { id: 52, thema: 9, type: 'Taalhulp', fileId: '1BNX5r7fX7RU-iGdWu6BQ2t72gzT89dJ7', title: 'Taalhulp Telefoneren (p.188)' },
+      { id: 53, thema: 10, type: 'Listening', fileId: '1tpBVtvhnG98L7H7tDPuwc7XhmnFWkkhJ', title: 'Mila vertelt over haar verleden, heden & toekomst (p.205)' },
+      { id: 54, thema: 10, type: 'Listening', fileId: '1IbWcrlpJg2u17M2Wyepd3It9v1frqfF9', title: 'Dimitris Simopoulou — 25 jaar Restaurant Athene (p.210)' }
     ];
     /* which track covers exercise n of a theme (numbers only, no filenames) */
     const OEF_TRACK = {"1": {"14": 3, "19": 4, "2": 1, "6": 2}, "10": {"2": 53, "6": 54}, "2": {"11": 11, "12": 12, "3": 10}, "3": {"10": 17, "15": 19, "18": 20, "2": 14}, "4": {"10": 26, "2": 24, "6": 25}, "5": {"11": 33, "17": 34, "2": 30, "9": 31}, "6": {"2": 39, "6": 40}, "7": {"17": 42, "2": 41}, "8": {"14": 46, "17": 47, "2": 44, "21": 48, "7": 45}, "9": {"10": 50, "13": 51, "2": 49}};
@@ -3040,6 +3040,13 @@ function closeSidebar() { $('#sidebar').classList.remove('open'); $('#navToggle'
    that the listening practice lives in the Drive folder. */
 let activeTrack = null;
 
+/* the only way audio reaches the learner: a link to his own Drive file */
+function driveUrl(tr) { return 'https://drive.google.com/file/d/' + tr.fileId + '/view?usp=drivesdk'; }
+function driveLink(tr, cls) {
+  return '<a class="' + (cls || 'btn btn-sm btn-primary') + '" href="' + driveUrl(tr) + '" target="_blank" rel="noopener">' +
+    icon('external') + ' Open in Drive</a>';
+}
+
 function playTrack(id) {
   const tr = AUDIO_TRACKS.find(t => t.id === Number(id));
   if (!tr) return;
@@ -3051,7 +3058,8 @@ function playTrack(id) {
   $('#dockSub').textContent = 'Thema ' + tr.thema + ' · ' + tr.type;
   const note = $('#dockNote');
   note.classList.remove('hide');
-  note.innerHTML = 'De luisteroefening staat in de Drive-map van De opmaat. Deze app speelt zelf geen audio af.';
+  note.style.display = 'flex'; note.style.alignItems = 'center'; note.style.gap = '8px'; note.style.flexWrap = 'wrap';
+  note.innerHTML = '<span style="flex:1 1 160px">Deze app speelt zelf geen audio af.</span>' + driveLink(tr, 'btn btn-sm btn-primary');
   paintDock();
   syncDockSpace();
 }
@@ -3118,7 +3126,7 @@ function trackRow(tr) {
       '<div class="ttl">' + esc(tr.title) + '</div>' +
       '<div class="sub">Thema ' + tr.thema + ' · ' + tr.type + '</div>' +
       '<div class="acts">' +
-        '<div class="tiny muted" style="flex:1 1 200px">De luisteroefening staat in de Drive-map van De opmaat. Deze app speelt zelf geen audio af.</div>' +
+        driveLink(tr) +
         '<button class="btn btn-sm ' + (l ? 'btn-green' : 'btn-line') + '" data-act="flag" data-flag="listened" data-id="' + tr.id + '">' + icon('check') + ' Beluisterd</button>' +
         '<button class="btn btn-sm ' + (sh ? 'btn-navy' : 'btn-line') + '" data-act="flag" data-flag="shadowed" data-id="' + tr.id + '">' + icon('mic') + ' Nagezegd</button>' +
       '</div>' +
@@ -3305,7 +3313,7 @@ function themaLuisteren(t) {
       '<div class="card pad stack-sm">' +
         '<div class="row-between">' +
           '<div><h3>' + esc(ls.oef) + '</h3><p class="tiny muted">' + esc(ls.desc) + '</p></div>' +
-          '<span class="tiny muted" style="text-align:right;flex:0 0 auto">Audio in de Drive-map</span>' +
+          driveLink(trs.find(function(x){ return x.id === ls.trackId; }) || AUDIO_TRACKS[0]) +
         '</div>' +
         (ls.qs ? ls.qs.map((q, qi) => mcq(q, 'ls' + li + '_' + qi)).join('') : '') +
         (ls.transcript ? '<details><summary>Transcript</summary><div class="stack-sm">' +
@@ -3391,7 +3399,7 @@ function themaOefeningen(t) {
     rows.push('<label class="row" style="gap:10px;min-height:48px;padding:8px 10px;border:1px solid ' + (on ? 'rgba(21,128,61,.45)' : 'var(--line)') + ';border-radius:11px;background:' + (on ? '#F7FDF9' : 'var(--paper)') + ';cursor:pointer">' +
       '<input type="checkbox" ' + (on ? 'checked' : '') + ' data-act="oef" data-k="' + k + '" style="width:20px;height:20px;accent-color:var(--green);flex:0 0 auto">' +
       '<span class="small bold" style="flex:1;min-width:0;' + (on ? 'color:var(--muted);text-decoration:line-through' : '') + '">Oefening ' + i + (labels[i - 1] ? ' · ' + esc(labels[i - 1]) : '') + '</span>' +
-
+(tr ? driveLink(tr, 'btn btn-sm btn-line') : '') +
     '</label>');
   }
   return '<div class="stack">' +
@@ -3605,7 +3613,7 @@ VIEW_RENDER.audio = function () {
   const done = AUDIO_TRACKS.filter(t => state.listened[t.id]).length;
   return '<div class="stack">' +
     '<div><h1>Luisteren</h1><p class="small muted">' + done + ' / ' + AUDIO_TRACKS.length + ' afgevinkt. Vink een oefening af zodra je hem in het boek of in de Drive-map gedaan hebt.</p>' +
-      '<p class="tiny muted mt8">Deze app speelt geen audio af. De luisteroefeningen staan in de Drive-map van De opmaat.</p></div>' +
+      '<p class="tiny muted mt8">Deze app speelt zelf geen audio af. Tik op <b>Open in Drive</b> bij een oefening om die track in je eigen Drive te openen.</p></div>' +
     '<div class="card pad-sm stack-sm">' +
       '<input type="search" data-act="audio-q" value="' + esc(audioFilter.q) + '" placeholder="Zoek op titel of thema...">' +
       '<div class="row" style="gap:6px">' +
