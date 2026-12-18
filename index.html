@@ -2895,16 +2895,86 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
-/* ---------- TTS ---------- */
+/* ---------- TTS ----------
+   Speaks only with a Dutch voice. If the device has no Dutch voice, it says so
+   in one plain line instead of reading Dutch with an English voice. */
+let ttsNoticeEl = null, ttsVoiceTries = 0, ttsVoiceTimer = null;
+
+function dutchVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  let list = [];
+  try { list = window.speechSynthesis.getVoices() || []; } catch (e) { return null; }
+  let best = null;
+  for (let i = 0; i < list.length; i++) {
+    const v = list[i];
+    if (!v || !v.lang || String(v.lang).toLowerCase().indexOf('nl') !== 0) continue;
+    if (String(v.lang).toLowerCase() === 'nl-nl') return v;
+    if (!best) best = v;
+  }
+  return best;
+}
+
+/* voices arrive asynchronously: wait for the list, and re-check on voiceschanged */
+function whenVoicesReady(cb) {
+  if (!('speechSynthesis' in window)) { cb(); return; }
+  let called = false;
+  const run = () => { if (called) return; called = true; if (ttsVoiceTimer) { clearInterval(ttsVoiceTimer); ttsVoiceTimer = null; } cb(); };
+  let list = [];
+  try { list = window.speechSynthesis.getVoices() || []; } catch (e) {}
+  if (list.length) { run(); return; }
+  try { window.speechSynthesis.addEventListener('voiceschanged', run); } catch (e) {}
+  if (ttsVoiceTimer) clearInterval(ttsVoiceTimer);
+  ttsVoiceTries = 0;
+  ttsVoiceTimer = setInterval(() => {
+    ttsVoiceTries++;
+    let now = [];
+    try { now = window.speechSynthesis.getVoices() || []; } catch (e) {}
+    if (now.length || ttsVoiceTries > 20) run();
+  }, 100);
+}
+
+function showNoDutchVoice() {
+  if (!ttsNoticeEl) {
+    ttsNoticeEl = document.createElement('div');
+    ttsNoticeEl.id = 'ttsNote';
+    ttsNoticeEl.setAttribute('role', 'status');
+    ttsNoticeEl.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(var(--dock-h,0px) + 84px + env(safe-area-inset-bottom));' +
+      'z-index:96;background:#FFFBEB;border:1px solid #FDE68A;color:#78350F;border-radius:12px;padding:10px 34px 10px 12px;' +
+      'font-size:.76rem;line-height:1.45;font-weight:600;box-shadow:0 8px 22px -14px rgba(15,41,66,.5)';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Sluiten');
+    btn.textContent = '\u00d7';
+    btn.style.cssText = 'position:absolute;top:4px;right:6px;border:0;background:none;font-size:1.1rem;line-height:1;color:#78350F;cursor:pointer;padding:4px';
+    btn.onclick = () => { ttsNoticeEl.style.display = 'none'; };
+    ttsNoticeEl.appendChild(document.createTextNode('Dit apparaat heeft geen Nederlandse stem. Zet er een aan bij de tekst-naar-spraak-instellingen van je telefoon en tik daarna opnieuw.'));
+    ttsNoticeEl.appendChild(btn);
+    document.body.appendChild(ttsNoticeEl);
+  }
+  ttsNoticeEl.style.display = 'block';
+}
+
 function speak(text) {
-  if (!('speechSynthesis' in window)) { toast('Spraak wordt niet ondersteund'); return; }
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = 'nl-NL';
-    u.rate = state.ttsRate || 1;
-    window.speechSynthesis.speak(u);
-  } catch (e) { toast('Spraak werkt hier niet'); }
+  if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
+  const go2 = () => {
+    const v = dutchVoice();
+    if (!v) { showNoDutchVoice(); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = String(v.lang || 'nl-NL');
+      u.voice = v;
+      u.rate = state.ttsRate || 1;
+      let spoke = false;
+      u.onstart = () => { spoke = true; };
+      u.onerror = (ev) => {
+        const code = (ev && ev.error) || '';
+        if (code === 'voice-unavailable' || code === 'synthesis-failed' || code === 'language-unavailable') showNoDutchVoice();
+      };
+      window.speechSynthesis.speak(u);
+    } catch (e) { showNoDutchVoice(); }
+  };
+  if (dutchVoice()) go2(); else whenVoicesReady(go2);
 }
 function fullWord(w) { return (w.a === 'de' || w.a === 'het') ? w.a + ' ' + w.n : w.n; }
 
