@@ -377,6 +377,173 @@ td{padding:9px 8px;border-bottom:1px solid var(--soft);vertical-align:top}
   *{transition:none !important;animation:none !important}
 }
 @media print{ .topbar,.sidebar,.dock,.tabs{display:none !important} body{padding:0} }
+/* ============================================================
+   SPINE — sessions, steps, Arabic, player (added Dec 2026)
+   ============================================================ */
+:root{
+  --ar:"Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro","Al Bayan","Segoe UI",Tahoma,"Arial",sans-serif;
+}
+.ar{
+  font-family:var(--ar);direction:rtl;text-align:right;
+  line-height:1.85;font-size:.95rem;letter-spacing:0;
+}
+.ar b, .ar strong{font-weight:700}
+/* a Latin word or number inside Arabic text keeps its own direction */
+.ar .lat{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:var(--sans);font-size:.9em}
+
+/* ---------- spine home ---------- */
+.spinehead{display:flex;flex-direction:column;gap:2px}
+.spinehead .k{font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8}
+.nextcard{
+  position:relative;overflow:hidden;border-radius:18px;padding:16px;color:#fff;
+  background:linear-gradient(135deg,#0F2942,#1E6091 62%,#2E86AB);
+  box-shadow:0 16px 34px -20px rgba(15,41,66,.7);
+}
+.nextcard::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(232,93,34,.32)}
+.nextcard>*{position:relative;z-index:1}
+.nextcard .tag{display:inline-flex;align-items:center;gap:6px;background:var(--tulip);color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:99px}
+.nextcard h1{font-size:1.3rem;margin:8px 0 4px;color:#fff}
+.nextcard p{font-size:.8rem;color:#D8E2EC}
+.nextcard .go{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.nextcard .go .btn{min-height:46px}
+
+.counter-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.counter{padding:11px 10px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);min-width:0}
+.counter .k{font-size:.56rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#94A3B8;line-height:1.25;min-height:1.7em}
+.counter .v{font-family:var(--serif);font-size:1.35rem;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.1}
+.counter .s{font-size:.62rem;color:var(--muted);margin-top:1px}
+.counter .progress{margin-top:6px}
+
+.sesslist{display:flex;flex-direction:column;gap:8px}
+.sesscard{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--sh);cursor:pointer}
+.sesscard:active{transform:scale(.995)}
+.sesscard.cur{border-color:rgba(232,93,34,.55);box-shadow:0 0 0 2px rgba(232,93,34,.12)}
+.sesscard .top{display:flex;align-items:baseline;gap:8px}
+.sesscard .n{font-family:var(--serif);font-size:1.02rem;font-weight:700;flex:0 0 auto}
+.sesscard .t{font-size:.82rem;font-weight:700;color:var(--ink2);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sesscard .p{font-size:.68rem;font-weight:800;color:var(--muted);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.sesscard .sub{font-size:.66rem;color:var(--muted);margin-top:3px;font-weight:600}
+.sesscard .progress{margin-top:7px}
+
+/* ---------- step screen ---------- */
+.stepbar{display:flex;align-items:center;gap:8px}
+.stepbar .back{flex:0 0 auto}
+.stepbar .cnt{flex:1 1 auto;text-align:right;font-size:.7rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.stepbar .cnt b{color:var(--ink)}
+.stp{display:flex;flex-direction:column;gap:12px}
+.stp-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.stp-kind{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:.6rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:rgba(232,93,34,.12);color:var(--tulip)}
+.stp-kind.k-words{background:rgba(30,96,145,.12);color:var(--delft)}
+.stp-kind.k-listen{background:rgba(21,128,61,.12);color:var(--green)}
+.stp-kind.k-drill{background:rgba(91,58,142,.13);color:#5B3A8E}
+.stp-kind.k-werk{background:rgba(15,41,66,.1);color:var(--ink)}
+.stp-kind.k-book{background:rgba(217,119,6,.14);color:#B45309}
+.stp-page{font-size:.68rem;font-weight:800;color:var(--muted);padding:4px 9px;border-radius:99px;background:var(--soft)}
+.stp h1{font-size:1.24rem;line-height:1.25}
+.stp-why{font-size:.86rem;color:var(--ink2);font-weight:600;line-height:1.45}
+.stp-how{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;box-shadow:var(--sh)}
+.stp-how .lbl{font-size:.58rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#94A3B8;margin-bottom:7px}
+.stp-how ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.stp-how li{display:flex;gap:9px;align-items:flex-start;direction:rtl;text-align:right;font-family:var(--ar);font-size:.92rem;line-height:1.75}
+.stp-how li .num{
+  flex:0 0 auto;width:20px;height:20px;border-radius:7px;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font-family:var(--sans);font-size:.66rem;font-weight:800;margin-top:4px;
+}
+.stp-how .en{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:.74rem;color:var(--muted);line-height:1.55}
+.stp-how .en ol{padding-left:16px;padding-right:0;list-style:decimal;gap:3px}
+.stp-how .en li{display:list-item;direction:ltr;text-align:left;font-family:var(--sans);font-size:.74rem;color:var(--muted);line-height:1.5}
+.stp-task{display:flex;flex-direction:column;gap:10px}
+.stp-foot{display:flex;flex-direction:column;gap:8px;padding-top:2px}
+.stp-foot .row{display:flex;gap:8px}
+.stp-foot .btn{min-height:50px}
+.stp-note{font-size:.7rem;color:var(--muted);line-height:1.45;text-align:center}
+.stp-done{background:#F0FDF4;border:1px solid rgba(21,128,61,.35);color:#14532D;border-radius:12px;padding:10px 12px;font-size:.78rem;font-weight:700;display:flex;align-items:center;gap:8px}
+
+/* ---------- session screen ---------- */
+.sess-h{display:flex;flex-direction:column;gap:4px}
+.sess-h h1{font-size:1.35rem}
+.budget{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.72rem;font-weight:700;color:var(--muted)}
+.budget .b{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+.steplist{display:flex;flex-direction:column;gap:7px}
+.steprow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 11px;cursor:pointer;min-height:56px}
+.steprow .idx{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:.7rem;font-weight:800;background:var(--soft);color:var(--ink2);font-variant-numeric:tabular-nums}
+.steprow .idx.ok{background:var(--green);color:#fff}
+.steprow .idx.now{background:var(--tulip);color:#fff}
+.steprow .body{flex:1 1 auto;min-width:0}
+.steprow .ttl{font-size:.8rem;font-weight:800;line-height:1.25;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steprow .sub{font-size:.65rem;color:var(--muted);font-weight:700;margin-top:2px}
+.steprow .m{flex:0 0 auto;font-size:.62rem;font-weight:800;color:#94A3B8}
+.steprow.done{background:#F7FDF9;border-color:rgba(21,128,61,.4)}
+.steprow.cur{border-color:rgba(232,93,34,.5);box-shadow:0 0 0 2px rgba(232,93,34,.1)}
+
+/* ---------- player ---------- */
+.player{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:9px}
+.player .ptop{display:flex;align-items:center;gap:8px;min-width:0}
+.player .ptop .num{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.68rem;font-weight:800}
+.player .ptop .tt{flex:1 1 auto;min-width:0;font-size:.76rem;font-weight:800;line-height:1.25}
+.player .ptop .tt span{display:block;font-size:.62rem;color:var(--muted);font-weight:700;margin-top:1px}
+.player .pctl{display:flex;align-items:center;gap:7px}
+.playbtn{flex:0 0 auto;width:46px;height:46px;border-radius:14px;border:0;background:var(--tulip);color:#fff;display:grid;place-items:center;cursor:pointer}
+.playbtn svg{width:20px;height:20px}
+.playbtn.ghost{background:var(--soft);color:var(--ink)}
+.spd{display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0}
+.spd input[type=range]{flex:1 1 auto;min-width:60px;accent-color:var(--tulip);height:26px}
+.spd .val{flex:0 0 auto;font-size:.72rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink2);width:34px;text-align:right}
+.ab{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ab button{min-height:34px;padding:0 9px;border-radius:9px;border:1px solid var(--line2);background:#fff;font-size:.68rem;font-weight:800;color:var(--ink2);cursor:pointer}
+.ab button.on{background:var(--delft);border-color:var(--delft);color:#fff}
+.ab .time{font-size:.68rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.pnote{font-size:.68rem;line-height:1.45;color:#78350F;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px 10px}
+.pnote a{font-weight:800}
+.embed-frame iframe{width:100%;height:180px;border:0;display:block}
+
+/* ---------- transcript lines ---------- */
+.tlines{display:flex;flex-direction:column;gap:6px}
+.tline{display:flex;align-items:flex-start;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:8px 9px}
+.tline .lb{display:flex;flex-direction:row;gap:4px;flex:0 0 auto;align-items:flex-start}
+.tline .lb button{width:40px;height:40px;border-radius:9px;border:1px solid var(--line2);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2)}
+.tline .lb button.on{background:var(--delft);border-color:var(--delft);color:#fff}
+.tline .lb button svg{width:15px;height:15px}
+.tline .tx{flex:1 1 auto;min-width:0;font-size:.8rem;line-height:1.5;font-weight:600}
+.tline.playing{background:#EFF6FF;border-color:#BFDBFE}
+
+/* ---------- word card (step version) ---------- */
+.wcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:7px}
+.wcard.rated{border-color:rgba(21,128,61,.45);background:#F8FDFA}
+.wcard.hard{border-color:rgba(217,119,6,.5);background:#FFFDF6}
+.wcard .nl{font-size:1.12rem;font-weight:800;line-height:1.25;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.wcard .nl .art{font-size:.7rem;font-weight:800;color:var(--delft);background:rgba(30,96,145,.1);border-radius:6px;padding:1px 6px}
+.wcard .tr{display:flex;flex-direction:column;gap:2px}
+.wcard .en{font-size:.8rem;color:var(--ink2);font-weight:600}
+.wcard .arb{font-family:var(--ar);direction:rtl;text-align:right;font-size:1.02rem;line-height:1.6;color:var(--ink)}
+.wcard .ex{font-size:.74rem;color:var(--muted);line-height:1.45;border-left:2px solid var(--line2);padding-left:8px}
+.wcard .rate{display:flex;gap:7px;margin-top:2px}
+.wcard .rate .btn{flex:1 1 0;min-height:44px;font-size:.76rem}
+.wcard .badge{font-size:.6rem;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.wcard .badge.ok{background:rgba(21,128,61,.13);color:var(--green)}
+.wcard .badge.hard{background:rgba(217,119,6,.15);color:#B45309}
+.wsteps{display:flex;flex-direction:column;gap:9px}
+.wprog{display:flex;align-items:center;gap:8px;font-size:.7rem;font-weight:800;color:var(--muted)}
+.wprog .progress{flex:1 1 auto}
+
+/* ---------- misc ---------- */
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.skiplink{background:none;border:0;color:var(--muted);font-size:.72rem;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px}
+@media (min-width:640px){
+  .counter-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ---------- fixes after the phone-width check ---------- */
+a.sesscard, a.steprow{text-decoration:none;color:inherit}
+a.sesscard:hover, a.steprow:hover{text-decoration:none}
+.stp-foot .row{flex-wrap:wrap}
+.stp-foot .row .btn{flex:1 1 0;min-width:0}
+.wcard{padding:11px;gap:5px}
+.wcard .nl{font-size:1.06rem}
+.wcard .arb{line-height:1.5;font-size:1rem}
+.wcard .ex{font-size:.72rem}
+body.no-fab .fab{display:none}
+
 </style>
 </head>
 <body>
@@ -455,7 +622,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--soft);vertical-align:top}
         <span>Totale voortgang</span><span id="sidePct" style="color:var(--green)">0%</span>
       </div>
       <div class="progress grad mt8"><i id="sideBar" style="width:0%"></i></div>
-      <button class="btn btn-line btn-sm btn-block mt12" data-act="go" data-view="backup">
+      <button class="btn btn-line btn-sm btn-block mt12" data-act="go" data-view="progress">
         <svg><use href="#i-save"/></svg> Back-up maken
       </button>
     </div>
@@ -2694,6 +2861,18 @@ const VOCAB = {
 /* ============================================================
    De Opmaat — app core
    ============================================================ */
+const VOCAB_AR = {
+1: ["اسم","الاسم الأول","اسم العائلة","عنوان","شارع","الرمز البريدي","محل الإقامة","رقم الهاتف","البريد الإلكتروني","العمر","تاريخ الميلاد","المهنة","الجنسية","لغة","بلد","مدينة","موعد","مفكرة المواعيد","أسبوع","شهر","سنة","يوم","صباح","بعد الظهر","مساء","ليل","ساعة","دقيقة","ربع ساعة","سؤال","جواب","مدرّس","دارس في دورة","قاعة الدرس","درس","محادثة","قلم","دفتر","قاموس","كرسي","طاولة","سبورة","يتعرّف على شخص","يتفق على موعد","يُسمّى","يتهجّى","يفهم المسموع","يكرّر","يلتقي","يدعو","يتّصل هاتفياً","كيف حالك؟","تشرّفنا بمعرفتك","من أين أنت؟","إلى اللقاء","في أي ساعة؟","لا مشكلة"],
+2: ["عيد ميلاد","حفلة","هدية","دعوة","بطاقة","كعكة","شمعة","بالون","شرائط زينة","أغنية","كأس","قنينة","طبق","سكين","شوكة","ملعقة","ضيف","عائلة","أب","أم","الوالدان","أخ","أخت","ابن","ابنة","طفل","جدّ","جدّة","حفيد","عمّ أو خال","عمّة أو خالة","ابن الأخ أو الأخت","بنت الأخ أو الأخت","حماة (أم الزوج)","حفل زفاف","تقليد","ألعاب نارية","أمنية","يحتفل","يهنّئ","يتزوّج","يرقص","يغنّي","يزور","مريح وودود","سعيد","عيد ميلاده اليوم","مبروك!","استمتع!","بالهناء والشفاء","في صحتك!"],
+3: ["متجر","سوبر ماركت","مخبز","ملحمة","بائع الخضار","سوق","خبز","كعكة صغيرة","حليب","جبن","زبدة","بيضة","سكر","ملح","فلفل","أرز","لحم","دجاج","سمك","تفاحة","موزة","طماطم","بطاطس","خضار","فاكهة","ماء","قهوة","شاي","عصير","سعر","عرض خاص","فاتورة","مال","مقاس","غرفة القياس","معطف","قميص","بنطال","حذاء","حقيبة","صندوق الدفع","زبون","يشتري","يدفع","يقيس ويجرّب","يدفع بالبطاقة","يطلب","يوصّل","يستبدل","يبحث","رخيص","غالي","طازج","أي شيء آخر؟","هذا كل شيء.","هل أستطيع الدفع بالبطاقة هنا؟"],
+4: ["قطار","حافلة","ترام","مترو","دراجة","سيارة","طائرة","قارب","محطة","رصيف القطار","سكة حديد","تذكرة","رحلة","مدة السفر","تأخير","وصول","مغادرة","اتجاه","طريق","وسط المدينة","زاوية","إشارة المرور","جسر","دوّار","موقف سيارات","مطار","موقف","سائق","مسافر","نقل","مسار","مسافة","يسافر","يقود أو يسير","يمشي","يغادر","يصل","يبدّل وسيلة النقل","يركن السيارة","يصعد","ينزل","قريب","بعيد","انعطف يساراً","انعطف يميناً","إلى الأمام مباشرة","على القدمين","في الطريق"],
+5: ["وقت الفراغ","عطلة نهاية الأسبوع","هواية","رياضة","كرة القدم","مباراة","فريق","لاعب","صالة رياضية","مسبح","سينما","فيلم","مسرح","حفل موسيقي","موسيقى","كتاب","صحيفة","مجلة","متحف","معرض","لعبة","نزهة سيراً","حديقة عامة","طبيعة","شاطئ","بحر","عطلة","صديق","صديقة","غابة","ساعة حائط","يمارس الرياضة","يسبح","يستمع","ينظر ويشاهد","يلعب","يخرج للترفيه","يسترخي","يستمتع","يتنزّه","غالباً","أحياناً","أبداً","دائماً","جميل وممتع","ممل","مثير للاهتمام","هل نتفق على شيء؟","ليس عندي وقت","ماذا تفعل في وقت فراغك؟"],
+6: ["منزل","مسكن","شقة","غرفة","غرفة الجلوس","مطبخ","غرفة النوم","حمّام","مرحاض","مدخل","حديقة","شرفة","طابق","سلّم","باب","نافذة","جدار","أرضية","سقف","كنبة","سرير","خزانة","رفّ كتب","مصباح","ضوء","مفتاح","إيجار","انتقال إلى سكن آخر","حي","جار","جارة","وسيط عقاري","سبّاك","كهربائي","دهّان","نجّار","صنبور","مدفأة","تدفئة","قطعة أثاث","يسكن","يستأجر","ينتقل إلى سكن آخر","يرتّب","ينظّف","يصلّح","يقوم بأعمال صيانة","واسع","مظلم","أبحث عن مسكن","الإيجار يشمل الغاز والماء والكهرباء"],
+7: ["صحة","طبيب","طبيب الأسرة","طبيب أسنان","مستشفى","صيدلية","وصفة طبية","دواء","ألم","صداع","ألم في البطن","التهاب الحلق","حرارة","زكام","إنفلونزا","نشرة الدواء","أثر جانبي","رأس","شعر","عين","أذن","أنف","فم","سنّ","حلق","رقبة","ظهر","ذراع","يد","إصبع","بطن","ساق","ركبة","قدم","كاحل","كتف","قلب","رئتان","معدة","دم","يشعر","يستريح","يسعل","يعطس","يشفى","يقيس","مريض","معافى","متعب","دائر رأسه","يشعر بالغثيان","ما هي شكواك؟","حلقي يؤلمني","لا أشعر أنني بحال جيدة","شفاءً عاجلاً!"],
+8: ["مظهر","طبع","صفة","وجه","جلد","نظارة","لحية","شارب","تجعيد الشعر","نكتة","زوجان","صداقة","حب","يشبه","يرتدي","يضحك","يبكي","يتحدّث بلا رسمية","يقارن","طويل","قصير","أشقر","بنّي","كبير","صغير","نحيف","قوي","جميل","شاب","عجوز","ودود","لطيف","متعاون","موثوق","صادق","صبور","هادئ","مشغول","خجول","عفوي","مضحك","ذكي","فخور","غيور","غير صبور","كيف يبدو شكله؟","يشبه أباه","هي متعاونة جداً"],
+9: ["تعليم وتدريب","مدرسة","مدرسة ابتدائية","جامعة","كلية علوم تطبيقية","دراسة","طالب","امتحان","شهادة","دورة","مادة دراسية","صف","عمل","وظيفة","منصب","شركة","رئيس العمل","زميل","مكتب","قسم","راتب","تدريب عملي","خبرة عملية","طلب وظيفة","مقابلة عمل","رسالة","استمارة","اجتماع","مسؤول","وردية أو خدمة","جدول المناوبات","عقد","متطوّع","يدرس","يتعلّم","يعمل","يتقدّم لوظيفة","يكسب","يبدأ","يتوقّف","يشرح","يتدرّب","ينجح في الامتحان","دوام كامل","دوام جزئي","ذو خبرة","عندي مقابلة عمل","هل يمكنك تحويلي؟","أتصل للسؤال عن معلومات"],
+10: ["الماضي","الحاضر","المستقبل","التاريخ","ذكرى","خطة","حلم","وعد","تغيير","جزيرة","حيوان أليف","الطفولة والشباب","جيل","يحدث","يتغيّر","يصبح","يبقى","يتذكّر","ينسى","يحلم","يأمل","يتوقّع","يخطّط","سوف","يعود","في الماضي","الآن","حالياً","اليوم","أمس","أول أمس","غداً","بعد غد","بعد قليل","قريباً","منذ","الأسبوع الماضي","الشهر القادم","السنة الماضية","السنة القادمة","الحالي","مستقبلي","ماذا ستفعل السنة القادمة؟","انتقلت قبل ثلاث سنوات","كنت أسكن في القاهرة"]
+};
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2712,6 +2891,7 @@ function vocabEx(w) {
 /* ---------- storage: localStorage with a safe in-memory fallback ---------- */
 const KEY = 'de_opmaat_progress_v1';
 const DAY = 86400000;
+const APP_VER = 2;           // stamped into every sync code; bump it when the saved shape changes
 
 const DEFAULT_STATE = {
   v: 1, lastThema: 1, ttsRate: 1,
@@ -2728,7 +2908,10 @@ const DEFAULT_STATE = {
   drafts: {},          // theme id -> text
   logs: [],            // [{date, thema, mins, note}]
   days: {},            // 'YYYY-MM-DD' -> activity count
-  createdAt: null, updatedAt: null
+  createdAt: null, updatedAt: null,
+  hard: {},            // word key -> true (marked difficult)
+  speed: 1,            // playback + speech speed 0.5–1.5
+  sp: null             // spine: done steps, times, answers
 };
 
 let storageMode = 'local';     // 'local' | 'memory'
@@ -2771,6 +2954,8 @@ function loadState() {
   if (typeof s.name !== 'string') s.name = '';
   if (typeof s.nameSet !== 'boolean') s.nameSet = false;
   if (!s.createdAt) s.createdAt = new Date().toISOString();
+  if (!s.hard || typeof s.hard !== 'object' || Array.isArray(s.hard)) s.hard = {};
+  if (typeof s.speed !== 'number') s.speed = 1;
   return s;
 }
 
@@ -2816,8 +3001,8 @@ let WORDS = null;
 function buildWords() {
   const out = [];
   THEMAS.forEach(t => {
-    (VOCAB[t.id] || []).forEach(w => out.push({
-      key: 'b:' + t.id + ':' + w.n, theme: t.id, a: w.a, n: w.n, en: w.en, ex: w.ex || '', custom: false
+    (VOCAB[t.id] || []).forEach((w, ix) => out.push({
+      key: 'b:' + t.id + ':' + w.n, theme: t.id, a: w.a, n: w.n, en: w.en, ar: (VOCAB_AR[t.id] || [])[ix] || '', ex: w.ex || '', custom: false
     }));
   });
   state.custom.forEach(c => out.push({
@@ -2847,7 +3032,12 @@ function isDue(k, now) {
 }
 function dueWords() {
   const now = Date.now();
-  return words().filter(w => isDue(w.key, now)).sort((a, b) => vget(a.key).seen - vget(b.key).seen);
+  return words().filter(w => isDue(w.key, now)).sort((a, b) => {
+    const ha = state.hard && state.hard[a.key] ? 0 : 1;
+    const hb = state.hard && state.hard[b.key] ? 0 : 1;
+    if (ha !== hb) return ha - hb;
+    return vget(a.key).seen - vget(b.key).seen;
+  });
 }
 function newWords(theme) {
   return words().filter(w => !vget(w.key) && (theme ? w.theme === Number(theme) : true));
@@ -3007,17 +3197,21 @@ let drill = 'dehet';
 function go(v, opts) {
   opts = opts || {};
   if (v === 'thema') { themaId = Number(opts.thema || themaId); if (opts.tab) themaTab = opts.tab; }
-  view = v;
-  closeSidebar();
-  render();
-  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  navTo(v, opts);
 }
 
 function render() {
-  if (!state.nameSet && view !== 'naam') view = 'naam';
+  if (!state.nameSet && view !== 'naam' && view !== 'sync') {
+    spPending = location.hash;
+    view = 'naam';
+    try { history.replaceState({ h: '#/naam' }, '', '#/naam'); } catch (e) {}
+  }
   const root = $('#view');
+  const y = window.scrollY || 0;
   root.innerHTML = VIEW_RENDER[view] ? VIEW_RENDER[view]() : '';
+  if (y) window.scrollTo(0, y);
   paintChrome();
+  if (typeof auPaint === 'function') auPaint();
 }
 
 function paintChrome() {
@@ -3025,19 +3219,27 @@ function paintChrome() {
   $('#topMastery').textContent = pct + '%';
   $('#sidePct').textContent = pct + '%';
   $('#sideBar').style.width = pct + '%';
-  $('#brandSub').textContent = 'Dutch A0 → A2 · thema ' + themaId;
+  const cur = (view === 'sessie' || view === 'stap') ? routeSess : 0;
+  const np = typeof SESSIONS !== 'undefined' && SESSIONS.length ? nextStep() : null;
+  $('#brandSub').textContent = (view === 'stap') ? 'Sessie ' + routeSess + ' · stap ' + routeStep + ' van ' + (sessionByN(routeSess) || {steps:[]}).steps.length
+    : (view === 'sessie') ? 'Sessie ' + routeSess + ' van 20'
+    : (np ? 'Volgende: sessie ' + np.s.n + ' · stap ' + np.i : 'Dutch A0 → A2');
   const due = dueWords().length;
+  const doneSess = (typeof SESSIONS !== 'undefined' && SESSIONS.length) ? SESSIONS.filter(s => sessionProgress(s).done === s.steps.length).length : 0;
   $('#navMain').innerHTML = [
-    navItem('today', 'clock', 'Vandaag', ''),
+    navItem('today', 'clock', 'Home', ''),
+    navItem('sessies', 'layers', 'Sessies 1–20', String(doneSess) + '/20'),
     navItem('review', 'brain', 'Herhalen', due ? String(due) : ''),
+    '<div class="nav-sep">Onderdelen</div>',
     navItem('words', 'layers', 'Woorden', String(words().length)),
-    navItem('oefenen', 'pen', 'Oefenen', ''),
-    navItem('werk', 'mic', 'Werk', ''),
+    navItem('oefenen', 'pen', 'Oefenen', String(OEFEN.length)),
+    navItem('werk', 'mic', 'Werk', String(WERK.length)),
     navItem('klanken', 'volume', 'Klanken', ''),
-    navItem('audio', 'headphones', 'Luisteren (54)', ''),
+    navItem('audio', 'headphones', 'Luisteren', String(AUDIO_TRACKS.length)),
     navItem('verbs', 'chart', 'Werkwoorden', String(IRREGULAR_VERBS.length)),
     navItem('grammar', 'book', 'Grammatica', ''),
     navItem('progress', 'award', 'Voortgang', ''),
+    navItem('sync', 'refresh', 'Sync-code', ''),
     navItem('naam', 'pen', 'Naam wijzigen', '')
   ].join('');
   $('#navThemas').innerHTML = THEMAS.map(t => {
@@ -3045,8 +3247,14 @@ function paintChrome() {
     return '<button data-act="go-thema" data-thema="' + t.id + '" class="' + (view === 'thema' && themaId === t.id ? 'on' : '') + '">' +
       '<span>T' + t.id + '. ' + esc(t.title) + '</span><span class="pct">' + st.pct + '%</span></button>';
   }).join('');
-  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.body.classList.toggle('no-fab', view === 'today' || view === 'sessies' || view === 'sessie' || view === 'stap');
+  $$('.nav-item').forEach(b => {
+    const v = b.dataset.view;
+    const on = v === view || (v === 'today' && view === 'sessies');
+    b.classList.toggle('active', on);
+  });
 }
+
 function navItem(v, ic, label, badge) {
   return '<button class="nav-item" data-act="go" data-view="' + v + '">' + icon(ic, 'ico') +
     '<span class="lbl">' + esc(label) + '</span>' + (badge ? '<span class="nav-badge">' + esc(badge) + '</span>' : '') + '</button>';
@@ -3086,7 +3294,8 @@ function playTrack(id) {
   const note = $('#dockNote');
   note.classList.remove('hide');
   note.style.display = 'flex'; note.style.alignItems = 'center'; note.style.gap = '8px'; note.style.flexWrap = 'wrap';
-  note.innerHTML = '<span style="flex:1 1 160px">Deze app speelt zelf geen audio af.</span>' + driveLink(tr, 'btn btn-sm btn-primary');
+  note.innerHTML = '<span style="flex:1 1 160px">Speelt uit je eigen Drive. Snelheid en A–B staan bij de speler in de stap.</span>' + driveLink(tr, 'btn btn-sm btn-primary');
+  auPlay(tr.id);
   paintDock();
   syncDockSpace();
 }
@@ -3174,6 +3383,7 @@ VIEW_RENDER.naam = function () {
       '<button class="btn btn-primary" data-act="name-save" style="margin-top:10px">Verder</button>' +
       (editing ? '<div class="tiny muted">Laat je het leeg, dan groet de app je zonder naam.</div>'
                : '<div class="tiny muted">Je kunt dit later wijzigen via het menu.</div>') +
+      (editing ? '' : '<button class="btn btn-line btn-block" data-act="go" data-view="sync" style="margin-top:8px">' + icon('refresh') + ' Ik heb al een sync-code</button>') +
     '</div>' +
   '</div>';
 };
@@ -3195,69 +3405,6 @@ function nextOef(theme) {
 function nextTrack(theme) {
   return AUDIO_TRACKS.find(t => t.thema === Number(theme) && !state.listened[t.id]);
 }
-
-VIEW_RENDER.today = function () {
-  if (sess.on) return sessView();
-  const due = dueWords();
-  const t = THEMAS.find(x => x.id === themaId) || THEMAS[0];
-  const m = overallMastery();
-  const hour = new Date().getHours();
-  const greet = hour < 12 ? 'Goedemorgen' : (hour < 18 ? 'Goedemiddag' : 'Goedenavond');
-  const cardN = due.length ? Math.min(10, due.length) : 10;
-
-  return '<div class="stack">' +
-    '<div>' +
-      '<div class="row-between">' +
-        '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">' + esc(prettyDate()) + '</div>' +
-        '<span class="chip chip-tulip">' + icon('award') + ' ' + streak() + ' ' + (streak() === 1 ? 'dag' : 'dagen') + ' op rij</span>' +
-      '</div>' +
-      '<h1 style="margin-top:6px">' + greet + (state.name ? ', ' + esc(state.name) : '') + '</h1>' +
-    '</div>' +
-
-    '<div class="hero">' +
-      '<span class="tag">Sessie van vandaag</span>' +
-      '<h1>' + (due.length ? 'Herhalen, oefenen, werken' : 'Leren, oefenen, werken') + '</h1>' +
-      '<p>' + cardN + ' woordkaarten, 4 oefeningen uit thema ' + t.id + ' en 2 werkzinnen. Eén sessie, ongeveer 8 minuten.</p>' +
-      '<div class="hero-actions">' +
-        '<button class="btn btn-primary" data-act="start-session">' + icon('play') + ' Start</button>' +
-        '<button class="btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)" data-act="start-short">' + icon('clock') + ' 3 minuten</button>' +
-      '</div>' +
-    '</div>' +
-
-    '<div class="grid g3 kpis">' +
-      kpi('Te herhalen', due.length, 'woorden van vandaag', due.length ? 'var(--tulip)' : 'var(--green)') +
-      kpi('Woorden vast', solidCount(), 'van ' + words().length + ' kaarten', 'var(--green)') +
-      kpi('Deze week', weekCount(), 'dagen geoefend', 'var(--delft)') +
-    '</div>' +
-
-    '<div class="card pad-sm">' +
-      '<div class="row-between"><div class="bold">Alles bij elkaar</div><div class="bold">' + m.pct + '%</div></div>' +
-      bar(m.pct) +
-      masteryLine(m) +
-    '</div>' +
-
-    planLine() +
-
-    '<div class="stack-sm">' +
-      THEMAS.map(x => {
-        const tm = themeMastery(x.id);
-        const pace = themePace(x.id);
-        const col = pace.tone === 'red' ? '#B91C1C' : (pace.tone === 'green' ? 'var(--green)' : 'var(--muted)');
-        return '<button class="card pad-sm" style="width:100%;text-align:left" data-act="go-thema" data-thema="' + x.id + '">' +
-          '<div class="row-between" style="flex-wrap:nowrap"><div class="bold" style="flex:1 1 auto;min-width:0">Thema ' + x.id + ' · ' + esc(x.title) + '</div><div class="bold" style="flex:0 0 auto">' + tm.pct + '%</div></div>' +
-          bar(tm.pct) +
-          masteryLine(tm) +
-          '<div class="tiny bold" style="margin-top:3px;color:' + col + '">' + esc(pace.label) + '</div>' +
-        '</button>';
-      }).join('') +
-    '</div>' +
-
-    '<div class="grid g2">' +
-      '<button class="btn btn-line" data-act="go" data-view="words">' + icon('layers') + ' Alle woorden</button>' +
-      '<button class="btn btn-line" data-act="go" data-view="audio">' + icon('headphones') + ' Alle 54 audio\'s</button>' +
-    '</div>' +
-  '</div>';
-};
 
 function weekCount() {
   let n = 0;
@@ -3777,12 +3924,19 @@ VIEW_RENDER.progress = function () {
         '<div class="row-between tiny" style="background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px">' +
         '<span><b>' + esc(l.date) + '</b> · ' + esc(l.thema) + ' — ' + esc(l.note) + '</span><span class="bold" style="color:var(--green)">' + l.mins + ' min</span></div>').join('') + '</div>' : '') +
     '</div>' +
+    '<div class="card pad stack-sm"><h3>Zonder verbinding</h3>' +
+      '<p class="tiny muted">Deze app laadt niets van internet: geen lettertypen, geen scripts, geen plaatjes. Eenmaal open werkt hij zonder verbinding. Alleen de audio uit je eigen Drive heeft internet nodig. Wil je hem als app op je beginscherm, open de link dan in Chrome en kies daar «Toevoegen aan startscherm».</p>' +
+    '</div>' +
     '<div class="card pad stack-sm" id="backup"><h3>Back-up</h3>' +
       '<p class="tiny muted">Je voortgang staat op dit apparaat. Maak af en toe een bestand en bewaar dat in je Drive.</p>' +
       '<div class="row" style="gap:6px">' +
         '<button class="btn btn-sm btn-navy" data-act="export">' + icon('download') + ' Exporteer JSON</button>' +
         '<button class="btn btn-sm btn-line" data-act="import">' + icon('upload') + ' Importeer JSON</button>' +
         '<button class="btn btn-sm btn-red" data-act="reset">' + icon('trash') + ' Wissen</button>' +
+      '</div>' +
+      '<div class="row" style="gap:6px;margin-top:6px">' +
+        '<button class="btn btn-sm btn-line" data-act="go" data-view="sync">' + icon('refresh') + ' Sync-code</button>' +
+        '<span class="tiny muted">Zet je voortgang om in een code voor je andere apparaat.</span>' +
       '</div>' +
       '<div class="tiny muted" id="storageState">Opslag: ' + (storageMode === 'local' ? 'localStorage (werkt)' : 'alleen geheugen — exporteer je voortgang!') + '</div>' +
     '</div>' +
@@ -4859,6 +5013,1618 @@ function importFile(file) {
   r.readAsText(file);
 }
 
+/* ============================================================
+   SYNC CODE — the whole progress in one string.
+   There is no server: this packs everything the app saves into
+   one code he can copy on one device and paste on another.
+   ============================================================ */
+const SYNC_TAG = 'DO1-';
+let syncShown = '';
+let syncPending = null;
+
+/* --- codec: UTF-8 -> LZ77 -> base64url. No library, no network. --- */
+function scU8(s) {
+  const out = [];
+  for (let i = 0; i < s.length; i++) {
+    let c = s.charCodeAt(i);
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+    else if (c >= 0xd800 && c < 0xdc00 && i + 1 < s.length) {
+      const c2 = s.charCodeAt(++i);
+      c = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+      out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    } else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return new Uint8Array(out);
+}
+function scStr(b) {
+  let s = '', i = 0;
+  while (i < b.length) {
+    const c = b[i++];
+    if (c < 0x80) s += String.fromCharCode(c);
+    else if (c < 0xe0) s += String.fromCharCode(((c & 31) << 6) | (b[i++] & 63));
+    else if (c < 0xf0) s += String.fromCharCode(((c & 15) << 12) | ((b[i++] & 63) << 6) | (b[i++] & 63));
+    else {
+      let cp = ((c & 7) << 18) | ((b[i++] & 63) << 12) | ((b[i++] & 63) << 6) | (b[i++] & 63);
+      cp -= 0x10000;
+      s += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 1023));
+    }
+  }
+  return s;
+}
+function scPut(out, n) { while (n >= 128) { out.push((n & 127) | 128); n = Math.floor(n / 128); } out.push(n); }
+function scGet(b, p) {
+  let n = 0, mul = 1, c, guard = 0;
+  do {
+    if (p >= b.length || guard++ > 8) throw new Error('bad varint');
+    c = b[p++]; n += (c & 127) * mul; mul *= 128;
+  } while (c & 128);
+  return [n, p];
+}
+function scLz(bytes) {
+  const n = bytes.length, WIN = 32768, MIN = 3, MAX = 258, HMASK = (1 << 16) - 1;
+  const head = new Int32Array(HMASK + 1).fill(-1), prev = new Int32Array(WIN).fill(-1);
+  const hashAt = p => ((bytes[p] << 10) ^ (bytes[p + 1] << 5) ^ bytes[p + 2]) & HMASK;
+  const insert = p => {
+    if (p + MIN <= n) { const h = hashAt(p); prev[p & (WIN - 1)] = head[h]; head[h] = p; }
+  };
+  const find = p => {
+    if (p + MIN > n) return [0, 0];
+    let bestLen = 0, bestOff = 0, cand = head[hashAt(p)], chain = 0;
+    while (cand >= 0 && chain < 256 && p - cand <= WIN) {
+      if (bytes[cand + bestLen] === bytes[p + bestLen]) {
+        const max = Math.min(MAX, n - p);
+        let l = 0;
+        while (l < max && bytes[cand + l] === bytes[p + l]) l++;
+        if (l > bestLen) { bestLen = l; bestOff = p - cand; if (l >= MAX) break; }
+      }
+      cand = prev[cand & (WIN - 1)]; chain++;
+    }
+    return [bestLen, bestOff];
+  };
+  const toks = [];
+  let i = 0;
+  while (i < n) {
+    let m = find(i);
+    if (m[0] >= MIN && i + 1 < n && find(i + 1)[0] > m[0]) {   // lazy: a longer match starts one byte later
+      toks.push({ m: 0, b: bytes[i] }); insert(i); i++; continue;
+    }
+    if (m[0] >= MIN) {
+      toks.push({ m: 1, off: m[1], len: m[0] });
+      const end = i + m[0];
+      for (let p = i; p < end; p++) insert(p);
+      i = end;
+    } else { toks.push({ m: 0, b: bytes[i] }); insert(i); i++; }
+  }
+  const out = [];
+  scPut(out, n);
+  for (let t = 0; t < toks.length; t += 8) {          // one flags byte per eight tokens
+    const g = toks.slice(t, t + 8);
+    let flags = 0;
+    for (let k = 0; k < g.length; k++) if (g[k].m) flags |= 1 << k;
+    out.push(flags);
+    for (let k = 0; k < g.length; k++) {
+      const tk = g[k];
+      if (tk.m) { scPut(out, tk.off - 1); scPut(out, tk.len - MIN); } else out.push(tk.b);
+    }
+  }
+  return new Uint8Array(out);
+}
+function scUnlz(b) {
+  let p = 0;
+  let r = scGet(b, p); p = r[1];
+  const total = r[0], out = new Uint8Array(total);
+  let o = 0;
+  while (p < b.length && o < total) {
+    const flags = b[p++];
+    for (let k = 0; k < 8 && o < total; k++) {
+      if (flags & (1 << k)) {
+        r = scGet(b, p); p = r[1];
+        const off = r[0] + 1;
+        r = scGet(b, p); p = r[1];
+        const mlen = r[0] + 3;
+        if (off > o) throw new Error('bad offset');
+        for (let j = 0; j < mlen; j++) { out[o] = out[o - off]; o++; }
+      } else {
+        if (p >= b.length) throw new Error('bad literal');
+        out[o++] = b[p++];
+      }
+    }
+  }
+  if (o !== total) throw new Error('bad length');
+  return out;
+}
+const SC_B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function scB64(b) {
+  let s = '', i = 0;
+  for (; i + 2 < b.length; i += 3) {
+    const v = (b[i] << 16) | (b[i + 1] << 8) | b[i + 2];
+    s += SC_B64[(v >> 18) & 63] + SC_B64[(v >> 12) & 63] + SC_B64[(v >> 6) & 63] + SC_B64[v & 63];
+  }
+  const rem = b.length - i;
+  if (rem === 1) { const v = b[i] << 16; s += SC_B64[(v >> 18) & 63] + SC_B64[(v >> 12) & 63]; }
+  else if (rem === 2) { const v = (b[i] << 16) | (b[i + 1] << 8); s += SC_B64[(v >> 18) & 63] + SC_B64[(v >> 12) & 63] + SC_B64[(v >> 6) & 63]; }
+  return s;
+}
+function scB64d(s) {
+  const idx = {};
+  for (let k = 0; k < 64; k++) idx[SC_B64[k]] = k;
+  const out = [];
+  let i = 0;
+  for (; i + 4 <= s.length; i += 4) {
+    const v = (idx[s[i]] << 18) | (idx[s[i + 1]] << 12) | (idx[s[i + 2]] << 6) | idx[s[i + 3]];
+    out.push((v >> 16) & 255, (v >> 8) & 255, v & 255);
+  }
+  const rem = s.length - i;
+  if (rem === 2) { const v = (idx[s[i]] << 18) | (idx[s[i + 1]] << 12); out.push((v >> 16) & 255); }
+  else if (rem === 3) { const v = (idx[s[i]] << 18) | (idx[s[i + 1]] << 12) | (idx[s[i + 2]] << 6); out.push((v >> 16) & 255, (v >> 8) & 255); }
+  else if (rem === 1) throw new Error('bad base64');
+  return new Uint8Array(out);
+}
+
+/* --- what travels: everything the app saves, plus the app version --- */
+function syncPayload() {
+  const st = JSON.parse(JSON.stringify(state));
+  if (st.sp && typeof st.sp === 'object') { delete st.sp.t0; delete st.sp.cur; }
+  return { app: APP_VER, st: st };
+}
+function syncPack(o) { return SYNC_TAG + scB64(scLz(scU8(JSON.stringify(o)))); }
+function syncUnpack(raw) {
+  const s = String(raw || '').replace(/\s+/g, '');
+  if (s.slice(0, SYNC_TAG.length) !== SYNC_TAG) throw new Error('tag');
+  return JSON.parse(scStr(scUnlz(scB64d(s.slice(SYNC_TAG.length)))));
+}
+function syncRead(raw) {
+  let obj;
+  try { obj = syncUnpack(raw); } catch (e) {
+    return { err: 'Deze code is niet geldig. Controleer of je hem helemaal hebt geplakt.' };
+  }
+  if (!obj || typeof obj !== 'object' || !obj.st || typeof obj.st !== 'object') {
+    return { err: 'Deze code bevat geen De Opmaat-voortgang.' };
+  }
+  const app = Number(obj.app) || 0;
+  if (app > APP_VER) {
+    return { err: 'Deze code komt uit een nieuwere versie van de app. Werk de app eerst bij en plak de code daarna opnieuw.' };
+  }
+  if (!obj.st.vocab || typeof obj.st.vocab !== 'object') {
+    return { err: 'Deze code bevat geen De Opmaat-voortgang.' };
+  }
+  return { ok: true, obj: obj };
+}
+function syncWhen(iso) {
+  const d = new Date(iso);
+  if (!iso || isNaN(d.getTime())) return 'onbekende datum';
+  return d.getDate() + ' ' + NL_MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ', ' +
+    String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function syncNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function syncSummary(st) {
+  const done = (st.sp && st.sp.done && typeof st.sp.done === 'object') ? st.sp.done : {};
+  let steps = 0, sess = 0;
+  if (typeof SESSIONS !== 'undefined' && SESSIONS.length) {
+    SESSIONS.forEach(s => {
+      let d = 0;
+      s.steps.forEach((x, i) => { if (done[stepKey(s.n, i + 1)]) d++; });
+      steps += d;
+      if (d === s.steps.length) sess++;
+    });
+  } else steps = Object.keys(done).length;
+  const words = Object.keys(st.vocab || {}).filter(k => st.vocab[k] && Number(st.vocab[k].box) >= 4).length;
+  return {
+    name: (typeof st.name === 'string' && st.name) ? st.name : 'geen naam',
+    sess: sess, steps: steps, words: words,
+    when: st.updatedAt || st.createdAt || ''
+  };
+}
+
+/* --- the screen --- */
+VIEW_RENDER.sync = function () {
+  const s = syncSummary(state);
+  return '<div class="stack">' +
+    '<div class="card pad stack-sm">' +
+      '<h3 style="margin:0">Sync-code</h3>' +
+      '<p class="small" style="margin:4px 0 0">Je voortgang staat op dit apparaat. Deze code is de enige manier om hem naar een ander apparaat te brengen.</p>' +
+      '<p class="tiny" dir="rtl" style="margin:0;color:var(--muted)">تقدّمك محفوظ على هذا الجهاز. هذا الرمز هو الطريقة الوحيدة لنقله إلى جهاز آخر.</p>' +
+      '<p class="tiny muted" style="margin:0">Your progress lives on this device. This code is the only way to move it to another device.</p>' +
+      '<div class="tiny muted">Op dit apparaat: <b>' + esc(s.name) + '</b> · ' + s.sess + ' van 20 sessies klaar · ' + s.words + ' woorden vast</div>' +
+    '</div>' +
+    '<div class="card pad stack-sm">' +
+      '<h3 style="margin:0">1 · Mijn code tonen</h3>' +
+      '<p class="tiny muted" style="margin:0">Zet je voortgang om in één code. Je gegevens blijven precies zoals ze zijn.</p>' +
+      '<button class="btn btn-navy btn-block" data-act="sync-make">' + icon('refresh') + ' Maak mijn code</button>' +
+      '<div id="syncOutBox" class="' + (syncShown ? '' : 'hide') + '" style="margin-top:4px">' +
+        '<textarea id="syncOut" readonly rows="3" spellcheck="false" style="min-height:0;height:132px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;word-break:break-all" onclick="this.select()">' + (syncShown ? esc(syncShown) : '') + '</textarea>' +
+        '<div class="row" style="gap:8px;align-items:center;margin-top:6px">' +
+          '<button class="btn btn-sm btn-green" data-act="sync-copy">Kopieer code</button>' +
+          '<span class="tiny muted" id="syncLen">' + (syncShown ? syncNum(syncShown.length) + ' tekens' : '') + '</span>' +
+        '</div>' +
+        '<div class="tiny muted">Stuur de code naar jezelf (app, mail, notitie) en plak hem op je andere apparaat.</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card pad stack-sm">' +
+      '<h3 style="margin:0">2 · Code plakken</h3>' +
+      '<p class="tiny muted" style="margin:0">Plak hier een code van je andere apparaat. Je ziet eerst wat erin zit; je huidige voortgang wordt pas vervangen als je het bevestigt.</p>' +
+      '<textarea id="syncIn" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="DO1-..." style="min-height:0;height:132px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;word-break:break-all"></textarea>' +
+      '<button class="btn btn-line btn-block" data-act="sync-check">Controleer code</button>' +
+      '<div id="syncPrev" class="stack-sm"></div>' +
+    '</div>' +
+  '</div>';
+};
+
+function syncMake() {
+  let code;
+  try { code = syncPack(syncPayload()); } catch (e) { toast('Kon geen code maken'); return; }
+  syncShown = code;
+  const box = $('#syncOutBox'), ta = $('#syncOut'), len = $('#syncLen');
+  if (ta) ta.value = code;
+  if (box) box.classList.remove('hide');
+  if (len) len.textContent = syncNum(code.length) + ' tekens';
+  syncCopy();          // one tap: make the code and put it on the clipboard
+}
+function syncSelectCopy(ta) {
+  try { ta.focus(); ta.select(); if (ta.setSelectionRange) ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  toast(ok ? 'Code gekopieerd · ' + syncNum(syncShown.length) + ' tekens' : 'Kopieer de code met de hand');
+}
+function syncCopy() {
+  if (!syncShown) { syncMake(); }
+  if (!syncShown) return;
+  const ta = $('#syncOut');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(syncShown).then(
+        function () { toast('Code gekopieerd · ' + syncNum(syncShown.length) + ' tekens'); },
+        function () { if (ta) syncSelectCopy(ta); });
+      return;
+    }
+  } catch (e) {}
+  if (ta) syncSelectCopy(ta);
+}
+function syncCheck() {
+  const ta = $('#syncIn');
+  const raw = ta ? String(ta.value || '') : '';
+  if (!raw.trim()) { syncShowPreview({ err: 'Plak eerst een code.' }); return; }
+  syncShowPreview(syncRead(raw));
+}
+function syncShowPreview(res) {
+  const box = $('#syncPrev');
+  if (!box) return;
+  if (res.err) {
+    syncPending = null;
+    box.innerHTML = '<div class="banner bad" style="margin-top:8px">' + icon('warn') + '<span>' + esc(res.err) + '</span></div>';
+    return;
+  }
+  syncPending = res.obj;
+  const s = syncSummary(res.obj.st);
+  box.innerHTML = '<div class="banner" style="margin-top:8px;display:block">' +
+      '<div class="bold" style="margin-bottom:4px">Deze code bevat:</div>' +
+      '<div><b>' + esc(s.name) + '</b> · ' + s.sess + ' van 20 sessies klaar · ' + s.steps + ' stappen · ' + s.words + ' woorden vast</div>' +
+      '<div class="tiny">Gemaakt op ' + esc(syncWhen(s.when)) + ' · versie ' + (Number(res.obj.app) || 1) + '</div>' +
+    '</div>' +
+    '<div class="row" style="gap:8px;margin-top:8px">' +
+      '<button class="btn btn-sm btn-red" data-act="sync-apply">Ja, vervang mijn voortgang</button>' +
+      '<button class="btn btn-sm btn-line" data-act="sync-cancel">Annuleren</button>' +
+    '</div>' +
+    '<div class="tiny muted">Wat nu op dit apparaat staat, wordt overschreven. Wil je het bewaren, gebruik dan eerst «Exporteer JSON» bij Voortgang → Back-up.</div>';
+}
+function syncApply() {
+  if (!syncPending) return;
+  const obj = syncPending;
+  syncPending = null;
+  const merged = Object.assign({}, DEFAULT_STATE, obj.st);
+  ['listened','shadowed','confidence','notes','vocab','oef','practice','werk','klank','drafts','days','verbsDone','hard'].forEach(k => {
+    if (!merged[k] || typeof merged[k] !== 'object' || Array.isArray(merged[k])) merged[k] = {};
+  });
+  ['custom','logs'].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
+  if (typeof merged.name !== 'string') merged.name = '';
+  if (typeof merged.nameSet !== 'boolean') merged.nameSet = false;
+  if (typeof merged.speed !== 'number') merged.speed = 1;
+  if (merged.sp && typeof merged.sp === 'object') {
+    merged.sp.t0 = Date.now();   // never carry a running clock from the other device
+    merged.sp.cur = '';
+  } else merged.sp = null;
+  state = merged;
+  buildWords();
+  spEnsure();
+  save(true);
+  syncShown = '';
+  navTo('today');
+  toast('Voortgang overgenomen');
+}
+
+/* ============================================================
+   SPINE — 20 sessions, each a list of steps over the material
+   we already have. Nothing here copies the book: the page
+   numbers only point at his own copy.
+   ============================================================ */
+
+/* what each kind of step is, in Dutch for the label and in Arabic
+   (his language) for the how-to, with English under it */
+const KIND = {
+  start:  { nl:'Overzicht', ar:['اقرأ خطة هذه الجلسة قبل أن تبدأ.','جهّز هاتفك وسماعاتك وكتابك.','اضغط «ابدأ» لتنتقل إلى الخطوة الأولى.'],
+            en:['Read the plan for this session before you start.','Have your phone, headphones and book ready.','Tap Start to go to step one.'] },
+  words:  { nl:'Woorden', ar:['اقرأ الكلمة الهولندية ومعناها بالعربية والإنجليزية.','استمع إلى النطق بالضغط على رمز السماعة.','لكل كلمة: «تعلّمتها» أو «صعبة». الصعبة تعود أولاً في المراجعة.'],
+            en:['Read the Dutch word with its Arabic and English meaning.','Tap the speaker to hear it.','Rate each word Learned or Hard. Hard words come back first.'] },
+  read:   { nl:'Lezen', ar:['اقرأ النص الهولندي مرة واحدة دون توقف.','اقرأ السؤال ثم اختر الجواب الصحيح.','أعد قراءة الجملة التي فيها الجواب.'],
+            en:['Read the Dutch text once without stopping.','Read each question and pick the right answer.','Re-read the sentence that holds the answer.'] },
+  listen: { nl:'Luisteren', ar:['شغّل المقطع من درايفك بالضغط على زر التشغيل.','أعد المقطع بسرعة ٠٫٧٥ إن كان سريعاً عليك.','استخدم أزرار A و B لتكرار سطر واحد، ثم علّم المقطع «استمعت».'],
+            en:['Play the track from your own Drive.','Slow it to 0.75 if it runs too fast.','Use A and B to loop one line, then mark the track listened.'] },
+  drill:  { nl:'Oefenen', ar:['أجب عن كل بند دون النظر إلى الأسفل.','اقرأ التصحيح والشرح بعد كل جواب.','إن أخطأت، أعد الجملة بصوت عالٍ مرة واحدة.'],
+            en:['Answer every item before looking down.','Read the correction and the note after each answer.','If you miss one, say the sentence out loud once.'] },
+  werk:   { nl:'Werk', ar:['اقرأ الجملة بصيغة u ثم بصيغة je.','استمع إليها ثم أعدها بصوتك.','قل لنفسك متى تستخدمها في الوردية.'],
+            en:['Read the u form, then the je form.','Listen, then repeat it yourself.','Say when you would use it on shift.'] },
+  book:   { nl:'Boek', ar:['افتح كتابك على الصفحات المذكورة.','اعمل التمارين بالقلم في الكتاب.','علّم كل تمرين أنهيته في هذه القائمة.'],
+            en:['Open your book at the pages named here.','Do the exercises with a pen in the book.','Tick each exercise you finished in this list.'] },
+  gram:   { nl:'Grammatica', ar:['اقرأ القاعدة مرة واحدة بتركيز.','أكمل التمرين ثم اضغط «تحقّق».','اقرأ الشرح عند كل خطأ.'],
+            en:['Read the rule once, slowly.','Fill in the exercise, then tap Check.','Read the note on anything you miss.'] },
+  verbs:  { nl:'Werkwoorden', ar:['اقرأ المصدر والماضي التام لكل فعل.','استمع إلى الفعل ثم أعد قراءته.','علّم الفعل الذي تعرفه، وأعد الباقي غداً.'],
+            en:['Read the infinitive and the perfect tense.','Listen, then read it back.','Tick the ones you know; the rest come back tomorrow.'] },
+  sound:  { nl:'Klanken', ar:['اقرأ وصف موضع الفم ثم استمع إلى الكلمة.','قارن الزوجين: كلمة صحيحة وكلمة قريبة منها.','أعد الكلمة بصوت عالٍ ثلاث مرات.'],
+            en:['Read how to place the mouth, then listen.','Compare the contrast pair word by word.','Say the word out loud three times.'] },
+  review: { nl:'Herhalen', ar:['راجع الكلمات المستحقة فقط.','الكلمات الصعبة تأتي أولاً.','إن لم تعرف الكلمة تعود في نفس الجولة.'],
+            en:['Review only the words that are due.','Hard words come first.','A word you miss comes back in the same round.'] },
+  finish: { nl:'Afronden', ar:['اقرأ ما أنجزته في هذه الجلسة.','اقرأ الوقت الذي استغرقته فعلاً.','انتقل إلى الجلسة التالية أو توقف هنا.'],
+            en:['Read what you finished in this session.','Read the time it actually took.','Go to the next session, or stop here.'] }
+};
+
+const SESSION_MIN = { start:2, words:9, read:8, listen:9, drill:8, werk:5, book:5, gram:7, verbs:4, sound:4, review:4, finish:1 };
+
+function pgOf(s) {
+  const m = String(s || '').match(/p{1,2}\.\s*([0-9]+(?:\s*[–-]\s*[0-9]+)?)/);
+  return m ? 'p. ' + m[1].replace(/\s*[–-]\s*/, '–') : '';
+}
+function chunk(arr, n) {
+  const out = []; const per = Math.ceil(arr.length / n);
+  for (let i = 0; i < arr.length; i += per) out.push(arr.slice(i, i + per));
+  return out;
+}
+/* spread an array over exactly n slices, remainder to the first ones */
+function splitEven(arr, n) {
+  const out = []; let i = 0;
+  for (let k = 0; k < n; k++) {
+    const take = Math.floor(arr.length / n) + (k < arr.length % n ? 1 : 0);
+    out.push(arr.slice(i, i + take)); i += take;
+  }
+  return out;
+}
+function ar(t) { return t; }   /* marker only: Arabic strings are literal below */
+
+/* Build one session: half 1 (first) or half 2 (second) of a theme. */
+function buildSession(themeId, half, n, werkSlice, verbSlice) {
+  const t = THEMAS.find(x => x.id === themeId);
+  const w4 = chunk(wordsOf(themeId), 4);
+  const oef2 = chunk(OEFEN.filter(it => it.t === themeId), 2);
+  const ls2 = chunk(t.listening || [], 2);
+  const book = [];
+  const per = Math.ceil(t.oefCount / 2);
+  book.push([1, per], [per + 1, t.oefCount]);
+  const steps = [];
+  const add = (kind, o) => {
+    const mins = (o && o.mins) || SESSION_MIN[kind];
+    steps.push(Object.assign({ kind: kind, mins: mins, n: steps.length + 1 }, o || {}));
+  };
+
+  /* 1 — overview */
+  add('start', { title: 'Wat je nu gaat doen', page: t.pages,
+    why: 'خطة الجلسة: ' + (half === 1 ? 'النصف الأول' : 'النصف الثاني') + ' من الدرس ' + themeId + '.',
+    task: { theme: themeId, half: half } });
+
+  /* 2-3 — words, two blocks of the theme's quarters */
+  const wq = half === 1 ? [w4[0] || [], w4[1] || []] : [w4[2] || [], w4[3] || []];
+  wq.forEach((blk, i) => {
+    if (!blk.length) return;
+    add('words', { title: 'Woorden ' + (half === 1 ? (i + 1) : (i + 3)), page: t.pages,
+      why: 'كلمات الدرس ' + themeId + ' — ' + (i === 0 && half === 1 ? 'البداية' : 'المجموعة التالية') + ' (' + blk.length + ' كلمة).',
+      task: { keys: blk.map(w => w.key), theme: themeId } });
+  });
+
+  if (half === 1) {
+    /* 4 — reading */
+    const tx = (t.texts || [])[0];
+    if (tx) add('read', { title: 'Lezen: ' + tx.title.replace(/\s*\(p\.[^)]*\)/, ''), page: pgOf(tx.title),
+      why: 'نص قصير من الدرس ' + themeId + ' مع أسئلة الفهم.',
+      task: { text: tx, uid: 'tx' + themeId + 'a' } });
+
+    /* 5 — listening */
+    const ls = ls2[0] || [];
+    if (ls.length) add('listen', { title: 'Luisteren ' + ls.length, page: pgOf(ls[0].oef),
+      why: 'استماع من كتابك: \u2068' + ls.map(x => x.oef.replace(/\s*\(p\.[^)]*\)/, '')).join(' · ') + '\u2069.',
+      task: { items: ls } });
+
+    /* 6 — exercises */
+    const oe = oef2[0] || [];
+    if (oe.length) add('drill', { title: 'Oefenen ' + oe.length, page: t.pages,
+      why: 'تمارين على قواعد ومفردات الدرس ' + themeId + '.',
+      task: { ids: oe.map(x => x.id) } });
+
+    /* 7 — book checklist */
+    add('book', { title: 'Boek: oefening ' + book[0][0] + '–' + book[0][1], page: t.pages,
+      why: 'تمارين الكتاب لهذا النصف، بالقلم في الكتاب.',
+      task: { theme: themeId, from: book[0][0], to: book[0][1] } });
+
+    /* 8 — work phrases */
+    if (werkSlice.length) add('werk', { title: 'Werkzinnen ' + werkSlice.length, page: '',
+      why: 'جمل تستخدمها في العمل: المكالمات والوردية.',
+      task: { ids: werkSlice.map(p => p.id) } });
+
+    /* 9 — irregular verbs */
+    if (verbSlice.length) add('verbs', { title: 'Werkwoorden ' + verbSlice.length, page: 'lijst achterin',
+      why: 'أفعال شاذة تظهر في الدرس ' + themeId + '.',
+      task: { ids: verbSlice.map(v => v.id) } });
+  } else {
+    /* 4 — listening, second half + a taalhulp track */
+    const ls = (ls2[1] || []).concat([]);
+    if (ls.length) add('listen', { title: 'Luisteren ' + ls.length, page: pgOf(ls[0].oef),
+      why: 'النصف الثاني من الاستماع في الدرس ' + themeId + '.',
+      task: { items: ls } });
+
+    /* 5 — exercises, second half */
+    const oe = oef2[1] || [];
+    if (oe.length) add('drill', { title: 'Oefenen ' + oe.length, page: t.pages,
+      why: 'تمارين النصف الثاني من الدرس ' + themeId + '.',
+      task: { ids: oe.map(x => x.id) } });
+
+    /* 6 — grammar */
+    if (t.grammar && t.grammar.rules.length) add('gram', { title: 'Grammatica: ' + t.grammar.rules[0].t.split('(')[0].trim(), page: pgOf((t.grammar.exercises[0] || {}).title),
+      why: 'قاعدة الدرس ' + themeId + ' مع تمرين قصير.',
+      task: { theme: themeId, uid: 'g' + themeId + 'b' } });
+
+    /* 7 — sound */
+    const kl = KLANKEN[themeId - 1];
+    if (kl) add('sound', { title: 'Klank: ' + kl.title, page: '',
+      why: 'صوت هولندي يصعب على الناطقين بالعربية.',
+      task: { id: kl.id } });
+
+    /* 8 — book checklist, second half */
+    add('book', { title: 'Boek: oefening ' + book[1][0] + '–' + book[1][1], page: t.pages,
+      why: 'بقية تمارين الكتاب في هذا الدرس.',
+      task: { theme: themeId, from: book[1][0], to: book[1][1] } });
+
+    /* 9 — work phrases */
+    if (werkSlice.length) add('werk', { title: 'Werkzinnen ' + werkSlice.length, page: '',
+      why: 'جمل جديدة من مجموعات العمل.',
+      task: { ids: werkSlice.map(p => p.id) } });
+
+    /* 10 — review */
+    add('review', { title: 'Herhalen', page: '',
+      why: 'الكلمات المستحقة اليوم، والصعبة أولاً.',
+      task: {} });
+  }
+
+  add('finish', { title: 'Klaar', page: '', why: 'ملخص الجلسة والوقت الفعلي.', task: {} });
+
+  const mins = steps.reduce((a, s) => a + s.mins, 0);
+  return {
+    n: n, theme: themeId, half: half, mins: mins,
+    title: (half === 1 ? 'Eerste helft' : 'Tweede helft') + ' · thema ' + themeId,
+    focus: t.title, steps: steps
+  };
+}
+
+let SESSIONS = [];
+function buildSessions() {
+  const out = [];
+  const werks = splitEven(WERK, 20);          /* 53 phrases over 20 sessions */
+  const verbs = splitEven(IRREGULAR_VERBS.map((v, i) => ({ id: i, v: v })), 20);
+  let n = 1;
+  THEMAS.forEach(t => {
+    [1, 2].forEach(half => {
+      out.push(buildSession(t.id, half, n, werks[n - 1] || [], verbs[n - 1] || []));
+      n++;
+    });
+  });
+  SESSIONS = out;
+}
+
+function sessionByN(n) { return SESSIONS.find(s => s.n === Number(n)) || null; }
+function stepOf(n, i) { const s = sessionByN(n); return s ? s.steps[Number(i) - 1] || null : null; }
+
+/* ============================================================
+   SPINE state, completion rules, routes
+   ============================================================ */
+function spEnsure() {
+  if (!state.sp || typeof state.sp !== 'object') state.sp = {};
+  ['done','skip','ans','gram','rev','verbs','kl','time','seen'].forEach(k => {
+    if (!state.sp[k] || typeof state.sp[k] !== 'object') state.sp[k] = {};
+  });
+  if (typeof state.sp.cur !== 'string') state.sp.cur = '';
+  if (!state.hard || typeof state.hard !== 'object') state.hard = {};
+  if (typeof state.speed !== 'number') state.speed = 1;
+  if (!Array.isArray(state.sp.hist)) state.sp.hist = [];
+}
+function stepKey(n, i) { return 's' + n + '.' + i; }
+function isDone(n, i) { return !!state.sp.done[stepKey(n, i)]; }
+function isSkip(n, i) { return !!state.sp.skip[stepKey(n, i)]; }
+
+/* ---------- what "done" means for each kind of step ---------- */
+function stepComplete(st, n, i) {
+  if (!st) return false;
+  const k = stepKey(n, i);
+  if (state.sp.done[k]) return true;
+  const tk = st.task || {};
+  switch (st.kind) {
+    case 'start': return true;
+    case 'words': return (tk.keys || []).every(x => !!vget(x) || !!state.hard[x]);
+    case 'read': return (tk.text && tk.text.qs ? tk.text.qs : []).every((q, qi) => !!state.sp.ans[tk.uid + '_' + qi]);
+    case 'listen': return (tk.items || []).every(it => !!state.listened[it.trackId]);
+    case 'drill': return (tk.ids || []).every(id => !!(state.practice && state.practice[id]));
+    case 'werk': return (tk.ids || []).every(id => !!(state.werk && state.werk[id]));
+    case 'book': {
+      for (let x = tk.from; x <= tk.to; x++) if (!state.oef['t' + tk.theme + ':' + x]) return false;
+      return true;
+    }
+    case 'gram': return !!state.sp.gram[tk.uid];
+    case 'verbs': return (tk.ids || []).every(id => !!state.sp.verbs[id]);
+    case 'sound': return !!state.sp.kl[tk.id];
+    case 'review': return !!state.sp.rev[k] || dueWords().length === 0;
+    case 'finish': return true;
+  }
+  return false;
+}
+function stepProgress(st, n, i) {
+  const tk = st.task || {};
+  switch (st.kind) {
+    case 'words': { const a = (tk.keys || []); const d = a.filter(x => vget(x) || state.hard[x]).length; return [d, a.length]; }
+    case 'read': { const a = (tk.text && tk.text.qs ? tk.text.qs : []); return [a.filter((q, qi) => state.sp.ans[tk.uid + '_' + qi]).length, a.length]; }
+    case 'listen': { const a = (tk.items || []); return [a.filter(it => state.listened[it.trackId]).length, a.length]; }
+    case 'drill': { const a = (tk.ids || []); return [a.filter(id => state.practice && state.practice[id]).length, a.length]; }
+    case 'werk': { const a = (tk.ids || []); return [a.filter(id => state.werk && state.werk[id]).length, a.length]; }
+    case 'book': { let d = 0, n2 = 0; for (let x = tk.from; x <= tk.to; x++) { n2++; if (state.oef['t' + tk.theme + ':' + x]) d++; } return [d, n2]; }
+    case 'verbs': { const a = (tk.ids || []); return [a.filter(id => state.sp.verbs[id]).length, a.length]; }
+  }
+  return [stepComplete(st, n, i) ? 1 : 0, 1];
+}
+function sessionProgress(s) {
+  let d = 0, sk = 0;
+  s.steps.forEach((st, i) => { if (isDone(s.n, i + 1)) d++; else if (isSkip(s.n, i + 1)) sk++; });
+  return { done: d, skip: sk, total: s.steps.length, pct: Math.round(d / Math.max(1, s.steps.length) * 100) };
+}
+function nextStep() {
+  for (let a = 0; a < SESSIONS.length; a++) {
+    const s = SESSIONS[a];
+    for (let i = 0; i < s.steps.length; i++) {
+      const k = stepKey(s.n, i + 1);
+      if (!state.sp.done[k] && !state.sp.skip[k]) return { s: s, i: i + 1, st: s.steps[i] };
+    }
+  }
+  return null;
+}
+function firstOpenStep(n) {
+  const s = sessionByN(n); if (!s) return 1;
+  for (let i = 0; i < s.steps.length; i++) if (!state.sp.done[stepKey(n, i + 1)] && !state.sp.skip[stepKey(n, i + 1)]) return i + 1;
+  return 1;
+}
+function covWords() { return words().filter(w => { const s = vget(w.key); return s && s.box >= 4; }).length; }
+function covOef() { return OEFEN.filter(it => state.practice && state.practice[it.id] && state.practice[it.id].ok).length; }
+function covListen() { return AUDIO_TRACKS.filter(t => state.listened[t.id]).length; }
+function covBook() { return Object.keys(state.oef).filter(k => state.oef[k]).length; }
+function sessionTime(n) { return Math.round((state.sp.time[n] || 0) / 60000); }
+
+/* ---------- routes ---------- */
+const ROUTE_VIEW = {
+  '': 'today', 'vandaag': 'today', 'sessies': 'sessies', 'herhalen': 'review',
+  'woorden': 'words', 'oefenen': 'oefenen', 'werk': 'werk', 'klanken': 'klanken',
+  'luisteren': 'audio', 'werkwoorden': 'verbs', 'grammatica': 'grammar',
+  'voortgang': 'progress', 'naam': 'naam', 'sync-code': 'sync'
+};
+const VIEW_PATH = {
+  today: '', sessies: 'sessies', review: 'herhalen', words: 'woorden', oefenen: 'oefenen',
+  werk: 'werk', klanken: 'klanken', audio: 'luisteren', verbs: 'werkwoorden',
+  grammar: 'grammatica', progress: 'voortgang', naam: 'naam', sync: 'sync-code'
+};
+function hashFor(v, opts) {
+  opts = opts || {};
+  if (v === 'sessie') return '#/sessie/' + opts.n;
+  if (v === 'stap') return '#/sessie/' + opts.n + '/stap/' + opts.i;
+  if (v === 'thema') return '#/thema/' + (opts.thema || themaId);
+  return '#/' + (VIEW_PATH[v] || '');
+}
+function parseHash() {
+  const raw = String(location.hash || '').replace(/^#\/?/, '');
+  const p = raw.split('/').filter(Boolean);
+  if (!p.length) return { view: 'today' };
+  if (p[0] === 'sessie' && p[1]) {
+    if (p[2] === 'stap' && p[3]) return { view: 'stap', n: Number(p[1]), i: Number(p[3]) };
+    return { view: 'sessie', n: Number(p[1]) };
+  }
+  if (p[0] === 'thema' && p[1]) return { view: 'thema', thema: Number(p[1]) };
+  return { view: ROUTE_VIEW[p[0]] || 'today' };
+}
+let routeSess = 0, routeStep = 0;
+let spPending = '';
+function applyRoute(r) {
+  view = r.view;
+  if (r.view === 'thema') { themaId = r.thema || themaId; themaTab = 'teksten'; }
+  if (r.view === 'sessie' || r.view === 'stap') {
+    routeSess = r.n; routeStep = r.i || 0;
+    const s = sessionByN(r.n); if (s) themaId = s.theme;
+  }
+  closeSidebar();
+}
+function syncFromHash() {
+  const r = parseHash();
+  applyRoute(r);
+  render();
+}
+function navTo(v, opts) {
+  opts = opts || {};
+  const h = hashFor(v, opts);
+  applyRoute({ view: v, n: opts.n, i: opts.i, thema: opts.thema });
+  if (location.hash !== h) {
+    try { history.pushState({ h: h }, '', h); }
+    catch (e) { try { location.hash = h; } catch (e2) {} }
+  }
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================
+   SPINE views — home, session, step
+   ============================================================ */
+function kindChip(st) {
+  const k = KIND[st.kind] || { nl: st.kind };
+  return '<span class="stp-kind k-' + st.kind + '">' + esc(k.nl) + '</span>';
+}
+function markEnter(n, i) {
+  spEnsure();
+  const k = stepKey(n, i);
+  if (state.sp.cur === k) return;
+  const prev = state.sp.cur;
+  if (prev && state.sp.t0) {
+    const pn = Number(String(prev).split('.')[0].slice(1));
+    let ms = Date.now() - state.sp.t0;
+    if (ms > 1800000) ms = 1800000;
+    state.sp.time[pn] = (state.sp.time[pn] || 0) + ms;
+  }
+  state.sp.cur = k;
+  state.sp.t0 = Date.now();
+  state.sp.seen[k] = Date.now();
+  saveSoon();
+}
+
+VIEW_RENDER.today = function () {
+  spEnsure();
+  const ns = nextStep();
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Goedemorgen' : (hour < 18 ? 'Goedemiddag' : 'Goedenavond');
+  const doneSess = SESSIONS.filter(s => sessionProgress(s).done === s.steps.length).length;
+  const startedSess = SESSIONS.filter(s => sessionProgress(s).done > 0 || sessionProgress(s).skip > 0).length;
+  const pct = Math.round(SESSIONS.reduce((a, s) => a + sessionProgress(s).done, 0) /
+    SESSIONS.reduce((a, s) => a + s.steps.length, 0) * 100);
+  const w = words().length;
+
+  const fresh = ns && ns.i === 1;
+  const next = ns
+    ? '<div class="nextcard">' +
+        '<span class="tag">' + icon('play') + ' ' + (fresh ? 'Volgende sessie' : 'Volgende stap') + '</span>' +
+        '<h1>' + (fresh ? 'Sessie ' + ns.s.n + ' · thema ' + ns.s.theme : 'Sessie ' + ns.s.n + ' · stap ' + ns.i + ' van ' + ns.s.steps.length) + '</h1>' +
+        '<p>' + (fresh
+          ? esc(ns.s.focus) + ' · ' + ns.s.steps.length + ' stappen · ± ' + ns.s.mins + ' minuten. ' + esc(ns.s.title) + '.'
+          : esc((KIND[ns.st.kind] || {}).nl || '') + ' — ' + esc(ns.st.title) + '. Thema ' + ns.s.theme + ': ' + esc(ns.s.focus) + '.') + '</p>' +
+        '<div class="go">' +
+          '<a class="btn btn-primary" href="' + hashFor('stap', { n: ns.s.n, i: ns.i }) + '" data-act="sp-go" data-n="' + ns.s.n + '" data-i="' + ns.i + '">' + icon('arrow-right') + ' ' + (fresh ? 'Start sessie ' + ns.s.n : 'Ga verder') + '</a>' +
+          '<a class="btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)" href="' + hashFor('sessie', { n: ns.s.n }) + '" data-act="sp-go" data-n="' + ns.s.n + '" data-i="0">Bekijk de stappen</a>' +
+        '</div>' +
+      '</div>'
+    : '<div class="nextcard"><span class="tag">' + icon('award') + ' Klaar</span><h1>Alle 20 sessies zijn gedaan</h1>' +
+      '<p>Herhaal wat je lastig vond, of lees de thema\'s nog eens door.</p>' +
+      '<div class="go"><a class="btn btn-primary" href="#/herhalen" data-act="go" data-view="review">' + icon('brain') + ' Herhalen</a></div></div>';
+
+  return '<div class="stack">' +
+    '<div class="row-between">' +
+      '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">' + esc(prettyDate()) + '</div>' +
+      '<span class="chip chip-tulip">' + icon('award') + ' ' + streak() + ' ' + (streak() === 1 ? 'dag' : 'dagen') + ' op rij</span>' +
+    '</div>' +
+    '<div class="spinehead"><h1>' + greet + (state.name ? ', ' + esc(state.name) : '') + '</h1>' +
+      '<div class="small muted">' + doneSess + ' van 20 sessies klaar · ' + pct + '% van de stapjes</div></div>' +
+
+    next +
+
+    '<div class="card pad-sm">' +
+      '<div class="row-between"><div class="bold">Sessies</div><div class="tiny bold muted">' + startedSess + ' / 20 begonnen</div></div>' +
+      bar(pct) +
+      '<div class="tiny muted" style="margin-top:4px">Elke sessie is ongeveer een uur. Je kunt overal stoppen: de app onthoudt je stap.</div>' +
+    '</div>' +
+
+    '<div class="counter-grid">' +
+      '<div class="counter"><div class="k">Woorden geleerd</div><div class="v">' + covWords() + '</div>' +
+        '<div class="s">van ' + w + '</div>' + bar(Math.round(covWords() / Math.max(1, w) * 100), 'green') + '</div>' +
+      '<div class="counter"><div class="k">Oefeningen gedaan</div><div class="v">' + covOef() + '</div>' +
+        '<div class="s">van ' + OEFEN.length + '</div>' + bar(Math.round(covOef() / Math.max(1, OEFEN.length) * 100)) + '</div>' +
+      '<div class="counter"><div class="k">Luistertracks</div><div class="v">' + covListen() + '</div>' +
+        '<div class="s">van ' + AUDIO_TRACKS.length + '</div>' + bar(Math.round(covListen() / AUDIO_TRACKS.length * 100), 'grad') + '</div>' +
+    '</div>' +
+    '<div class="tiny muted" style="margin-top:-6px">Boekoefeningen afgevinkt: ' + covBook() + ' van 239.</div>' +
+
+    planLine() +
+
+    '<div class="spinehead" style="margin-top:4px"><div class="k">De 20 sessies</div></div>' +
+    '<div class="sesslist">' + SESSIONS.map(s => {
+      const p = sessionProgress(s);
+      return '<a class="sesscard' + (p.done === p.total ? ' done' : '') + (ns && ns.s.n === s.n ? ' cur' : '') + '" href="' + hashFor('sessie', { n: s.n }) + '" data-act="sp-go" data-n="' + s.n + '" data-i="0">' +
+        '<div class="top"><span class="n">Sessie ' + s.n + '</span>' +
+          '<span class="t">Thema ' + s.theme + ' · ' + esc(s.focus) + '</span>' +
+          '<span class="p">' + p.done + '/' + p.total + '</span></div>' +
+        '<div class="sub">' + esc(s.title) + ' · ' + s.mins + ' min · ' + s.steps.length + ' stappen' + (p.done === p.total ? ' · klaar' : '') + '</div>' +
+        bar(p.pct) +
+      '</a>';
+    }).join('') + '</div>' +
+  '</div>';
+};
+
+VIEW_RENDER.sessies = function () { return VIEW_RENDER.today(); };
+
+VIEW_RENDER.sessie = function () {
+  spEnsure();
+  const s = sessionByN(routeSess) || SESSIONS[0];
+  const p = sessionProgress(s);
+  const open = firstOpenStep(s.n);
+  const t = THEMAS.find(x => x.id === s.theme);
+  const spent = sessionTime(s.n);
+  return '<div class="stack">' +
+    '<div class="stepbar"><a class="btn btn-sm btn-line back" href="#/" data-act="go" data-view="today">' + icon('chevron-right', 'flip') + ' Home</a>' +
+      '<div class="cnt">Sessie <b>' + s.n + '</b> van 20</div></div>' +
+    '<div class="sess-h">' +
+      '<h1>Sessie ' + s.n + ' · thema ' + s.theme + '</h1>' +
+      '<div class="small muted">' + esc(t.title) + ' · ' + esc(t.pages) + '</div>' +
+    '</div>' +
+    '<div class="budget">' +
+      '<span class="b">' + icon('clock') + ' ± ' + s.mins + ' min</span>' +
+      '<span class="b">' + s.steps.length + ' stappen</span>' +
+      '<span class="b">' + p.done + ' klaar' + (p.skip ? ' · ' + p.skip + ' overgeslagen' : '') + '</span>' +
+      (spent ? '<span class="b">' + spent + ' min bezig geweest</span>' : '') +
+    '</div>' +
+    bar(p.pct) +
+    '<div class="steplist">' + s.steps.map((st, idx) => {
+      const i = idx + 1, k = stepKey(s.n, i);
+      const done = isDone(s.n, i), skip = isSkip(s.n, i);
+      const now = (!done && !skip && i === open);
+      return '<a class="steprow' + (done ? ' done' : '') + (now ? ' cur' : '') + '" href="' + hashFor('stap', { n: s.n, i: i }) + '" data-act="sp-go" data-n="' + s.n + '" data-i="' + i + '">' +
+        '<span class="idx' + (done ? ' ok' : (now ? ' now' : '')) + '">' + (done ? '✓' : i) + '</span>' +
+        '<span class="body"><span class="ttl">' + esc(st.title) + '</span>' +
+          '<span class="sub">' + esc((KIND[st.kind] || {}).nl || '') + (skip ? ' · overgeslagen' : '') + '</span></span>' +
+        '<span class="m">' + st.mins + '\'</span>' +
+      '</a>';
+    }).join('') + '</div>' +
+    '<a class="btn btn-primary" style="min-height:52px" href="' + hashFor('stap', { n: s.n, i: open }) + '" data-act="sp-go" data-n="' + s.n + '" data-i="' + open + '">' +
+      icon('play') + ' ' + (p.done === 0 ? 'Start sessie ' + s.n : 'Ga verder bij stap ' + open) + '</a>' +
+    '<div class="stp-note">Je kunt altijd stoppen. De app onthoudt waar je was.</div>' +
+  '</div>';
+};
+
+/* ============================================================
+   The step screen. One shape for every step:
+   kind + page, title, why, how-to, the task, Mark done + Next.
+   ============================================================ */
+VIEW_RENDER.stap = function () {
+  spEnsure();
+  const s = sessionByN(routeSess);
+  const st = s ? s.steps[routeStep - 1] : null;
+  if (!s || !st) return '<div class="card pad">Deze stap bestaat niet. <a href="#/">Terug</a></div>';
+  markEnter(s.n, routeStep);
+  const i = routeStep;
+  const kd = KIND[st.kind] || { nl: st.kind, ar: [], en: [] };
+  const done = isDone(s.n, i);
+  const complete = stepComplete(st, s.n, i);
+  const last = i >= s.steps.length;
+  const nextH = last ? hashFor('sessie', { n: s.n }) : hashFor('stap', { n: s.n, i: i + 1 });
+
+  const how = '<div class="stp-how">' +
+    '<div class="lbl">Hoe je dit doet</div>' +
+    '<ol>' + kd.ar.map((line, x) => '<li lang="ar"><span class="num">' + (x + 1) + '</span><span>' + esc(line) + '</span></li>').join('') + '</ol>' +
+    '<div class="en"><ol>' + (kd.en || []).map(l => '<li>' + esc(l) + '</li>').join('') + '</ol></div>' +
+  '</div>';
+
+  return '<div class="stp">' +
+    '<div class="stepbar">' +
+      '<a class="btn btn-sm btn-line back" href="' + hashFor('sessie', { n: s.n }) + '" data-act="sp-go" data-n="' + s.n + '" data-i="0">' + icon('chevron-right', 'flip') + ' Sessie ' + s.n + '</a>' +
+      '<div class="cnt">stap <b>' + i + '</b> van ' + s.steps.length + '</div>' +
+    '</div>' +
+    bar(Math.round(((i - 1) + (complete ? 1 : 0)) / s.steps.length * 100)) +
+    '<div class="stp-head">' + kindChip(st) + (st.page ? '<span class="stp-page">' + esc(st.page) + '</span>' : '') + '</div>' +
+    '<h1>' + esc(st.title) + '</h1>' +
+    '<p class="stp-why ar" lang="ar">' + esc(st.why || '') + '</p>' +
+    how +
+    '<div class="stp-task">' + spTask(st, s.n, i) + '</div>' +
+    '<div class="stp-foot">' +
+      (done ? '<div class="stp-done">' + icon('check') + ' Deze stap is klaar.</div>' : '') +
+      '<div class="row">' +
+        '<button class="btn btn-primary" style="flex:1 1 auto;min-height:50px" data-act="sp-done" data-n="' + s.n + '" data-i="' + i + '"' + (complete || done ? '' : ' disabled') + '>' +
+          icon('check') + ' ' + (done ? 'Klaar' : 'Markeer klaar') + '</button>' +
+        '<a class="btn btn-line" style="flex:0 0 auto;min-height:50px" href="' + nextH + '" data-act="sp-go" data-n="' + s.n + '" data-i="' + (last ? 0 : i + 1) + '">' + (last ? 'Sessie' : 'Volgende') + ' ' + icon('chevron-right') + '</a>' +
+      '</div>' +
+      (complete || done ? '' : '<div class="stp-note">De knop wordt actief als de taak hierboven af is.</div>') +
+      (done ? '' : '<button class="skiplink" data-act="sp-skip" data-n="' + s.n + '" data-i="' + i + '">Deze stap overslaan</button>') +
+    '</div>' +
+  '</div>';
+};
+
+function spTask(st, n, i) {
+  switch (st.kind) {
+    case 'start': return taskStart(st, n, i);
+    case 'words': return taskWords(st, n, i);
+    case 'read': return taskRead(st, n, i);
+    case 'listen': return taskListen(st, n, i);
+    case 'drill': return taskDrill(st, n, i);
+    case 'werk': return taskWerk(st, n, i);
+    case 'book': return taskBook(st, n, i);
+    case 'gram': return taskGram(st, n, i);
+    case 'verbs': return taskVerbs(st, n, i);
+    case 'sound': return taskSound(st, n, i);
+    case 'review': return taskReview(st, n, i);
+    case 'finish': return taskFinish(st, n, i);
+  }
+  return '';
+}
+
+/* ---------- start ---------- */
+function taskStart(st, n, i) {
+  const s = sessionByN(n);
+  const tk = st.task || {};
+  const t = THEMAS.find(x => x.id === tk.theme) || {};
+  return '<div class="card pad stack-sm">' +
+    '<div class="row-between"><div class="bold">Sessie ' + n + ' · thema ' + tk.theme + '</div><div class="chip chip-tulip">' + icon('clock') + ' ' + s.mins + ' min</div></div>' +
+    '<div class="small muted">' + esc(t.title || '') + ' · ' + esc(t.pages || '') + '</div>' +
+    '<div class="hr"></div>' +
+    s.steps.map((x, xi) => '<div class="row-between" style="gap:8px"><span class="small" style="flex:1 1 auto">' + (xi + 1) + '. ' + esc(x.title) + '</span><span class="tiny bold muted">' + x.mins + '\'</span></div>').join('') +
+  '</div>' +
+  '<a class="btn btn-primary" style="min-height:50px" href="' + hashFor('stap', { n: n, i: 2 }) + '" data-act="sp-go" data-n="' + n + '" data-i="2">' + icon('play') + ' Start met stap 2</a>';
+}
+
+/* ---------- words ---------- */
+function taskWords(st, n, i) {
+  const keys = (st.task || {}).keys || [];
+  const rated = keys.filter(k => vget(k) || state.hard[k]).length;
+  return '<div class="wprog"><span>' + rated + ' / ' + keys.length + ' beoordeeld</span>' + bar(Math.round(rated / Math.max(1, keys.length) * 100), 'green') + '</div>' +
+    '<div class="wsteps">' + keys.map(k => {
+      const w = wordByKey(k); if (!w) return '';
+      const v = vget(k), hard = !!state.hard[k], r = !!v || hard;
+      const cls = hard ? 'wcard hard' : (r ? 'wcard rated' : 'wcard');
+      return '<div class="' + cls + '" data-w="' + esc(k) + '">' +
+        '<div class="nl">' + (w.a === 'de' || w.a === 'het' ? '<span class="art">' + w.a + '</span>' : '') + esc(w.n) +
+          '<button class="mini-btn" data-act="say" data-say="' + esc(fullWord(w)) + '" aria-label="Uitspraak">' + icon('volume') + '</button>' +
+          (hard ? '<span class="badge hard">moeilijk</span>' : (r ? '<span class="badge ok">geleerd</span>' : '')) +
+        '</div>' +
+        '<div class="tr"><div class="arb" lang="ar">' + esc(w.ar || '') + '</div><div class="en">' + esc(w.en) + '</div></div>' +
+        (vocabEx(w) ? '<div class="ex">' + esc(vocabEx(w)) + '</div>' : '') +
+        '<div class="rate">' +
+          '<button class="btn btn-sm ' + (r && !hard ? 'btn-green' : 'btn-line') + '" data-act="sp-rate" data-k="' + esc(k) + '" data-v="learn">' + icon('check') + ' Geleerd</button>' +
+          '<button class="btn btn-sm ' + (hard ? 'btn-navy' : 'btn-line') + '" data-act="sp-rate" data-k="' + esc(k) + '" data-v="hard">' + icon('warn') + ' Moeilijk</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+}
+
+/* ---------- read ---------- */
+function taskRead(st, n, i) {
+  const tk = st.task || {};
+  const tx = tk.text || {};
+  return '<div class="card pad stack-sm">' +
+    '<div class="row-between"><div class="bold small">' + esc(tx.title || '') + '</div>' +
+      '<button class="mini-btn" data-act="say" data-say="' + esc(String(tx.body || '').replace(/\n/g, ' ')) + '" aria-label="Lees voor">' + icon('volume') + '</button></div>' +
+    '<p class="small" style="white-space:pre-line;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;line-height:1.7">' + esc(tx.body || '') + '</p>' +
+  '</div>' +
+  (tx.qs || []).map((q, qi) => {
+    const uid = tk.uid + '_' + qi;
+    const ans = state.sp.ans[uid];
+    return '<div class="card pad-sm">' +
+      '<p class="small bold">' + (qi + 1) + '. ' + esc(q.q) + '</p>' +
+      '<div class="row" style="gap:6px;margin-top:8px">' + q.opts.map((o, oi) => {
+        let cls = 'btn btn-sm btn-line';
+        if (ans !== undefined) {
+          if (oi === q.ans) cls = 'btn btn-sm btn-green';
+          else if (oi === ans) cls = 'btn btn-sm btn-red';
+        }
+        return '<button class="' + cls + '" data-act="sp-mcq" data-uid="' + uid + '" data-oi="' + oi + '" data-ans="' + q.ans + '"' + (ans !== undefined ? ' disabled' : '') + '>' + esc(o) + '</button>';
+      }).join('') + '</div>' +
+      (ans !== undefined ? '<p class="tiny bold" style="margin-top:7px;color:' + (ans === q.ans ? 'var(--green)' : '#B91C1C') + '">' + (ans === q.ans ? 'Goed.' : 'Het antwoord is: ' + esc(q.opts[q.ans])) + '</p>' : '') +
+    '</div>';
+  }).join('');
+}
+
+/* ---------- listen ---------- */
+function taskListen(st, n, i) {
+  const items = (st.task || {}).items || [];
+  return items.map((it, x) => {
+    const tr = AUDIO_TRACKS.find(t => t.id === it.trackId);
+    if (!tr) return '';
+    const l = !!state.listened[tr.id];
+    return '<div class="stack-sm">' +
+      playerBox(tr) +
+      '<div class="tiny muted" style="padding:0 2px">' + esc(it.oef) + ' — ' + esc(it.desc || '') + '</div>' +
+      (it.qs || []).map((q, qi) => {
+        const uid = 'ls' + tr.id + '_' + qi;
+        const ans = state.sp.ans[uid];
+        return '<div class="card pad-sm">' +
+          '<p class="small bold">' + (qi + 1) + '. ' + esc(q.q) + '</p>' +
+          '<div class="row" style="gap:6px;margin-top:8px">' + q.opts.map((o, oi) => {
+            let cls = 'btn btn-sm btn-line';
+            if (ans !== undefined) { if (oi === q.ans) cls = 'btn btn-sm btn-green'; else if (oi === ans) cls = 'btn btn-sm btn-red'; }
+            return '<button class="' + cls + '" data-act="sp-mcq" data-uid="' + uid + '" data-oi="' + oi + '" data-ans="' + q.ans + '"' + (ans !== undefined ? ' disabled' : '') + '>' + esc(o) + '</button>';
+          }).join('') + '</div>' +
+          (ans !== undefined ? '<p class="tiny bold" style="margin-top:7px;color:' + (ans === q.ans ? 'var(--green)' : '#B91C1C') + '">' + (ans === q.ans ? 'Goed.' : 'Het antwoord is: ' + esc(q.opts[q.ans])) + '</p>' : '') +
+        '</div>';
+      }).join('') +
+      (it.transcript ? transcriptBox(it.transcript, tr) : '') +
+      '<button class="btn btn-sm ' + (l ? 'btn-green' : 'btn-line') + '" data-act="sp-listened" data-id="' + tr.id + '">' + icon('check') + ' ' + (l ? 'Beluisterd' : 'Markeer als beluisterd') + '</button>' +
+    '</div>';
+  }).join('');
+}
+
+/* ---------- drill (Oefenen items) ---------- */
+let spQ = {};
+function drillOne(it) {
+  const q = spQ[it.id] || {};
+  const done = !!(state.practice && state.practice[it.id]);
+  const ok = done && state.practice[it.id].ok;
+  let body = '';
+  if (it.k === 'gap') {
+    const parts = String(it.q).split('___');
+    body = '<div style="font-size:1rem;line-height:1.55;margin:8px 0">' + esc(parts[0]) +
+      ' <span style="display:inline-block;min-width:62px;border-bottom:2px solid var(--tulip);text-align:center;font-weight:800;color:' + (done ? 'var(--green)' : 'var(--muted)') + '">' + esc(done ? it.a : ' ') + '</span> ' + esc(parts[1] || '') + '</div>' +
+      '<div class="stack-sm">' + it.opts.map(o => {
+        let cls = 'btn btn-sm btn-line';
+        if (done) { if (o === it.a) cls = 'btn btn-sm btn-green'; else if (q.picked === o) cls = 'btn btn-sm btn-red'; }
+        return '<button class="' + cls + '" style="justify-content:flex-start" data-act="sp-ans" data-id="' + it.id + '" data-v="' + esc(o) + '"' + (done ? ' disabled' : '') + '>' + esc(o) + '</button>';
+      }).join('') + '</div>';
+  } else if (it.k === 'dehet') {
+    body = '<div style="font-size:1.4rem;font-weight:800;text-align:center;margin:10px 0">' + esc(it.n) + '</div>' +
+      '<div class="row" style="gap:8px">' + ['de', 'het'].map(a => {
+        let cls = 'btn btn-line';
+        if (done) { if (a === it.a) cls = 'btn btn-green'; else if (q.picked === a) cls = 'btn btn-red'; }
+        return '<button class="' + cls + '" style="flex:1" data-act="sp-ans" data-id="' + it.id + '" data-v="' + a + '"' + (done ? ' disabled' : '') + '>' + a + '</button>';
+      }).join('') + '</div>';
+  } else if (it.k === 'order') {
+    if (!q.bank) { q.bank = it.words.map((w, x) => ({ w: w, i: x })); spQ[it.id] = q; }
+    const chosen = (q.order || []).map(x => '<span class="chip" style="font-size:.86rem;padding:7px 11px">' + esc(x.w) + '</span>').join(' ');
+    const left = q.bank.filter(b => !(q.order || []).some(o => o.i === b.i)).map(b =>
+      '<button class="chip" style="font-size:.86rem;padding:7px 11px;background:#fff" data-act="sp-word" data-id="' + it.id + '" data-i="' + b.i + '">' + esc(b.w) + '</button>').join(' ');
+    body = '<div style="min-height:48px;border:1px dashed var(--line2);border-radius:12px;padding:8px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+        (chosen || '<span class="tiny muted">Tik de woorden in de goede volgorde.</span>') + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">' + left + '</div>' +
+      (done ? '' : '<button class="btn btn-sm btn-primary mt12" data-act="sp-order-check" data-id="' + it.id + '">Controleer</button>');
+  } else {
+    body = '<p class="bold" style="font-size:.95rem;margin:8px 0">' + esc(it.q) + '</p>' +
+      '<input type="text" id="spIn-' + it.id + '" autocomplete="off" autocapitalize="none" placeholder="Typ je antwoord" value="' + esc(q.typed || '') + '"' + (done ? ' disabled' : '') + '>' +
+      (done ? '' : '<button class="btn btn-sm btn-primary mt12" data-act="sp-short" data-id="' + it.id + '">Controleer</button>');
+  }
+  const right = it.k === 'order' ? it.a : (it.k === 'short' ? it.model : (it.k === 'dehet' ? it.a + ' ' + it.n : it.a));
+  return '<div class="card pad-sm">' +
+    '<div class="row-between"><span class="tiny bold muted">' + (it.k === 'gap' ? 'Vul in' : it.k === 'dehet' ? 'De of het' : it.k === 'order' ? 'Woordvolgorde' : 'Antwoord in het Nederlands') + '</span>' +
+      (done ? '<span class="chip ' + (ok ? 'chip-green' : 'chip-amber') + '">' + (ok ? 'goed' : 'nog eens') + '</span>' : '') + '</div>' +
+    body +
+    (done ? '<div class="tiny" style="margin-top:8px;line-height:1.5;color:' + (ok ? 'var(--green)' : '#B91C1C') + ';font-weight:700">' +
+      (ok ? 'Goed.' : 'Het antwoord is: ' + esc(right)) + '</div>' +
+      (it.why ? '<div class="tiny muted" style="margin-top:4px;line-height:1.5">' + esc(it.why) + '</div>' : '') : '') +
+  '</div>';
+}
+function taskDrill(st, n, i) {
+  const ids = (st.task || {}).ids || [];
+  const items = ids.map(id => OEFEN.find(x => x.id === id)).filter(Boolean);
+  const done = items.filter(x => state.practice && state.practice[x.id]).length;
+  return '<div class="wprog"><span>' + done + ' / ' + items.length + ' gedaan</span>' + bar(Math.round(done / Math.max(1, items.length) * 100)) + '</div>' +
+    items.map(drillOne).join('');
+}
+
+/* ---------- werk phrases ---------- */
+function taskWerk(st, n, i) {
+  const ids = (st.task || {}).ids || [];
+  const items = ids.map(id => WERK.find(x => x.id === id)).filter(Boolean);
+  return items.map(p => {
+    const v = state.werk[p.id];
+    return '<div class="card pad-sm">' +
+      '<div class="tiny bold muted">' + esc((WERK_GROUPS.find(g => g.id === p.g) || {}).title || 'Werk') + '</div>' +
+      '<div style="margin:8px 0;display:flex;flex-direction:column;gap:5px">' +
+        (p.u && p.u !== p.je ? '<div class="row" style="gap:7px;align-items:flex-start"><span class="chip">u</span><span style="font-weight:700;line-height:1.35">' + esc(p.u) + '</span></div>' : '') +
+        '<div class="row" style="gap:7px;align-items:flex-start"><span class="chip">je</span><span style="font-weight:700;line-height:1.35">' + esc(p.je) + '</span></div>' +
+      '</div>' +
+      '<div class="tiny muted">' + esc(p.en) + '</div>' +
+      '<div class="tiny" style="color:#64748b;margin-top:3px"><i>' + esc(p.when) + '</i></div>' +
+      '<div class="row" style="gap:7px;margin-top:9px">' +
+        '<button class="mini-btn" data-act="say" data-say="' + esc(p.je) + '" aria-label="Uitspraak">' + icon('volume') + '</button>' +
+        '<button class="btn btn-sm ' + (v === 'k' ? 'btn-green' : 'btn-line') + '" style="flex:1" data-act="sp-werk" data-id="' + p.id + '" data-v="k">' + icon('check') + ' Ken ik</button>' +
+        '<button class="btn btn-sm ' + (v === 'n' ? 'btn-navy' : 'btn-line') + '" style="flex:1" data-act="sp-werk" data-id="' + p.id + '" data-v="n">Nog niet</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ---------- book checklist ---------- */
+function taskBook(st, n, i) {
+  const tk = st.task || {};
+  const t = THEMAS.find(x => x.id === tk.theme);
+  const labels = OEF_LABELS[String(tk.theme)] || [];
+  const rows = [];
+  let done = 0;
+  for (let x = tk.from; x <= tk.to; x++) {
+    const k = 't' + tk.theme + ':' + x;
+    const on = !!state.oef[k];
+    if (on) done++;
+    const label = labels[x - 1] || '';
+    const tr = trackForOef(tk.theme, x);
+    rows.push('<div class="row" style="display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:50px;padding:8px 10px;border:1px solid ' + (on ? 'rgba(21,128,61,.45)' : 'var(--line)') + ';border-radius:11px;background:' + (on ? '#F7FDF9' : 'var(--paper)') + '">' +
+      '<label style="display:flex;gap:10px;align-items:center;flex:1 1 0%;min-width:0;cursor:pointer;margin:0">' +
+        '<input type="checkbox" ' + (on ? 'checked' : '') + ' data-act="sp-oef" data-k="' + k + '" style="width:20px;height:20px;accent-color:var(--green);flex:0 0 auto">' +
+        '<span style="min-width:0"><span class="small bold" style="display:block;' + (on ? 'color:var(--muted);text-decoration:line-through' : '') + '">Oefening ' + x + (label ? ' · ' + esc(label) : '') + '</span></span>' +
+      '</label>' + (tr ? driveMini(tr) : '') + '</div>');
+  }
+  return '<div class="card pad-sm stack-sm"><div class="row-between"><div class="bold">' + done + ' / ' + (tk.to - tk.from + 1) + ' afgevinkt</div>' +
+      '<div class="tiny muted">' + esc(t.pages) + '</div></div>' + bar(Math.round(done / Math.max(1, tk.to - tk.from + 1) * 100)) + '</div>' +
+    '<div class="card pad"><div class="stack-sm">' + rows.join('') + '</div></div>';
+}
+
+/* ---------- grammar ---------- */
+function taskGram(st, n, i) {
+  const tk = st.task || {};
+  const t = THEMAS.find(x => x.id === tk.theme);
+  const uid = tk.uid;
+  const ex = (t.grammar.exercises || [])[0];
+  const graded = !!state.sp.gram[uid];
+  return '<div class="stack-sm">' + t.grammar.rules.map(r =>
+      '<div class="card pad-sm"><div class="bold small" style="color:var(--delft)">' + esc(r.t) + '</div>' +
+      '<p class="small" style="margin-top:5px;line-height:1.6">' + esc(r.b) + '</p></div>').join('') + '</div>' +
+    (ex ? '<div class="card pad stack-sm" id="ex-' + uid + '">' +
+      '<div class="bold small">' + esc(ex.title) + '</div>' +
+      ex.items.map((it, x) => '<div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:9px">' +
+        '<span class="small bold" style="flex:1 1 200px">' + (x + 1) + '. ' + esc(it.p) + '</span>' +
+        '<input type="text" class="fill-inp" data-ans="' + esc(it.a) + '" data-g="' + uid + '" placeholder="antwoord" style="width:140px;min-height:42px">' +
+        '<span class="ans-key hide small bold" style="color:var(--green)">' + esc(it.a) + '</span></div>').join('') +
+      '<button class="btn btn-primary" data-act="sp-gram" data-uid="' + uid + '">' + icon('check') + ' Controleer</button>' +
+      (graded ? '<div class="tiny bold" style="color:var(--green)">Gecontroleerd. Lees de antwoorden hierboven.</div>' : '') +
+    '</div>' : '');
+}
+
+/* ---------- irregular verbs ---------- */
+function taskVerbs(st, n, i) {
+  const ids = (st.task || {}).ids || [];
+  return '<div class="card pad"><div class="stack-sm">' + ids.map(id => {
+    const v = IRREGULAR_VERBS[id]; if (!v) return '';
+    const on = !!state.sp.verbs[id];
+    return '<div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px;border:1px solid ' + (on ? 'rgba(21,128,61,.45)' : 'var(--line)') + ';border-radius:11px;background:' + (on ? '#F7FDF9' : 'var(--paper)') + '">' +
+      '<div style="flex:1 1 170px;min-width:0">' +
+        '<div class="small bold">' + esc(v[0]) + ' — ' + esc(v[1]) + ' — ' + esc(v[2]) + ' — ' + esc(v[3]) + '</div>' +
+        '<div class="tiny muted">' + esc(v[4]) + ' + ' + esc(v[3]) + ' · ' + esc(v[5]) + '</div>' +
+      '</div>' +
+      '<button class="mini-btn" data-act="say" data-say="' + esc(v[0] + ', ' + v[1] + ', ' + v[3]) + '" aria-label="Uitspraak">' + icon('volume') + '</button>' +
+      '<button class="mini-btn ' + (on ? 'on' : '') + '" data-act="sp-verb" data-id="' + id + '" aria-label="Ken ik">' + icon('check') + '</button>' +
+    '</div>';
+  }).join('') + '</div></div>';
+}
+
+/* ---------- sound (klanken) ---------- */
+let spSnd = {};
+function taskSound(st, n, i) {
+  const kl = klankById((st.task || {}).id);
+  if (!kl) return '';
+  const S = spSnd[kl.id] || (spSnd[kl.id] = { round: 0, target: '', opts: [], ok: null, played: false });
+  if (!S.opts.length) spSndRound(kl, S);
+  const passed = !!state.sp.kl[kl.id];
+  const quiz = S.round >= 3 ? '<div class="stp-done">' + icon('check') + ' Drie rondes gedaan.</div>' :
+    '<div class="card pad-sm">' +
+      '<div class="row-between"><span class="bold small">Ronde ' + (S.round + 1) + ' van 3</span>' +
+        '<button class="mini-btn" data-act="sp-snd-play" data-id="' + kl.id + '" aria-label="Speel het woord">' + icon('volume') + '</button></div>' +
+      '<p class="tiny muted" style="margin-top:6px">Tik op de luidspreker en kies het woord dat je hoort.</p>' +
+      '<div class="grid g2" style="margin-top:8px">' + S.opts.map(w =>
+        '<button class="btn btn-sm ' + (S.ok === null ? 'btn-line' : (w === S.target ? 'btn-green' : (S.ok === false && w === S.picked ? 'btn-red' : 'btn-line'))) + '" data-act="sp-snd-pick" data-id="' + kl.id + '" data-w="' + esc(w) + '"' + (S.ok !== null ? ' disabled' : '') + '>' + esc(w) + '</button>').join('') + '</div>' +
+      (S.ok !== null ? '<div class="tiny bold" style="margin-top:8px;color:' + (S.ok ? 'var(--green)' : '#B91C1C') + '">' + (S.ok ? 'Goed.' : 'Het was: ' + esc(S.target)) + '</div>' +
+        '<button class="btn btn-sm btn-primary mt8" data-act="sp-snd-next" data-id="' + kl.id + '">Volgende ronde</button>' : '') +
+    '</div>';
+  return '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">' + esc(kl.title) + ' — ' + esc(kl.sample) + '</div>' +
+        '<button class="mini-btn" data-act="say" data-say="' + esc(kl.sample) + '" aria-label="Uitspraak">' + icon('volume') + '</button></div>' +
+      '<p class="small" style="line-height:1.6">' + esc(kl.mouth) + '</p>' +
+    '</div>' +
+    '<div class="card pad-sm"><div class="tiny bold muted">Woorden met deze klank</div>' +
+      '<div class="row" style="gap:6px;margin-top:8px">' + kl.words.map(w =>
+        '<button class="btn btn-sm btn-line" data-act="say" data-say="' + esc(w) + '">' + icon('volume') + ' ' + esc(w) + '</button>').join('') + '</div></div>' +
+    '<div class="card pad-sm"><div class="tiny bold muted">Tegenstellingen</div>' +
+      '<div class="stack-sm" style="margin-top:8px">' + kl.pairs.map(p =>
+        '<div class="row" style="gap:6px"><button class="btn btn-sm btn-line" style="flex:1" data-act="say" data-say="' + esc(p[0]) + '">' + esc(p[0]) + '</button>' +
+        '<button class="btn btn-sm btn-line" style="flex:1" data-act="say" data-say="' + esc(p[1]) + '">' + esc(p[1]) + '</button></div>').join('') + '</div></div>' +
+    quiz + (passed ? '' : '');
+}
+
+/* ---------- review inside a step ---------- */
+let spRev = {};
+function taskReview(st, n, i) {
+  const key = stepKey(n, i);
+  const due = dueWords();
+  if (state.sp.rev[key] || !due.length) {
+    return '<div class="card pad stack-sm"><div class="bold">' + (state.sp.rev[key] ? 'Deze ronde is klaar.' : 'Niets te herhalen vandaag.') + '</div>' +
+      '<div class="small muted">' + (due.length ? 'Er staan nog ' + due.length + ' woorden klaar voor de volgende ronde.' : 'Alle woorden zijn nog niet aan de beurt. Nieuwe woorden komen in de sessies.') + '</div></div>';
+  }
+  const R = spRev[key] || (spRev[key] = { queue: due.slice(0, 12), idx: 0, flipped: false, right: 0, wrong: 0 });
+  if (R.idx >= R.queue.length) {
+    state.sp.rev[key] = true; saveSoon();
+    return '<div class="card pad stack-sm"><div class="bold">Ronde klaar</div><div class="small muted">' + R.right + ' goed, ' + R.wrong + ' fout. De foute woorden staan weer vooraan.</div></div>';
+  }
+  const w = R.queue[R.idx];
+  return '<div class="card pad" style="text-align:center">' +
+      '<div class="tiny bold muted">' + (R.idx + 1) + ' / ' + R.queue.length + (state.hard[w.key] ? ' · moeilijk woord' : '') + '</div>' +
+      '<div style="font-size:1.4rem;font-weight:800;margin:10px 0">' + esc(fullWord(w)) + '</div>' +
+      (R.flipped
+        ? '<div class="arb" style="font-size:1.05rem">' + esc(w.ar || '') + '</div><div class="small" style="font-weight:600">' + esc(w.en) + '</div>' +
+          '<div class="row" style="gap:8px;margin-top:12px">' +
+            '<button class="btn btn-line" style="flex:1" data-act="sp-rev-ans" data-key="' + esc(key) + '" data-ok="0">Nog niet</button>' +
+            '<button class="btn btn-primary" style="flex:1" data-act="sp-rev-ans" data-key="' + esc(key) + '" data-ok="1">Wist ik</button>' +
+          '</div>'
+        : '<button class="btn btn-primary" style="width:100%" data-act="sp-rev-flip" data-key="' + esc(key) + '">Toon antwoord</button>') +
+    '</div>';
+}
+
+/* ---------- finish ---------- */
+function commitTime(n) {
+  if (state.sp.t0) {
+    let ms = Date.now() - state.sp.t0;
+    if (ms > 1800000) ms = 1800000;
+    state.sp.time[n] = (state.sp.time[n] || 0) + ms;
+    state.sp.t0 = Date.now();
+    saveSoon();
+  }
+}
+function taskFinish(st, n, i) {
+  const s = sessionByN(n);
+  commitTime(n);
+  const p = sessionProgress(s);
+  const mins = sessionTime(n);
+  const next = sessionByN(n + 1);
+  return '<div class="card pad stack-sm" style="text-align:center">' +
+      '<div class="tiny bold muted">SESSIE ' + n + '</div>' +
+      '<h2 style="margin:4px 0">Klaar</h2>' +
+      '<div style="font-family:var(--serif);font-size:2.1rem;font-weight:700;color:var(--tulip)">' + mins + ' min</div>' +
+      '<div class="tiny muted">werkelijk bezig geweest · begroot was ' + s.mins + ' min</div>' +
+      '<div class="hr" style="margin:10px 0"></div>' +
+      '<div class="small"><b>' + p.done + ' van ' + p.total + '</b> stappen klaar' + (p.skip ? ' · ' + p.skip + ' overgeslagen' : '') + '</div>' +
+      '<div class="tiny muted">Thema ' + s.theme + ' · ' + esc(s.focus) + '</div>' +
+    '</div>' +
+    (next ? '<a class="btn btn-primary" style="min-height:50px" href="' + hashFor('sessie', { n: next.n }) + '" data-act="sp-go" data-n="' + next.n + '" data-i="0">' + icon('arrow-right') + ' Sessie ' + next.n + ' bekijken</a>' : '') +
+    '<a class="btn btn-line" style="min-height:48px" href="#/" data-act="go" data-view="today">' + icon('grid') + ' Terug naar home</a>' +
+    (p.done < p.total ? '<a class="btn btn-line" style="min-height:48px" href="' + hashFor('stap', { n: n, i: firstOpenStep(n) }) + '" data-act="sp-go" data-n="' + n + '" data-i="' + firstOpenStep(n) + '">Nog niet af: ga terug naar stap ' + firstOpenStep(n) + '</a>' : '');
+}
+
+/* ============================================================
+   AUDIO — one hidden <audio>, every player controls it.
+   Speed 0.5–1.5 with pitch kept; A–B loop on the real file.
+   If Drive refuses direct playback we fall back to Google's own
+   preview frame and say so, instead of pretending.
+   ============================================================ */
+let auEl = null, auTrack = null, auA = null, auB = null, auLoop = false, auTries = {};
+const auMode = {};   /* trackId -> 'embed' when direct playback is refused */
+
+function auInit() {
+  if (auEl) return;
+  auEl = document.createElement('audio');
+  auEl.preload = 'none';
+  auEl.setAttribute('playsinline', '');
+  auEl.style.display = 'none';
+  document.body.appendChild(auEl);
+  auEl.addEventListener('timeupdate', auTick);
+  auEl.addEventListener('ended', auPaint);
+  auEl.addEventListener('play', auPaint);
+  auEl.addEventListener('pause', auPaint);
+  auEl.addEventListener('error', () => { if (auTrack) auFail(auTrack); });
+  auEl.addEventListener('stalled', () => {});
+}
+function auSrc(id, which) {
+  const tr = AUDIO_TRACKS.find(t => t.id === Number(id));
+  if (!tr) return '';
+  return which === 2
+    ? 'https://drive.usercontent.google.com/download?id=' + tr.fileId + '&export=download'
+    : 'https://drive.google.com/uc?export=download&id=' + tr.fileId;
+}
+function auSpeed(v) {
+  state.speed = Math.round(Number(v) * 10) / 10;
+  if (auEl) {
+    auEl.playbackRate = state.speed;
+    try { auEl.preservesPitch = true; auEl.mozPreservesPitch = true; auEl.webkitPreservesPitch = true; } catch (e) {}
+  }
+  state.ttsRate = state.speed;
+  saveSoon();
+}
+function auPlay(id) {
+  auInit();
+  id = Number(id);
+  if (auMode[id] === 'embed') return;
+  if (auTrack !== id) {
+    auTrack = id; auA = null; auB = null; auLoop = false;
+    auTries[id] = (auTries[id] || 0) + 1;
+    auEl.src = auSrc(id, auTries[id] >= 2 ? 2 : 1);
+    auEl.playbackRate = state.speed || 1;
+    try { auEl.preservesPitch = true; auEl.mozPreservesPitch = true; auEl.webkitPreservesPitch = true; } catch (e) {}
+  }
+  const p = auEl.play();
+  if (p && p.catch) p.catch(() => {});
+  setTimeout(() => { if (auTrack === id && auEl.paused && auEl.readyState === 0) auFail(id); }, 9000);
+}
+function auFail(id) {
+  if (auMode[id] === 'embed') return;
+  if (auTries[id] === 1) { auTrack = null; auPlay(id); return; }
+  auMode[id] = 'embed';
+  auTrack = null;
+  render();
+}
+function auTick() {
+  if (!auEl) return;
+  if (auLoop && auB != null && auA != null && auEl.currentTime >= auB) auEl.currentTime = auA;
+  auPaint();
+}
+function auPaint() {
+  $$('.player').forEach(box => {
+    const id = Number(box.getAttribute('data-track'));
+    const btn = box.querySelector('[data-act="au-toggle"]');
+    const tEl = box.querySelector('.ab .time');
+    const on = auTrack === id && auEl && !auEl.paused;
+    if (btn) btn.innerHTML = icon(on ? 'pause' : 'play');
+    if (tEl) tEl.textContent = (auTrack === id && auEl) ? fmtT(auEl.currentTime) + (auB != null ? ' / ' + fmtT(auB) : '') : '0:00';
+    const lb = box.querySelector('[data-act="au-loop"]');
+    if (lb) lb.classList.toggle('on', auLoop && auTrack === id);
+    const ba = box.querySelector('[data-act="au-a"]');
+    const bb = box.querySelector('[data-act="au-b"]');
+    if (ba) ba.classList.toggle('on', auTrack === id && auA != null);
+    if (bb) bb.classList.toggle('on', auTrack === id && auB != null);
+  });
+}
+function fmtT(s) {
+  s = Math.max(0, Math.floor(Number(s) || 0));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function playerBox(tr) {
+  const embed = auMode[tr.id] === 'embed';
+  const spd = state.speed || 1;
+  const head = '<div class="ptop"><span class="num">' + tr.id + '</span>' +
+    '<div class="tt">' + esc(tr.title) + '<span>thema ' + tr.thema + ' · ' + esc(tr.type) + '</span></div></div>';
+  if (embed) {
+    return '<div class="player" data-track="' + tr.id + '">' + head +
+      '<div class="embed-frame" style="border-radius:12px;overflow:hidden"><iframe src="https://drive.google.com/file/d/' + tr.fileId + '/preview" allow="autoplay" title="Drive ' + tr.id + '"></iframe></div>' +
+      '<div class="pnote">Je Drive geeft dit bestand niet rechtstreeks vrij, dus speelt het in Google\'s eigen speler. Snelheid en A–B werken daar niet. Open het in Drive als je meer controle wilt.</div>' +
+      '<div class="row" style="gap:6px">' + driveLink(tr, 'btn btn-sm btn-line') +
+        '<button class="btn btn-sm btn-line" data-act="au-retry" data-id="' + tr.id + '">Opnieuw proberen</button></div>' +
+    '</div>';
+  }
+  return '<div class="player" data-track="' + tr.id + '">' + head +
+    '<div class="pctl">' +
+      '<button class="playbtn" data-act="au-toggle" data-id="' + tr.id + '" aria-label="Speel">' + icon('play') + '</button>' +
+      '<div class="spd"><input type="range" min="0.5" max="1.5" step="0.1" value="' + spd + '" data-act="au-speed" data-id="' + tr.id + '" aria-label="Snelheid">' +
+        '<span class="val">' + spd.toFixed(1) + '×</span></div>' +
+    '</div>' +
+    '<div class="ab">' +
+      '<button data-act="au-a" data-id="' + tr.id + '" aria-label="Punt A">A</button>' +
+      '<button data-act="au-b" data-id="' + tr.id + '" aria-label="Punt B">B</button>' +
+      '<button data-act="au-loop" data-id="' + tr.id + '">A–B herhalen</button>' +
+      '<span class="time">0:00</span>' +
+    '</div>' +
+    '<div class="row" style="gap:6px">' + driveLink(tr, 'btn btn-sm btn-line') + '</div>' +
+  '</div>';
+}
+function transcriptBox(lines, tr) {
+  return '<details class="card pad-sm"><summary class="small bold">Transcript (' + lines.length + ' regels)</summary>' +
+    '<div class="tiny muted" style="margin:6px 0 8px">Tik op de luidspreker om één regel te horen, op ↺ om hem drie keer te herhalen. Met <b>A</b> zet je het beginpunt van die regel in het echte fragment; zet daarna B in de speler en de regel blijft zich herhalen.</div>' +
+    '<div class="tlines">' + lines.map(line =>
+      '<div class="tline"><div class="lb">' +
+        '<button data-act="say" data-say="' + esc(line) + '" aria-label="Zeg de regel">' + icon('volume') + '</button>' +
+        '<button data-act="tl-loop" data-say="' + esc(line) + '" aria-label="Herhaal de regel">' + icon('refresh') + '</button>' +
+        '<button data-act="tl-a" data-track="' + tr.id + '" aria-label="Zet A bij deze regel" title="Zet A hier">A</button>' +
+      '</div><div class="tx">' + esc(line) + '</div></div>').join('') + '</div>' +
+  '</details>';
+}
+function speakTimes(text, times) {
+  if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
+  const go2 = () => {
+    const v = dutchVoice();
+    if (!v) { showNoDutchVoice(); return; }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    for (let i = 0; i < times; i++) {
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = String(v.lang || 'nl-NL'); u.voice = v; u.rate = state.speed || 1;
+      window.speechSynthesis.speak(u);
+    }
+  };
+  if (dutchVoice()) go2(); else whenVoicesReady(go2);
+}
+
+/* ============================================================
+   SPINE interaction
+   ============================================================ */
+function spAdvance(n, i) {
+  const s = sessionByN(n);
+  if (!s) { navTo('today'); return; }
+  if (i >= s.steps.length) { navTo('sessie', { n: n }); return; }
+  navTo('stap', { n: n, i: i + 1 });
+}
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const tag = el.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  const act = el.getAttribute('data-act');
+  const d = el.dataset;
+  if (act.indexOf('sp-') !== 0 && act.indexOf('au-') !== 0 && act !== 'tl-loop') return;
+  e.preventDefault();
+  spEnsure();
+
+  switch (act) {
+    case 'sp-go': {
+      const n = Number(d.n), i = Number(d.i);
+      if (i > 0) navTo('stap', { n: n, i: i }); else navTo('sessie', { n: n });
+      break;
+    }
+    case 'sp-rate': {
+      const k = d.k, now = Date.now();
+      const cur = vget(k) || { wrong: 0, right: 0 };
+      if (d.v === 'hard') { vpatch(k, { box: 1, seen: now, wrong: (cur.wrong || 0) + 1 }); state.hard[k] = true; }
+      else { vpatch(k, { box: 4, seen: now, right: (cur.right || 0) + 1 }); delete state.hard[k]; }
+      markDay(); save(true);
+      spRatePaint(k);
+      break;
+    }
+    case 'sp-mcq': {
+      const uid = d.uid, oi = Number(d.oi);
+      state.sp.ans[uid] = oi;
+      if (oi === Number(d.ans)) markDay();
+      save(true); render();
+      break;
+    }
+    case 'sp-ans': {
+      const it = OEFEN.find(x => x.id === d.id); if (!it) break;
+      const ok = d.v === it.a;
+      spQ[it.id] = spQ[it.id] || {};
+      spQ[it.id].picked = d.v;
+      const prev = (state.practice && state.practice[it.id]) || { tries: 0 };
+      state.practice[it.id] = { ok: ok, tries: (prev.tries || 0) + 1, last: Date.now() };
+      markDay(); save(true); render();
+      break;
+    }
+    case 'sp-word': {
+      const q = spQ[d.id] || (spQ[d.id] = {});
+      const b = (q.bank || []).find(x => String(x.i) === String(d.i));
+      if (!b) break;
+      q.order = (q.order || []).concat([b]);
+      render();
+      break;
+    }
+    case 'sp-unword': {
+      const q = spQ[d.id]; if (!q || !q.order) break;
+      q.order.splice(Number(d.i), 1);
+      render();
+      break;
+    }
+    case 'sp-order-check': {
+      const it = OEFEN.find(x => x.id === d.id); if (!it) break;
+      const q = spQ[it.id] || {};
+      const said = (q.order || []).map(x => x.w).join(' ');
+      const ok = norm(said) === norm(it.a);
+      const prev = (state.practice && state.practice[it.id]) || { tries: 0 };
+      state.practice[it.id] = { ok: ok, tries: (prev.tries || 0) + 1, last: Date.now() };
+      q.picked = said;
+      markDay(); save(true); render();
+      break;
+    }
+    case 'sp-short': {
+      const it = OEFEN.find(x => x.id === d.id); if (!it) break;
+      const inp = document.getElementById('spIn-' + it.id);
+      const val = norm(inp ? inp.value : '');
+      const list = Array.isArray(it.a) ? it.a : [it.a];
+      const ok = val && list.some(x => norm(x) === val);
+      spQ[it.id] = spQ[it.id] || {};
+      spQ[it.id].typed = inp ? inp.value : '';
+      const prev = (state.practice && state.practice[it.id]) || { tries: 0 };
+      state.practice[it.id] = { ok: !!ok, tries: (prev.tries || 0) + 1, last: Date.now() };
+      markDay(); save(true); render();
+      break;
+    }
+    case 'sp-werk': {
+      state.werk[d.id] = d.v;
+      const card = el.closest('.card');
+      if (card) card.querySelectorAll('[data-act="sp-werk"]').forEach(b => {
+        b.className = 'btn btn-sm ' + (b.dataset.v === d.v ? (d.v === 'k' ? 'btn-green' : 'btn-navy') : 'btn-line');
+      });
+      markDay(); save(true); spPaintDone();
+      break;
+    }
+    case 'sp-verb': {
+      const id = d.id;
+      if (state.sp.verbs[id]) delete state.sp.verbs[id]; else state.sp.verbs[id] = true;
+      const row = el.closest('.row');
+      if (row) {
+        const on = !!state.sp.verbs[id];
+        row.style.background = on ? '#F7FDF9' : 'var(--paper)';
+        row.style.borderColor = on ? 'rgba(21,128,61,.45)' : 'var(--line)';
+        el.classList.toggle('on', on);
+      }
+      save(true); spPaintDone();
+      break;
+    }
+    case 'sp-gram': {
+      const uid = d.uid;
+      $$('.fill-inp[data-g="' + uid + '"]').forEach(inp => {
+        const ok = norm(inp.value) === norm(inp.getAttribute('data-ans'));
+        inp.classList.toggle('input-ok', ok);
+        const key = inp.parentElement.querySelector('.ans-key');
+        if (key) key.classList.remove('hide');
+      });
+      state.sp.gram[uid] = true;
+      markDay(); save(true); render();
+      break;
+    }
+    case 'sp-listened': {
+      state.listened[d.id] = true;
+      el.className = 'btn btn-sm btn-green';
+      el.innerHTML = icon('check') + ' Beluisterd';
+      markDay(); save(true); spPaintDone();
+      break;
+    }
+    case 'sp-done': {
+      const n = Number(d.n), i = Number(d.i);
+      state.sp.done[stepKey(n, i)] = Date.now();
+      delete state.sp.skip[stepKey(n, i)];
+      markDay(); save(true);
+      spAdvance(n, i);
+      break;
+    }
+    case 'sp-skip': {
+      const n = Number(d.n), i = Number(d.i);
+      state.sp.skip[stepKey(n, i)] = Date.now();
+      save(true);
+      spAdvance(n, i);
+      break;
+    }
+    case 'sp-rev-flip': {
+      const R = spRev[d.key]; if (!R) break;
+      R.flipped = true; render();
+      break;
+    }
+    case 'sp-rev-ans': {
+      const R = spRev[d.key]; if (!R) break;
+      const w = R.queue[R.idx];
+      const ok = d.ok === '1';
+      answerWord(w.key, ok);
+      if (ok) { R.right++; } else { R.wrong++; R.queue.push(w); }
+      R.idx++; R.flipped = false;
+      if (R.idx >= R.queue.length) state.sp.rev[d.key] = true;
+      markDay(); save(true); render();
+      break;
+    }
+    case 'sp-snd-play': {
+      const kl = klankById(d.id); const S = spSnd[kl.id];
+      if (!S.opts.length) spSndRound(kl, S);
+      speak(S.target);
+      break;
+    }
+    case 'sp-snd-pick': {
+      const kl = klankById(d.id); const S = spSnd[kl.id];
+      S.picked = d.w; S.ok = d.w === S.target;
+      if (S.ok) state.sp.kl[kl.id] = true;
+      save(true); render();
+      break;
+    }
+    case 'sp-snd-next': {
+      const kl = klankById(d.id); const S = spSnd[kl.id];
+      S.round++; S.ok = null; S.picked = ''; S.opts = [];
+      spSndRound(kl, S);
+      render();
+      break;
+    }
+    case 'au-toggle': {
+      auInit();
+      const id = Number(d.id);
+      if (auTrack === id && auEl && !auEl.paused) auEl.pause();
+      else auPlay(id);
+      break;
+    }
+    case 'au-a': { auInit(); if (auTrack !== Number(d.id)) auPlay(d.id); auA = auEl ? auEl.currentTime : 0; auPaint(); break; }
+    case 'au-b': { if (auTrack !== Number(d.id)) auPlay(d.id); auB = auEl ? auEl.currentTime : null; auPaint(); break; }
+    case 'au-loop': {
+      if (auTrack !== Number(d.id)) auPlay(d.id);
+      auLoop = !auLoop;
+      if (auLoop && (auA == null || auB == null)) toast('Zet eerst A en B');
+      auPaint();
+      break;
+    }
+    case 'au-retry': {
+      delete auMode[d.id]; auTries[d.id] = 0; render();
+      break;
+    }
+    case 'tl-loop': {
+      speakTimes(d.say, 3);
+      break;
+    }
+    case 'tl-a': {
+      auInit();
+      const id = Number(d.track);
+      if (auTrack !== id) auPlay(id);
+      setTimeout(() => {
+        auA = auEl ? auEl.currentTime : 0;
+        auB = null;
+        auLoop = true;
+        auPaint();
+        toast('A staat hier. Zet nu B in de speler bij het einde van de regel.');
+      }, 220);
+      break;
+    }
+  }
+});
+function spSndRound(kl, S) {
+  const pool = kl.words.slice();
+  const pick = [];
+  while (pick.length < 4 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  S.opts = pick;
+  S.target = pick[Math.floor(Math.random() * pick.length)];
+  S.ok = null; S.picked = '';
+}
+document.addEventListener('input', function (e) {
+  const el = e.target;
+  if (el.getAttribute('data-act') !== 'au-speed') return;
+  const v = Number(el.value);
+  auSpeed(v);
+  const val = el.parentElement.querySelector('.val');
+  if (val) val.textContent = v.toFixed(1) + '×';
+  $$('.player .spd input').forEach(o => { if (o !== el) o.value = v; });
+  $$('.player .spd .val').forEach(o => { o.textContent = v.toFixed(1) + '×'; });
+});
+
+/* one tap on a word updates that card in place, not the whole screen */
+function spRatePaint(k) {
+  const card = document.querySelector('.wcard[data-w="' + k.replace(/"/g, '\\"') + '"]');
+  const v = vget(k), hard = !!state.hard[k], rated = !!v || hard;
+  if (card) {
+    card.classList.toggle('rated', rated && !hard);
+    card.classList.toggle('hard', hard);
+    const badge = card.querySelector('.badge');
+    if (badge) { badge.className = 'badge ' + (hard ? 'hard' : 'ok'); badge.textContent = hard ? 'moeilijk' : 'geleerd'; }
+    else if (rated) {
+      const nl = card.querySelector('.nl');
+      if (nl) { const b = document.createElement('span'); b.className = 'badge ' + (hard ? 'hard' : 'ok'); b.textContent = hard ? 'moeilijk' : 'geleerd'; nl.appendChild(b); }
+    }
+    const lb = card.querySelector('[data-act="sp-rate"][data-v="learn"]');
+    const hb = card.querySelector('[data-act="sp-rate"][data-v="hard"]');
+    if (lb) lb.className = 'btn btn-sm ' + (rated && !hard ? 'btn-green' : 'btn-line');
+    if (hb) hb.className = 'btn btn-sm ' + (hard ? 'btn-navy' : 'btn-line');
+  }
+  const s = sessionByN(routeSess), st = s && s.steps[routeStep - 1];
+  if (!st) return;
+  const pr = stepProgress(st, s.n, routeStep);
+  const wrap = document.querySelector('.wprog');
+  if (wrap) {
+    wrap.querySelector('span').textContent = pr[0] + ' / ' + pr[1] + ' beoordeeld';
+    const fill = wrap.querySelector('.progress > i');
+    if (fill) fill.style.width = Math.round(pr[0] / Math.max(1, pr[1]) * 100) + '%';
+  }
+  spPaintDone();
+}
+function spPaintDone() {
+  const s = sessionByN(routeSess), st = s && s.steps[routeStep - 1];
+  if (!st) return;
+  const db = document.querySelector('[data-act="sp-done"]');
+  if (db) db.disabled = !(stepComplete(st, s.n, routeStep) || isDone(s.n, routeStep));
+  const note = document.querySelector('.stp-note');
+  if (note && db && !db.disabled) note.remove();
+}
+
+document.addEventListener('change', function (e) {
+  const el = e.target;
+  if (el.getAttribute('data-act') !== 'sp-oef') return;
+  const k = el.dataset.k;
+  state.oef[k] = el.checked;
+  const row = el.closest('.row');
+  if (row) {
+    row.style.borderColor = el.checked ? 'rgba(21,128,61,.45)' : 'var(--line)';
+    row.style.background = el.checked ? '#F7FDF9' : 'var(--paper)';
+    const lab = row.querySelector('.small.bold');
+    if (lab) { lab.style.color = el.checked ? 'var(--muted)' : ''; lab.style.textDecoration = el.checked ? 'line-through' : ''; }
+  }
+  const wrap = document.querySelector('.stp-task');
+  if (wrap) {
+    const boxes = wrap.querySelectorAll('input[data-act="sp-oef"]');
+    const on = [].filter.call(boxes, b => b.checked).length;
+    const head = wrap.querySelector('.card.pad-sm .bold');
+    if (head) head.textContent = on + ' / ' + boxes.length + ' afgevinkt';
+    const fill = wrap.querySelector('.card.pad-sm .progress > i');
+    if (fill) fill.style.width = Math.round(on / Math.max(1, boxes.length) * 100) + '%';
+  }
+  markDay(); save(true); spPaintDone();
+});
+
 /* ---------- global click handling ---------- */
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Enter') return;
@@ -5020,7 +6786,13 @@ document.addEventListener('click', function (e) {
       state.name = v;
       state.nameSet = true;
       save(true);
-      go('today');
+      if (typeof spPending === 'string' && /^#\/sessie\//.test(spPending)) {
+        const h = spPending; spPending = '';
+        try { history.replaceState({ h: h }, '', h); } catch (e) {}
+        syncFromHash();
+      } else {
+        go('today');
+      }
       break;
     }
     case 'name-cancel': go('today'); break;
@@ -5222,6 +6994,11 @@ document.addEventListener('click', function (e) {
       closeModal(); render(); toast('Sessie opgeslagen');
       break;
     }
+    case 'sync-make': syncMake(); break;
+    case 'sync-copy': syncCopy(); break;
+    case 'sync-check': syncCheck(); break;
+    case 'sync-apply': syncApply(); break;
+    case 'sync-cancel': syncPending = null; { const b = $('#syncPrev'); if (b) b.innerHTML = ''; } break;
     case 'export': exportJSON(); break;
     case 'import': $('#importFile').click(); break;
     case 'reset': {
@@ -5341,8 +7118,13 @@ document.addEventListener('visibilitychange', function () { if (document.hidden)
 
 /* ---------- boot ---------- */
 buildWords();
-if (state.custom.length || Object.keys(state.vocab).length) { /* returning user */ }
-render();
+buildSessions();
+spEnsure();
+auInit();
+window.addEventListener('popstate', syncFromHash);
+window.addEventListener('hashchange', syncFromHash);
+if (!location.hash) { try { history.replaceState({ h: '#/' }, '', '#/'); } catch (e) {} }
+syncFromHash();
 syncDockSpace();
 if (storageMode === 'memory') {
   showStorageBanner();
