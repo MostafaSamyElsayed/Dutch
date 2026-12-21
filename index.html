@@ -544,6 +544,15 @@ a.sesscard:hover, a.steprow:hover{text-decoration:none}
 .wcard .ex{font-size:.72rem}
 body.no-fab .fab{display:none}
 
+
+/* ---------- v3 additions ---------- */
+button.chip{border:0;cursor:pointer;font-family:inherit}
+.chip{display:inline-flex;align-items:center;gap:4px}
+.card .row-between button{text-align:left}
+input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line2);border-radius:12px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+input[type=text]:focus{outline:3px solid #93C5FD;outline-offset:1px;border-color:var(--delft)}
+.mini-btn.on{background:var(--green);color:#fff;border-color:var(--green)}
+.arb{direction:rtl;text-align:right}
 </style>
 </head>
 <body>
@@ -3229,7 +3238,10 @@ function paintChrome() {
   $('#navMain').innerHTML = [
     navItem('today', 'clock', 'Home', ''),
     navItem('sessies', 'layers', 'Sessies 1–20', String(doneSess) + '/20'),
-    navItem('review', 'brain', 'Herhalen', due ? String(due) : ''),
+    navItem('spreken', 'mic', 'Spreken', ''),
+    navItem('review', 'brain', 'Kaarten', due ? String(due) : ''),
+    navItem('zinnen', 'pen', 'Zinnen', ''),
+    navItem('collega', 'grid', 'Collega', ''),
     '<div class="nav-sep">Onderdelen</div>',
     navItem('words', 'layers', 'Woorden', String(words().length)),
     navItem('oefenen', 'pen', 'Oefenen', String(OEFEN.length)),
@@ -7484,6 +7496,1049 @@ if (storageMode === 'memory') {
     toast('Let op: voortgang wordt niet bewaard. Exporteer je back-up.');
   }, 800);
 }
+
+/* V3 data — written for this app, no book text */
+const V3D = {"plural": {"naam": "namen", "voornaam": "voornamen", "achternaam": "achternamen", "adres": "adressen", "straat": "straten", "postcode": "postcodes", "woonplaats": "woonplaatsen", "telefoonnummer": "telefoonnummers", "e-mailadres": "e-mailadressen", "leeftijd": "leeftijden", "geboortedatum": "geboortedata", "beroep": "beroepen", "nationaliteit": "nationaliteiten", "taal": "talen", "land": "landen", "stad": "steden", "afspraak": "afspraken", "agenda": "agenda's", "week": "weken", "maand": "maanden", "jaar": "jaren", "dag": "dagen", "ochtend": "ochtenden", "middag": "middagen", "avond": "avonden", "nacht": "nachten", "uur": "uren", "minuut": "minuten", "kwartier": "kwartieren", "vraag": "vragen", "antwoord": "antwoorden", "docent": "docenten", "cursist": "cursisten", "lokaal": "lokalen", "les": "lessen", "gesprek": "gesprekken", "pen": "pennen", "schrift": "schriften", "woordenboek": "woordenboeken", "stoel": "stoelen", "tafel": "tafels", "bord": "borden", "verjaardag": "verjaardagen", "feest": "feesten", "cadeau": "cadeaus", "uitnodiging": "uitnodigingen", "kaart": "kaarten", "taart": "taarten", "kaars": "kaarsen", "ballon": "ballonnen", "slinger": "slingers", "lied": "liederen", "glas": "glazen", "fles": "flessen", "mes": "messen", "vork": "vorken", "lepel": "lepels", "gast": "gasten", "familie": "families", "vader": "vaders", "moeder": "moeders", "ouders": "—", "broer": "broers", "zus": "zussen", "zoon": "zonen", "dochter": "dochters", "kind": "kinderen", "opa": "opa's", "oma": "oma's", "kleinkind": "kleinkinderen", "oom": "ooms", "tante": "tantes", "neef": "neven", "nicht": "nichten", "schoonmoeder": "schoonmoeders", "bruiloft": "bruiloften", "traditie": "tradities", "vuurwerk": "—", "wens": "wensen", "winkel": "winkels", "supermarkt": "supermarkten", "bakker": "bakkers", "slager": "slagers", "groenteboer": "groenteboeren", "markt": "markten", "brood": "broden", "broodje": "broodjes", "melk": "—", "kaas": "kazen", "boter": "—", "ei": "eieren", "suiker": "—", "zout": "—", "peper": "—", "rijst": "—", "vlees": "—", "kip": "kippen", "vis": "vissen", "appel": "appels", "banaan": "bananen", "tomaat": "tomaten", "aardappel": "aardappels", "groente": "groenten", "fruit": "—", "water": "—", "koffie": "—", "thee": "—", "sap": "sappen", "prijs": "prijzen", "aanbieding": "aanbiedingen", "rekening": "rekeningen", "geld": "—", "maat": "maten", "paskamer": "paskamers", "jas": "jassen", "shirt": "shirts", "broek": "broeken", "schoen": "schoenen", "tas": "tassen", "kassa": "kassa's", "klant": "klanten", "trein": "treinen", "bus": "bussen", "tram": "trams", "metro": "metro's", "fiets": "fietsen", "auto": "auto's", "vliegtuig": "vliegtuigen", "boot": "boten", "station": "stations", "perron": "perrons", "spoor": "sporen", "kaartje": "kaartjes", "reis": "reizen", "reistijd": "reistijden", "vertraging": "vertragingen", "aankomst": "aankomsten", "vertrek": "—", "richting": "richtingen", "weg": "wegen", "centrum": "centra", "hoek": "hoeken", "verkeerslicht": "verkeerslichten", "brug": "bruggen", "rotonde": "rotondes", "parkeerplaats": "parkeerplaatsen", "vliegveld": "vliegvelden", "halte": "haltes", "chauffeur": "chauffeurs", "passagier": "passagiers", "vervoer": "—", "route": "routes", "afstand": "afstanden", "vrije tijd": "—", "weekend": "weekends", "hobby": "hobby's", "sport": "sporten", "voetbal": "—", "wedstrijd": "wedstrijden", "team": "teams", "speler": "spelers", "sportschool": "sportscholen", "zwembad": "zwembaden", "bioscoop": "bioscopen", "film": "films", "theater": "theaters", "concert": "concerten", "muziek": "—", "boek": "boeken", "krant": "kranten", "tijdschrift": "tijdschriften", "museum": "musea", "tentoonstelling": "tentoonstellingen", "spel": "spellen", "wandeling": "wandelingen", "park": "parken", "natuur": "—", "strand": "stranden", "zee": "zeeën", "vakantie": "vakanties", "vriend": "vrienden", "vriendin": "vriendinnen", "bos": "bossen", "klok": "klokken", "huis": "huizen", "woning": "woningen", "appartement": "appartementen", "kamer": "kamers", "woonkamer": "woonkamers", "keuken": "keukens", "slaapkamer": "slaapkamers", "badkamer": "badkamers", "toilet": "toiletten", "hal": "hallen", "tuin": "tuinen", "balkon": "balkons", "verdieping": "verdiepingen", "trap": "trappen", "deur": "deuren", "raam": "ramen", "muur": "muren", "vloer": "vloeren", "plafond": "plafonds", "bank": "banken", "bed": "bedden", "kast": "kasten", "boekenkast": "boekenkasten", "lamp": "lampen", "licht": "lichten", "sleutel": "sleutels", "huur": "—", "verhuizing": "verhuizingen", "buurt": "buurten", "buurman": "buurmannen", "buurvrouw": "buurvrouwen", "makelaar": "makelaars", "loodgieter": "loodgieters", "elektricien": "elektriciens", "schilder": "schilders", "timmerman": "timmermannen", "kraan": "kranen", "kachel": "kachels", "verwarming": "—", "meubel": "meubels", "gezondheid": "—", "dokter": "dokters", "huisarts": "huisartsen", "tandarts": "tandartsen", "ziekenhuis": "ziekenhuizen", "apotheek": "apotheken", "recept": "recepten", "medicijn": "medicijnen", "pijn": "—", "hoofdpijn": "—", "buikpijn": "—", "keelpijn": "—", "koorts": "—", "verkoudheid": "verkoudheden", "griep": "—", "bijsluiter": "bijsluiters", "bijwerking": "bijwerkingen", "hoofd": "hoofden", "haar": "—", "oog": "ogen", "oor": "oren", "neus": "neuzen", "mond": "monden", "tand": "tanden", "keel": "kelen", "nek": "nekken", "rug": "ruggen", "arm": "armen", "hand": "handen", "vinger": "vingers", "buik": "buiken", "been": "benen", "knie": "knieën", "voet": "voeten", "enkel": "enkels", "schouder": "schouders", "hart": "harten", "longen": "—", "maag": "magen", "bloed": "—", "uiterlijk": "—", "karakter": "karakters", "eigenschap": "eigenschappen", "gezicht": "gezichten", "huid": "—", "bril": "brillen", "baard": "baarden", "snor": "snorren", "krul": "krullen", "grap": "grappen", "koppel": "koppels", "vriendschap": "vriendschappen", "liefde": "—", "opleiding": "opleidingen", "school": "scholen", "basisschool": "basisscholen", "universiteit": "universiteiten", "hogeschool": "hogescholen", "studie": "studies", "student": "studenten", "examen": "examens", "diploma": "diploma's", "cursus": "cursussen", "vak": "vakken", "klas": "klassen", "werk": "—", "baan": "banen", "functie": "functies", "bedrijf": "bedrijven", "baas": "bazen", "collega": "collega's", "kantoor": "kantoren", "afdeling": "afdelingen", "salaris": "salarissen", "stage": "stages", "werkervaring": "—", "sollicitatie": "sollicitaties", "sollicitatiegesprek": "sollicitatiegesprekken", "brief": "brieven", "formulier": "formulieren", "vergadering": "vergaderingen", "leidinggevende": "leidinggevenden", "dienst": "diensten", "rooster": "roosters", "contract": "contracten", "vrijwilliger": "vrijwilligers", "verleden": "—", "heden": "—", "toekomst": "—", "geschiedenis": "—", "herinnering": "herinneringen", "plan": "plannen", "droom": "dromen", "belofte": "beloftes", "verandering": "veranderingen", "eiland": "eilanden", "huisdier": "huisdieren", "jeugd": "—", "generatie": "generaties"}, "perfect": {"kennismaken": "heeft kennisgemaakt", "afspreken": "heeft afgesproken", "heten": "heeft geheten", "spellen": "heeft gespeld", "verstaan": "heeft verstaan", "herhalen": "heeft herhaald", "ontmoeten": "heeft ontmoet", "uitnodigen": "heeft uitgenodigd", "bellen": "heeft gebeld", "vieren": "heeft gevierd", "feliciteren": "heeft gefeliciteerd", "trouwen": "is getrouwd", "dansen": "heeft gedanst", "zingen": "heeft gezongen", "bezoeken": "heeft bezocht", "kopen": "heeft gekocht", "betalen": "heeft betaald", "passen": "heeft gepast", "pinnen": "heeft gepind", "bestellen": "heeft besteld", "leveren": "heeft geleverd", "ruilen": "heeft geruild", "zoeken": "heeft gezocht", "reizen": "heeft gereisd", "rijden": "heeft gereden", "lopen": "heeft gelopen", "vertrekken": "is vertrokken", "aankomen": "is aangekomen", "overstappen": "is overgestapt", "parkeren": "heeft geparkeerd", "instappen": "is ingestapt", "uitstappen": "is uitgestapt", "sporten": "heeft gesport", "zwemmen": "heeft gezwommen", "luisteren": "heeft geluisterd", "kijken": "heeft gekeken", "spelen": "heeft gespeeld", "uitgaan": "is uitgegaan", "ontspannen": "heeft ontspannen", "genieten": "heeft genoten", "wandelen": "heeft gewandeld", "wonen": "heeft gewoond", "huren": "heeft gehuurd", "verhuizen": "is verhuisd", "opruimen": "heeft opgeruimd", "schoonmaken": "heeft schoongemaakt", "repareren": "heeft gerepareerd", "klussen": "heeft geklust", "voelen": "heeft gevoeld", "rusten": "heeft gerust", "hoesten": "heeft gehoest", "niezen": "heeft geniest", "genezen": "is genezen", "meten": "heeft gemeten", "lijken op": "heeft geleken op", "dragen": "heeft gedragen", "lachen": "heeft gelachen", "huilen": "heeft gehuild", "kletsen": "heeft gekletst", "vergelijken": "heeft vergeleken", "studeren": "heeft gestudeerd", "leren": "heeft geleerd", "werken": "heeft gewerkt", "solliciteren": "heeft gesolliciteerd", "verdienen": "heeft verdiend", "beginnen": "is begonnen", "stoppen": "is gestopt", "uitleggen": "heeft uitgelegd", "oefenen": "heeft geoefend", "slagen": "is geslaagd", "gebeuren": "is gebeurd", "veranderen": "is veranderd", "worden": "is geworden", "blijven": "is gebleven", "zich herinneren": "heeft zich herinnerd", "vergeten": "is vergeten", "dromen": "heeft gedroomd", "hopen": "heeft gehoopt", "verwachten": "heeft verwacht", "plannen": "heeft gepland", "zullen": "—", "terugkomen": "is teruggekomen"}, "say": [{"nl": "Goedemiddag, u spreekt met Mostafa.", "en": "Good afternoon, this is Mostafa.", "tag": "-"}, {"nl": "Een momentje alstublieft, ik zoek het even op.", "en": "One moment please, I'll look it up.", "tag": "-"}, {"nl": "Kunt u dat nog een keer zeggen, alstublieft?", "en": "Could you say that again, please?", "tag": "mod"}, {"nl": "Ik bel u over tien minuten terug.", "en": "I'll call you back in ten minutes.", "tag": "sep"}, {"nl": "Gisteren heb ik met drie agenten over de planning gesproken.", "en": "Yesterday I spoke to three agents about the planning.", "tag": "perf"}, {"nl": "Vandaag is de wachtrij erg druk.", "en": "Today the queue is very busy.", "tag": "inv"}, {"nl": "Ik denk dat we vandaag één agent extra nodig hebben.", "en": "I think we need one extra agent today.", "tag": "vfin"}, {"nl": "Eigenlijk is dat niet mijn afdeling.", "en": "Actually, that is not my department.", "tag": "inv"}, {"nl": "Normaal gesproken bellen we binnen een uur terug.", "en": "Normally we call back within an hour.", "tag": "inv"}, {"nl": "Op dit moment hebben we een vertraging van twee dagen.", "en": "At the moment we have a delay of two days.", "tag": "inv"}, {"nl": "Daarna stuur ik je het rapport.", "en": "After that I'll send you the report.", "tag": "inv"}, {"nl": "Ik heb het genoteerd, u hoort vandaag nog van ons.", "en": "I have written it down, you'll hear from us today.", "tag": "perf"}, {"nl": "Mijn collega neemt het gesprek over.", "en": "My colleague is taking over the call.", "tag": "sep"}, {"nl": "Ben je al ingelogd in het systeem?", "en": "Have you already logged in to the system?", "tag": "perf"}, {"nl": "Waar wacht de klant?", "en": "Where is the customer waiting?", "tag": "-"}, {"nl": "Ik wil je graag helpen, maar ik heb je klantnummer nodig.", "en": "I want to help you, but I need your customer number.", "tag": "mod"}, {"nl": "Kun je iets langzamer praten?", "en": "Can you speak a little slower?", "tag": "mod"}, {"nl": "Wat bedoel je daar precies mee?", "en": "What exactly do you mean by that?", "tag": "-"}, {"nl": "Het spijt me dat dit is gebeurd.", "en": "I'm sorry that this happened.", "tag": "vfin"}, {"nl": "Ik zorg dat je vandaag antwoord krijgt.", "en": "I'll make sure you get an answer today.", "tag": "vfin"}, {"nl": "Het team heeft deze week goed gescoord op kwaliteit.", "en": "The team scored well on quality this week.", "tag": "perf"}, {"nl": "We bespreken de resultaten elke maandag.", "en": "We discuss the results every Monday.", "tag": "-"}, {"nl": "Blijft u aan de lijn, ik verbind u door.", "en": "Please hold on, I'm putting you through.", "tag": "sep"}, {"nl": "Hij belde me gisteren over de klacht.", "en": "He called me yesterday about the complaint.", "tag": "-"}, {"nl": "Als ik het gesprek afrond, werk ik het dossier bij.", "en": "When I finish the call, I'll update the file.", "tag": "vfin"}, {"nl": "Terwijl de klant praatte, keek ik naar de bestelling.", "en": "While the customer was talking, I looked at the order.", "tag": "vfin"}, {"nl": "Voordat je terugbelt, lees je eerst de notities.", "en": "Before you call back, read the notes first.", "tag": "vfin"}, {"nl": "Ik weet het nog niet, ik kijk het na.", "en": "I don't know yet, I'll check.", "tag": "-"}, {"nl": "Dat is een goed idee, laten we dat doen.", "en": "That's a good idea, let's do it.", "tag": "mod"}, {"nl": "De klant is boos omdat de levering te laat is.", "en": "The customer is angry because the delivery is late.", "tag": "vfin"}, {"nl": "Vorige week had ik een gesprek met de klant.", "en": "Last week I had a meeting with the client.", "tag": "inv"}, {"nl": "Morgen begin ik om zeven uur.", "en": "Tomorrow I start at seven.", "tag": "inv"}, {"nl": "Ik werk hier nu twee jaar.", "en": "I have been working here for two years.", "tag": "-"}, {"nl": "Heb je vijf minuten voor me?", "en": "Do you have five minutes for me?", "tag": "-"}, {"nl": "We moeten de gemiddelde gesprekstijd verbeteren.", "en": "We need to improve the average handling time.", "tag": "mod"}, {"nl": "Ik pak het morgenochtend op.", "en": "I'll pick it up tomorrow morning.", "tag": "sep"}, {"nl": "Kun je dat nog eens aan me uitleggen?", "en": "Can you explain that to me again?", "tag": "sep"}, {"nl": "Ik ga samen met jou naar de opname kijken.", "en": "I'm going to look at the recording with you.", "tag": "mod"}, {"nl": "De agenten zijn nog in training.", "en": "The agents are still in training.", "tag": "-"}, {"nl": "Ik heb het rooster al verstuurd.", "en": "I already sent the schedule.", "tag": "perf"}, {"nl": "Heb je het rapport afgemaakt?", "en": "Did you finish the report?", "tag": "perf"}, {"nl": "We zijn tot negen uur gebleven.", "en": "We stayed until nine o'clock.", "tag": "perf"}, {"nl": "Ze is sinds maandag ziek.", "en": "She has been sick since Monday.", "tag": "-"}, {"nl": "Ik bel je zodra ik meer weet.", "en": "I'll call you when I know more.", "tag": "vfin"}, {"nl": "Hoe laat begint jouw dienst?", "en": "What time does your shift start?", "tag": "-"}, {"nl": "Bedankt voor je geduld, fijne dag verder.", "en": "Thanks for your patience, have a good day.", "tag": "-"}, {"nl": "We bespreken het in de vergadering om tien uur.", "en": "We'll discuss it in the meeting at ten.", "tag": "-"}, {"nl": "Daar ben ik het niet mee eens, maar ik begrijp het.", "en": "I don't agree with that, but I understand it.", "tag": "-"}], "frames": [{"tag": "inv", "cue": "Start with \"Gisteren\": (ik / de klant / bellen, past tense)", "nl": "Gisteren belde ik de klant."}, {"tag": "inv", "cue": "Start with \"Vandaag\": (wij / twee nieuwe agenten / krijgen)", "nl": "Vandaag krijgen wij twee nieuwe agenten."}, {"tag": "inv", "cue": "Start with \"Daarna\": (ik / de klant / terugbellen)", "nl": "Daarna bel ik de klant terug."}, {"tag": "inv", "cue": "Start with \"Eigenlijk\": (het / niet / mijn afdeling / zijn)", "nl": "Eigenlijk is het niet mijn afdeling."}, {"tag": "inv", "cue": "Start with \"Normaal gesproken\": (wij / binnen een uur / antwoorden)", "nl": "Normaal gesproken antwoorden wij binnen een uur."}, {"tag": "inv", "cue": "Start with \"Op dit moment\": (de wachtrij / vol / zijn)", "nl": "Op dit moment is de wachtrij vol."}, {"tag": "inv", "cue": "Start with \"Morgen\": (jij / de shift / overnemen)", "nl": "Morgen neem jij de shift over."}, {"tag": "inv", "cue": "Start with \"Volgende week\": (het team / naar de nieuwe locatie / gaan)", "nl": "Volgende week gaat het team naar de nieuwe locatie."}, {"tag": "vfin", "cue": "One sentence with \"omdat\": (de levering / te laat / is)", "nl": "De klant is boos omdat de levering te laat is."}, {"tag": "vfin", "cue": "One sentence with \"dat\": (de klant / gelijk / hebben)", "nl": "Ik denk dat de klant gelijk heeft."}, {"tag": "vfin", "cue": "One sentence with \"als\": (jij / tijd / hebben)", "nl": "Als jij tijd hebt, kijken we samen naar de opname."}, {"tag": "vfin", "cue": "One sentence with \"toen\": (ik / de shift / beginnen)", "nl": "Toen ik de shift begon, was het al druk."}, {"tag": "vfin", "cue": "One sentence with \"terwijl\": (de klant / praten)", "nl": "Terwijl de klant praatte, zocht ik de bestelling op."}, {"tag": "vfin", "cue": "One sentence with \"voordat\": (jij / terugbellen)", "nl": "Voordat je terugbelt, lees je de notities."}, {"tag": "vfin", "cue": "One sentence with \"omdat\": (wij / meer informatie / nodig hebben)", "nl": "Wij bellen je omdat we meer informatie nodig hebben."}, {"tag": "vfin", "cue": "One sentence with \"dat\": (het gesprek / goed / gaan, past tense)", "nl": "Ik vond dat het gesprek goed ging."}, {"tag": "sep", "cue": "Say it with the prefix at the end: (ik / de klant / opbellen)", "nl": "Ik bel de klant vanavond op."}, {"tag": "sep", "cue": "Say it with the prefix at the end: (wij / de resultaten / doorspreken)", "nl": "Wij spreken de resultaten morgen door."}, {"tag": "sep", "cue": "Say it with the prefix at the end: (de agent / de klacht / doorsturen)", "nl": "De agent stuurt de klacht door naar mij."}, {"tag": "sep", "cue": "Say it with the prefix at the end: (ik / de vergadering / voorbereiden)", "nl": "Ik bereid de vergadering vanmiddag voor."}, {"tag": "sep", "cue": "Ask a question with the prefix at the end: (jij / het formulier / invullen)", "nl": "Vul jij het formulier even in?"}, {"tag": "sep", "cue": "Say it with the prefix at the end: (ik / de notities / uitprinten)", "nl": "Ik print de notities even uit."}, {"tag": "sep", "cue": "Say it with the prefix at the end: (ik / de klant / terugbellen)", "nl": "Ik bel de klant over tien minuten terug."}, {"tag": "sep", "cue": "Say it with the prefix at the end: (wij / de opname / terugluisteren)", "nl": "Wij luisteren de opname samen terug."}, {"tag": "perf", "cue": "In the perfect tense: (ik / gisteren / de klacht / oplossen)", "nl": "Ik heb gisteren de klacht opgelost."}, {"tag": "perf", "cue": "In the perfect tense: (wij / de klant / al / bellen)", "nl": "Wij hebben de klant al gebeld."}, {"tag": "perf", "cue": "In the perfect tense: (hij / naar de nieuwe locatie / verhuizen)", "nl": "Hij is naar de nieuwe locatie verhuisd."}, {"tag": "perf", "cue": "In the perfect tense: (zij / twee jaar / bij dit bedrijf / werken)", "nl": "Zij heeft twee jaar bij dit bedrijf gewerkt."}, {"tag": "perf", "cue": "In the perfect tense: (ik / het rapport / nog niet / afmaken)", "nl": "Ik heb het rapport nog niet afgemaakt."}, {"tag": "perf", "cue": "Ask a question in the perfect tense: (jij / de notities / al / lezen)", "nl": "Heb jij de notities al gelezen?"}, {"tag": "perf", "cue": "In the perfect tense: (wij / tot acht uur / blijven)", "nl": "Wij zijn tot acht uur gebleven."}, {"tag": "perf", "cue": "In the perfect tense: (de agent / de klant / terugbellen)", "nl": "De agent heeft de klant teruggebeld."}], "mono": [{"title": "De dag beginnen", "en": "Open the shift: tell your team what today looks like in sixty seconds.", "tags": ["inv", "vfin", "perf"], "cues": ["How many calls are waiting and who is on which line", "What you want them to watch today", "One thing that went well yesterday"], "model": ["Vandaag hebben we een drukke ochtend. In de wachtrij staan veel klanten. Ik wil dat jullie eerst de oude klachten oppakken. Gisteren hebben we dat ook gedaan en dat ging goed."]}, {"title": "Een klacht uitleggen", "en": "Explain to a colleague why a customer is angry and what you did.", "tags": ["inv", "perf", "vfin"], "cues": ["What the customer wanted", "What went wrong", "What you did about it"], "model": ["De klant is boos omdat de levering twee dagen te laat is. Hij heeft al twee keer gebeld. Ik heb het dossier nagekeken en ik heb hem teruggebeld. Daarna heb ik de klacht doorgestuurd naar de logistiek."]}, {"title": "Feedback aan een agent", "en": "Give one agent feedback on a call you listened to.", "tags": ["mod", "sep", "perf"], "cues": ["What went well", "What you would change", "What you agreed to do together"], "model": ["Ik heb je gesprek vanmorgen teruggeluisterd. Je hebt de klant rustig gehouden, dat was goed. Ik denk dat je de uitleg korter kunt maken. Zullen we morgen samen naar de opname kijken?"]}, {"title": "De shift overdragen", "en": "Hand over your shift to the next supervisor.", "tags": ["inv", "sep", "perf"], "cues": ["What is still open", "One difficult customer", "What you have already done"], "model": ["Ik draag de shift aan je over. Er staat nog een klant bij de balie. Die klant wacht op een terugbelafspraak om drie uur. Ik heb hem al twee keer gebeld en ik heb alles in het systeem gezet."]}, {"title": "Een gesprek nabespreken", "en": "Talk through a difficult call you had with a customer.", "tags": ["vfin", "perf", "mod"], "cues": ["What the customer asked", "How you answered", "What you want to do differently"], "model": ["De klant belde omdat hij geen antwoord had gekregen. Ik heb zijn gegevens gecontroleerd en ik heb hem uitgelegd wat er is gebeurd. Ik moet volgende keer eerder een collega om hulp vragen."]}, {"title": "Over je week vertellen", "en": "Tell a colleague how your week went.", "tags": ["inv", "perf", "mod"], "cues": ["Two things you did", "One thing that was hard", "What you want next week"], "model": ["Deze week heb ik veel gesprekken teruggeluisterd. Daarna heb ik met het team over de kwaliteit gesproken. Het was druk, maar we hebben goed gescoord. Volgende week wil ik eerder beginnen met de feedback."]}, {"title": "Een probleem melden", "en": "Report a system problem to your team lead.", "tags": ["inv", "vfin", "sep"], "cues": ["What is not working", "Who is affected", "What you need"], "model": ["Op dit moment werkt het systeem niet goed. De agenten kunnen geen dossiers openen omdat de verbinding wegvalt. Ik heb het al gemeld bij IT. Ik bel je zodra ik meer weet."]}, {"title": "Jezelf voorstellen", "en": "Introduce yourself to a new Dutch colleague.", "tags": ["inv", "mod", "perf"], "cues": ["Your name and your job", "Where you come from", "What you want to learn"], "model": ["Hallo, ik ben Mostafa en ik ben supervisor van het Nederlandse team. Ik kom uit Egypte en ik woon in Caïro. Ik leer Nederlands omdat ik met jullie wil werken. Ik wil graag veel oefenen, dus spreek gerust Nederlands met mij."]}], "gram": [{"s": "inv", "t": "p", "q": "Begin met \"Gisteren\": ik / de klant / bellen (verleden tijd)", "a": "Gisteren belde ik de klant.", "why": "Na een tijd vooraan staat het werkwoord meteen daarna en komt het onderwerp erna: gisteren belde ik."}, {"s": "inv", "t": "p", "q": "Begin met \"Vandaag\": wij / de resultaten / bespreken", "a": "Vandaag bespreken wij de resultaten.", "why": "Tijd vooraan, dan werkwoord, dan onderwerp: vandaag bespreken wij."}, {"s": "inv", "t": "p", "q": "Begin met \"Daarna\": ik / het dossier / bijwerken", "a": "Daarna werk ik het dossier bij.", "why": "Na \"daarna\" volgt meteen het werkwoord: daarna werk ik."}, {"s": "inv", "t": "p", "q": "Begin met \"Eigenlijk\": het / niet / mijn afdeling / zijn", "a": "Eigenlijk is het niet mijn afdeling.", "why": "\"Eigenlijk\" vooraan telt als plaats 1, dus \"is\" komt op plaats 2."}, {"s": "inv", "t": "p", "q": "Begin met \"Normaal gesproken\": wij / binnen een uur / terugbellen", "a": "Normaal gesproken bellen wij binnen een uur terug.", "why": "Lange opener vooraan verandert niets: werkwoord op plaats 2, onderwerp erna."}, {"s": "inv", "t": "p", "q": "Begin met \"Op dit moment\": de wachtrij / erg druk / zijn", "a": "Op dit moment is de wachtrij erg druk.", "why": "\"Op dit moment\" is één blok op plaats 1, dus \"is\" komt daarna."}, {"s": "inv", "t": "p", "q": "Begin met \"Morgen\": jij / de shift / overnemen", "a": "Morgen neem jij de shift over.", "why": "Bij inversie met jij valt de -t weg: neem jij."}, {"s": "inv", "t": "p", "q": "Begin met \"Volgende week\": het team / naar de nieuwe locatie / gaan", "a": "Volgende week gaat het team naar de nieuwe locatie.", "why": "Tijd vooraan, werkwoord op plaats 2, dan het onderwerp."}, {"s": "inv", "t": "c", "q": "Kies: \"Gisteren ___ de klant voor het eerst.\" (belde / belden)", "a": "belde", "why": "Het onderwerp is \"de klant\" (enkelvoud), dus belde."}, {"s": "inv", "t": "c", "q": "Kies: \"Vandaag ___ wij een nieuwe agent.\" (krijgen / krijgt)", "a": "krijgen", "why": "Bij wij hoort de meervoudsvorm: wij krijgen."}, {"s": "inv", "t": "c", "q": "Kies: \"Op dit moment ___ het systeem traag.\" (is / zijn)", "a": "is", "why": "\"Het systeem\" is enkelvoud, dus is."}, {"s": "inv", "t": "c", "q": "Kies: \"Daarna ___ ik je terug.\" (bel / belt)", "a": "bel", "why": "Bij ik hoort de stam zonder -t: ik bel."}, {"s": "vfin", "t": "p", "q": "Maak een bijzin met \"omdat\": de levering is te laat", "a": "omdat de levering te laat is", "why": "In een bijzin gaat het werkwoord naar het einde: omdat de levering te laat is."}, {"s": "vfin", "t": "p", "q": "Maak een bijzin met \"dat\": de klant heeft gelijk", "a": "dat de klant gelijk heeft", "why": "In een bijzin na \"dat\" staat het werkwoord achteraan: dat de klant gelijk heeft."}, {"s": "vfin", "t": "p", "q": "Maak een bijzin met \"als\": jij hebt tijd", "a": "als jij tijd hebt", "why": "Na \"als\" gaat het werkwoord naar het einde: als jij tijd hebt."}, {"s": "vfin", "t": "p", "q": "Maak een bijzin met \"toen\": ik begon de shift", "a": "toen ik de shift begon", "why": "\"Toen\" hoort bij het verleden; het werkwoord staat achteraan."}, {"s": "vfin", "t": "p", "q": "Maak een bijzin met \"terwijl\": de klant praatte", "a": "terwijl de klant praatte", "why": "Na \"terwijl\" staat het werkwoord achteraan: terwijl de klant praatte."}, {"s": "vfin", "t": "p", "q": "Maak een bijzin met \"voordat\": jij belt terug", "a": "voordat je terugbelt", "why": "Na \"voordat\" het werkwoord achteraan: voordat je terugbelt."}, {"s": "vfin", "t": "p", "q": "Maak een bijzin met \"omdat\": wij hebben meer informatie nodig", "a": "omdat we meer informatie nodig hebben", "why": "\"Nodig hebben\" is een blok dat achteraan komt: omdat we meer informatie nodig hebben."}, {"s": "vfin", "t": "p", "q": "Maak een bijzin met \"dat\": het gesprek ging goed", "a": "dat het gesprek goed ging", "why": "Het werkwoord \"ging\" staat achteraan in de bijzin."}, {"s": "vfin", "t": "c", "q": "Kies: \"Ik denk dat de klant ___.\" (gelijk heeft / heeft gelijk)", "a": "gelijk heeft", "why": "Na \"dat\" staat het werkwoord achteraan: dat de klant gelijk heeft."}, {"s": "vfin", "t": "c", "q": "Kies: \"Wij bellen je omdat we meer hulp ___.\" (nodig hebben / hebben nodig)", "a": "nodig hebben", "why": "In de bijzin komt \"nodig hebben\" achteraan."}, {"s": "vfin", "t": "c", "q": "Kies: \"___ ik de shift begon, was het al druk.\" (Toen / Als)", "a": "Toen", "why": "\"Toen\" gebruik je voor één moment in het verleden."}, {"s": "vfin", "t": "c", "q": "Kies: \"___ je terugbelt, lees eerst de notities.\" (Voordat / Terwijl)", "a": "Voordat", "why": "Eerst lezen, daarna bellen: dat is \"voordat\"."}, {"s": "sep", "t": "p", "q": "Zet in de presens: ik / de klant / opbellen", "a": "Ik bel de klant op.", "why": "Het voorvoegsel \"op\" gaat naar het einde: ik bel ... op."}, {"s": "sep", "t": "p", "q": "Zet in de presens: wij / de resultaten / doorspreken", "a": "Wij spreken de resultaten door.", "why": "\"Door\" staat achteraan: wij spreken de resultaten door."}, {"s": "sep", "t": "p", "q": "Zet in de presens: ik / de vergadering / voorbereiden", "a": "Ik bereid de vergadering voor.", "why": "\"Voor\" gaat naar het einde: ik bereid de vergadering voor."}, {"s": "sep", "t": "p", "q": "Maak een vraag: jij / het formulier / invullen", "a": "Vul jij het formulier in?", "why": "Vraag met inversie: vul jij ... in, zonder -t."}, {"s": "sep", "t": "p", "q": "Zet in de presens: ik / de notities / uitprinten", "a": "Ik print de notities uit.", "why": "\"Uit\" staat achteraan: ik print de notities uit."}, {"s": "sep", "t": "p", "q": "Zet in de presens: wij / de opname / terugluisteren", "a": "Wij luisteren de opname terug.", "why": "\"Terug\" staat achteraan: wij luisteren de opname terug."}, {"s": "sep", "t": "p", "q": "Zet in de perfectum: de agent / de klacht / doorsturen", "a": "De agent heeft de klacht doorgestuurd.", "why": "In de perfectum komt \"ge-\" tussen het voorvoegsel en het werkwoord: door-gestuurd."}, {"s": "sep", "t": "p", "q": "Zet in de perfectum: ik / de klant / terugbellen", "a": "Ik heb de klant teruggebeld.", "why": "Perfectum van een scheidbaar werkwoord: terug + gebeld."}, {"s": "sep", "t": "c", "q": "Kies: \"Ik ___ de klant vanavond op.\" (bel / opbel)", "a": "bel", "why": "Het voorvoegsel staat los achteraan, dus \"bel\"."}, {"s": "sep", "t": "c", "q": "Kies: \"Wij ___ de resultaten morgen door.\" (spreken / doorspreken)", "a": "spreken", "why": "In de hoofdzin splitst het werkwoord: spreken ... door."}, {"s": "sep", "t": "c", "q": "Kies: \"De agent heeft de klacht ___.\" (doorgestuurd / gestuurd door)", "a": "doorgestuurd", "why": "In de perfectum blijft het voorvoegsel aan het werkwoord vast."}, {"s": "sep", "t": "c", "q": "Kies: \"___ jij het formulier even in?\" (Vul / Invul)", "a": "Vul", "why": "In de vraag staat het voorvoegsel achteraan: vul ... in."}, {"s": "perf", "t": "p", "q": "Zet in de perfectum: ik / gisteren / de klacht / oplossen", "a": "Ik heb gisteren de klacht opgelost.", "why": "Perfectum met hebben: heb + opgelost."}, {"s": "perf", "t": "p", "q": "Zet in de perfectum: wij / de klant / al / bellen", "a": "Wij hebben de klant al gebeld.", "why": "Perfectum met hebben: hebben + gebeld."}, {"s": "perf", "t": "p", "q": "Zet in de perfectum: hij / naar de nieuwe locatie / verhuizen", "a": "Hij is naar de nieuwe locatie verhuisd.", "why": "Verhuizen is een beweging: perfectum met zijn."}, {"s": "perf", "t": "p", "q": "Zet in de perfectum: zij / twee jaar / bij dit bedrijf / werken", "a": "Zij heeft twee jaar bij dit bedrijf gewerkt.", "why": "Perfectum met hebben: heeft + gewerkt."}, {"s": "perf", "t": "p", "q": "Zet in de perfectum: ik / het rapport / nog niet / afmaken", "a": "Ik heb het rapport nog niet afgemaakt.", "why": "Scheidbaar: af + gemaakt blijft samen in de perfectum."}, {"s": "perf", "t": "p", "q": "Maak een vraag in de perfectum: jij / de notities / al / lezen", "a": "Heb jij de notities al gelezen?", "why": "Vraag begint met heb: heb jij ... gelezen?"}, {"s": "perf", "t": "p", "q": "Zet in de perfectum: wij / tot acht uur / blijven", "a": "Wij zijn tot acht uur gebleven.", "why": "Blijven gaat met zijn: wij zijn gebleven."}, {"s": "perf", "t": "p", "q": "Zet in de perfectum: de agent / de klant / terugbellen", "a": "De agent heeft de klant teruggebeld.", "why": "Perfectum met hebben en het voorvoegsel blijft: teruggebeld."}, {"s": "perf", "t": "c", "q": "Kies: \"Zij ___ naar Utrecht verhuisd.\" (is / heeft)", "a": "is", "why": "Verhuizen is een beweging naar een plaats: met zijn."}, {"s": "perf", "t": "c", "q": "Kies: \"Wij ___ de klant al gebeld.\" (hebben / zijn)", "a": "hebben", "why": "Bellen gaat met hebben."}, {"s": "perf", "t": "c", "q": "Kies: \"Ik heb de klacht ___.\" (opgelost / gelost op)", "a": "opgelost", "why": "Het voltooid deelwoord blijft één woord: opgelost."}, {"s": "perf", "t": "c", "q": "Kies: \"Wij ___ tot acht uur gebleven.\" (zijn / hebben)", "a": "zijn", "why": "Blijven gaat met zijn."}, {"s": "mod", "t": "p", "q": "Zet in de presens met modaal: ik / de klant / moeten / terugbellen", "a": "Ik moet de klant terugbellen.", "why": "Het modale werkwoord staat op plaats 2, de infinitief helemaal achteraan."}, {"s": "mod", "t": "p", "q": "Zet in de presens met modaal: wij / de resultaten / willen / bespreken", "a": "Wij willen de resultaten bespreken.", "why": "Willen op plaats 2, bespreken achteraan."}, {"s": "mod", "t": "p", "q": "Maak een vraag: jij / mij / kunnen / helpen", "a": "Kun je mij helpen?", "why": "Bij inversie met jij: kun je, zonder -t."}, {"s": "mod", "t": "p", "q": "Zet in de presens met modaal: de agent / het dossier / mogen / bijwerken", "a": "De agent mag het dossier bijwerken.", "why": "Mogen op plaats 2, bijwerken achteraan."}, {"s": "mod", "t": "p", "q": "Zet in de presens met modaal: ik / vandaag / niet / kunnen / komen", "a": "Ik kan vandaag niet komen.", "why": "Kunnen op plaats 2, komen achteraan."}, {"s": "mod", "t": "p", "q": "Zet in de presens met modaal: wij / de wachtrij / moeten / verkleinen", "a": "Wij moeten de wachtrij verkleinen.", "why": "Moeten op plaats 2, verkleinen achteraan."}, {"s": "mod", "t": "p", "q": "Zet in de presens met modaal: hij / de opname / willen / terugluisteren", "a": "Hij wil de opname terugluisteren.", "why": "Willen wordt \"wil\" bij hij, infinitief achteraan."}, {"s": "mod", "t": "p", "q": "Zet in de presens met modaal: jij / het formulier / moeten / invullen", "a": "Jij moet het formulier invullen.", "why": "Moet bij jij, invullen achteraan."}, {"s": "mod", "t": "c", "q": "Kies: \"Ik ___ de klant terugbellen.\" (moet / moet terugbellen)", "a": "moet", "why": "Het modale werkwoord staat op plaats 2, de infinitief komt achteraan."}, {"s": "mod", "t": "c", "q": "Kies: \"Wij willen de resultaten ___.\" (bespreken / besproken)", "a": "bespreken", "why": "Na een modaal werkwoord komt de infinitief, niet het voltooid deelwoord."}, {"s": "mod", "t": "c", "q": "Kies: \"___ je mij even helpen?\" (Kun / Kunt)", "a": "Kun", "why": "Bij inversie met je valt de -t weg: kun je."}, {"s": "mod", "t": "c", "q": "Kies: \"Hij ___ de opname terugluisteren.\" (wil / wilt)", "a": "wil", "why": "Bij hij is het \"wil\", niet \"wilt\"."}], "klank": [{"id": "pb", "title": "p en b", "order": 1, "kind": "choice", "pairs": [["pak", "bak"], ["pad", "bad"], ["paard", "baard"], ["pot", "bot"], ["pel", "bel"], ["plank", "blank"], ["prijs", "brijs"], ["brood", "prood"]], "words": ["probleem", "prijs", "praat", "brood", "brief", "plant", "sprint", "plastic"], "tip": "Egyptisch-Arabisch heeft geen /p/, dus \"probleem\" wordt snel \"brobleem\". Luister naar de luchtstoot bij p."}, {"id": "uu", "title": "uu", "order": 2, "kind": "choice", "pairs": [["muur", "moer"], ["uur", "oor"], ["duur", "door"], ["vuur", "voor"], ["buur", "boer"]], "words": ["muur", "duur", "buur", "vuur"], "tip": "Ronde lippen, tong hoog en voor: zeg \"ie\" en maak de lippen rond."}, {"id": "eu", "title": "eu", "order": 2, "kind": "choice", "pairs": [["deur", "door"], ["leuk", "look"], ["reus", "roos"], ["beurt", "boord"]], "words": ["deur", "neus", "leuk", "beurt"], "tip": "Lippen rond als bij \"oo\", tong vlak en voor als bij \"e\"."}, {"id": "oe", "title": "oe", "order": 2, "kind": "choice", "pairs": [["boek", "buik"], ["zoet", "zout"], ["moet", "mout"], ["voet", "vat"]], "words": ["boek", "voet", "zoet", "moet"], "tip": "Kort en rond, zonder de glijklank van het Engelse \"food\"."}, {"id": "ui", "title": "ui", "order": 2, "kind": "choice", "pairs": [["huis", "hoes"], ["muis", "moes"], ["tuin", "toon"], ["buik", "boek"]], "words": ["huis", "tuin", "muis", "buik"], "tip": "Eén beweging: tong laag beginnen en met ronde lippen omhoog glijden."}, {"id": "ij", "title": "ij en ei", "order": 2, "kind": "choice", "pairs": [["mijn", "meen"], ["ijs", "aas"], ["prijs", "prees"], ["wijn", "waan"]], "words": ["tijd", "mijn", "prijs", "trein"], "tip": "Begin laag en spreid de lippen, glijd omhoog naar \"ie\". ij en ei klinken hetzelfde."}, {"id": "lang", "title": "lang en kort", "order": 2, "kind": "choice", "pairs": [["man", "maan"], ["bos", "boos"], ["les", "lees"], ["tak", "taak"]], "words": ["man", "maan", "bos", "boos"], "tip": "Een lange klinker duurt ongeveer twee keer zo lang en verandert de betekenis."}, {"id": "clusters", "title": "medeklinkerclusters", "order": 3, "kind": "choice", "pairs": [["straat", "saat"], ["sprint", "print"], ["knie", "nie"], ["knop", "nop"], ["markt", "mat"], ["melk", "mek"], ["herfst", "herst"], ["twaalf", "twaaf"]], "words": ["straat", "sprint", "knie", "markt", "melk", "herfst", "twaalf"], "tip": "De tweede optie mist een medeklinker. Hoor je ze allemaal?"}, {"id": "eind", "title": "eindklank: t of d", "order": 4, "kind": "devoice", "pairs": [["hond", "t"], ["hand", "t"], ["land", "t"], ["kind", "t"], ["bad", "t"], ["heb", "p"], ["bord", "t"], ["hoed", "t"]], "words": ["hond", "hand", "bad", "heb", "bord", "hoed"], "tip": "Je schrijft d, b of v, maar je hoort t, p of f. Voeg een lettergreep toe en de echte klank komt terug: hond zegt hont, honden zegt hond."}], "col": {"agenda": ["Hoe ging de week? Noem één gesprek dat goed ging.", "Welke klacht kwam deze week het vaakst terug?", "Wat viel je op in de kwaliteit van de gesprekken?", "Waar liep het team vandaag tegenaan?", "Wat wil je volgende week anders doen?", "Wat heb je van mij nodig?"], "phrases": ["Hoe ging je gesprek vanmorgen?", "Wat bedoelde de klant precies?", "Ik heb het gesprek teruggeluisterd.", "Ik denk dat we de uitleg kunnen verbeteren.", "Kun je uitleggen hoe je dat hebt opgelost?", "Wat heb je nodig om dit sneller te doen?", "Ik zie dat je gemiddelde gesprekstijd omhoog gaat.", "Zullen we morgen samen naar de opname kijken?"], "cando": [{"id": "say10", "nl": "Ik kan tien zinnen over mijn werk hardop zeggen.", "en": "I can say ten work sentences out loud."}, {"id": "prod20", "nl": "Ik kan twintig woorden uit mijn hoofd produceren.", "en": "I can produce twenty words from memory."}, {"id": "vfin6", "nl": "Ik kan een bijzin met omdat of dat maken.", "en": "I can build a clause with omdat or dat."}, {"id": "sep6", "nl": "Ik kan een scheidbaar werkwoord goed zetten.", "en": "I can place a separable verb correctly."}, {"id": "perf6", "nl": "Ik kan over gisteren praten in de perfectum.", "en": "I can talk about yesterday in the perfect tense."}, {"id": "pb80", "nl": "Ik hoor het verschil tussen p en b.", "en": "I hear the difference between p and b."}, {"id": "col1", "nl": "Ik heb een Nederlandse babbel met een collega gehad.", "en": "I have had a Dutch chat with a colleague."}, {"id": "mono2", "nl": "Ik kan zestig seconden over mijn werk praten.", "en": "I can talk about my work for sixty seconds."}]}};
+/* ============================================================
+   V3 — rebuilt around the learning research
+   1 speaking block · 2 production-first cards · 3 interleaved grammar
+   4 weekly colleague chat · 5 perception-first klanken · 6 new home
+   Everything below is additive: the 20 sessions, the sync code,
+   the theme 1 exercises, the audio and the storage key stay as they are.
+   ============================================================ */
+const V3 = { ladder: [1, 3, 7, 16, 35], newCap: 15, perDay: 10 };
+
+/* ---------- small helpers ---------- */
+function v3esc(s) { return esc(String(s == null ? '' : s)); }
+function v3norm(s) {
+  return String(s || '').toLowerCase()
+    .replace(/[.,!?;:"'’‘`]/g, ' ')
+    .replace(/[éèê]/g, 'e').replace(/[áàâ]/g, 'a').replace(/[óòô]/g, 'o')
+    .replace(/[úùû]/g, 'u').replace(/ï/g, 'i').replace(/ë/g, 'e')
+    .replace(/\s+/g, ' ').trim();
+}
+function v3same(a, b) { return v3norm(a) === v3norm(b); }
+function v3pct(a, b) { return Math.round((a / Math.max(1, b)) * 100); }
+
+/* ---------- v3 state (all new fields live under state.v3) ---------- */
+function v3ensure() {
+  const s = state;
+  if (!s.v3 || typeof s.v3 !== 'object' || Array.isArray(s.v3)) s.v3 = {};
+  const v = s.v3;
+  if (!v.say || typeof v.say !== 'object') v.say = {};        // say-item id -> {due, ok, tries}
+  if (!v.mono || typeof v.mono !== 'object') v.mono = {};      // monologue id -> {n, last}
+  if (!v.gram || typeof v.gram !== 'object') v.gram = {};      // grammar item id -> {due, box, wrong, right}
+  if (!v.grDone || typeof v.grDone !== 'object') v.grDone = {};// 'YYYY-MM-DD' -> true
+  if (!v.newDay || typeof v.newDay !== 'string') v.newDay = '';
+  if (!v.newCount || typeof v.newCount !== 'number') v.newCount = 0;
+  if (!v.col || typeof v.col !== 'object') v.col = { weeks: {} };
+  if (!v.col.weeks || typeof v.col.weeks !== 'object') v.col.weeks = {};
+  if (!v.klank || typeof v.klank !== 'object') v.klank = {};   // contrast id -> {right,total,prod}
+  if (!v.plan || typeof v.plan !== 'object') v.plan = {};      // 'YYYY-MM-DD' -> {block:true}
+  if (!v.mode || typeof v.mode !== 'string') v.mode = '';      // '' | '60' | '20'
+  if (!v.speakDone || typeof v.speakDone !== 'object') v.speakDone = {};
+  return v;
+}
+function v3today() { return ymd(new Date()); }
+function v3addDays(n) { return Date.now() + n * DAY; }
+function v3plan() { const v = v3ensure(); const d = v3today(); if (!v.plan[d]) v.plan[d] = {}; return v.plan[d]; }
+function v3mark(block) { const p = v3plan(); p[block] = true; save(true); }
+
+/* ---------- cards: article + plural, verb + perfect ---------- */
+function v3plural(w) { return (V3D.plural && V3D.plural[w.n]) || ''; }
+function v3perfect(w) { return (V3D.perfect && V3D.perfect[w.n]) || ''; }
+function v3form(w) {
+  if (!w) return '';
+  if (w.a === 'de' || w.a === 'het') {
+    const p = v3plural(w);
+    return w.a + ' ' + w.n + (p && p !== '—' ? ' · de ' + p : '');
+  }
+  if (w.a === 'verb') {
+    const p = v3perfect(w);
+    return w.n + (p && p !== '—' ? ' · ' + p : '');
+  }
+  return w.n;
+}
+function v3noun(w) { return w.a === 'de' || w.a === 'het'; }
+function v3verb(w) { return w.a === 'verb'; }
+
+/* card record: keeps the old {box,seen,right,wrong} and adds stage/due/lapses */
+function c3get(k) {
+  const raw = state.vocab[k];
+  if (!raw || !raw.seen) return null;
+  if (typeof raw.stage !== 'number') {
+    /* migrate an old card: its box decides the stage and the ladder step */
+    const b = Math.max(0, Math.min(5, Number(raw.box) || 0));
+    raw.stage = b <= 1 ? 0 : (b <= 3 ? 1 : 2);
+    raw.step = b;
+    raw.due = raw.seen || Date.now();
+  }
+  if (typeof raw.step !== 'number') raw.step = Math.max(0, Math.min(5, Number(raw.box) || 0));
+  if (typeof raw.due !== 'number') raw.due = (raw.seen || Date.now());
+  return raw;
+}
+function c3due(k) { const r = c3get(k); return !!r && r.due <= Date.now(); }
+function c3dueKeys() {
+  const out = [];
+  words().forEach(w => { if (c3due(w.key)) out.push(w.key); });
+  return out.sort((a, b) => {
+    const ha = state.hard && state.hard[a] ? 0 : 1, hb = state.hard && state.hard[b] ? 0 : 1;
+    if (ha !== hb) return ha - hb;
+    return (c3get(a).due || 0) - (c3get(b).due || 0);
+  });
+}
+function c3newLeft() {
+  const v = v3ensure();
+  if (v.newDay !== v3today()) { v.newDay = v3today(); v.newCount = 0; }
+  return Math.max(0, V3.newCap - v.newCount);
+}
+function c3newKeys(n) {
+  const left = c3newLeft();
+  if (!left) return [];
+  return newWords().slice(0, Math.min(left, n || left));
+}
+function c3stageName(st) { return st === 0 ? 'herkennen' : (st === 1 ? 'produceren' : 'in een zin'); }
+function c3rate(k, ok, hard) {
+  const v = v3ensure();
+  const r = c3get(k) || { box: 0, seen: 0, right: 0, wrong: 0, stage: 0, step: 0, due: Date.now() };
+  if (!state.vocab[k]) { state.vocab[k] = r; v.newCount++; }
+  if (hard || !ok) {
+    /* a hard reset: back to recognition and back to the first rung */
+    r.stage = 0; r.step = 0; r.box = 0; r.due = v3addDays(V3.ladder[0]); r.wrong = (r.wrong || 0) + 1;
+    if (hard) { state.hard[k] = true; } else { delete state.hard[k]; }
+  } else {
+    delete state.hard[k];
+    r.right = (r.right || 0) + 1;
+    if (r.stage < 2) { r.stage++; r.due = v3addDays(1); }       /* next stage tomorrow */
+    else { r.step = Math.min(5, (r.step || 0) + 1); r.box = r.step; r.due = v3addDays(V3.ladder[r.step]); }
+  }
+  r.seen = Date.now();
+  markDay(); save(true);
+  return r;
+}
+function c3solid() { return words().filter(w => { const r = c3get(w.key); return r && r.stage === 2 && r.step >= 3; }).length; }
+function c3started() { return words().filter(w => !!c3get(w.key)).length; }
+function c3ready() { return words().filter(w => { const r = c3get(w.key); return r && r.stage === 2; }).length; }
+
+/* cloze for the third stage: hide the word inside its own example sentence */
+function c3cloze(w) {
+  const ex = vocabEx(w) || w.ex || '';
+  if (!ex) return null;
+  const base = w.n.replace(/^(de|het) /, '');
+  const re = new RegExp('\\b(' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*)', 'i');
+  if (!re.test(ex)) return null;
+  return { text: ex.replace(re, '____'), answer: (ex.match(re) || [])[0] || base };
+}
+
+/* ============================================================
+   2 — CARDS: production first, 1/3/7/16/35 ladder, hard reset,
+       fifteen new cards a day, audio on every card
+   ============================================================ */
+let C3 = { on: false, q: [], i: 0, revealed: false, typed: '', res: null, rated: false, done: false, right: 0, wrong: 0 };
+
+function c3start(kind) {
+  const due = c3dueKeys();
+  let q = [];
+  if (kind === 'new' || !due.length) q = c3newKeys(15).map(w => w.key);
+  else q = due.slice(0, 40);
+  if (!q.length) { toast('Geen kaarten klaar. Morgen weer.'); return; }
+  C3 = { on: true, q: q, i: 0, revealed: false, typed: '', res: null, rated: false, done: false, right: 0, wrong: 0 };
+  navTo('review');
+}
+function c3cur() {
+  const k = C3.q[C3.i];
+  return k ? wordByKey(k) : null;
+}
+function c3advance() {
+  C3.revealed = false; C3.typed = ''; C3.res = null; C3.rated = false;
+  C3.i++;
+  if (C3.i >= C3.q.length) C3.done = true;
+  render();
+}
+function c3answer(ok, hard) {
+  const w = c3cur(); if (!w || C3.rated) return;
+  c3rate(w.key, ok, hard);
+  C3.rated = true;
+  C3.res = hard ? 'hard' : (ok ? 'ok' : 'no');
+  if (ok && !hard) C3.right++; else C3.wrong++;
+  render();
+}
+function c3checkTyped() {
+  const w = c3cur(); if (!w) return;
+  const r = C3.res;
+  if (r) return;
+  const st = (c3get(w.key) || {}).stage || 0;
+  const inp = (C3.typed || '').trim();
+  if (!inp) { toast('Typ eerst je antwoord'); return; }
+  let ok;
+  if (st === 1) {
+    const target = v3norm(w.n);
+    const mine = v3norm(inp).replace(/^(de|het|een) /, '');
+    ok = mine === target || v3norm(inp) === target;
+  } else {
+    const cl = c3cloze(w);
+    ok = cl ? v3same(inp, cl.answer) || v3same(inp, w.n) : v3norm(inp) === v3norm(w.n);
+  }
+  C3.res = ok ? 'ok' : 'no';
+  C3.revealed = true;
+  if (!ok) C3.revealed = true;
+  render();
+}
+function c3cardBody() {
+  const w = c3cur();
+  if (!w) return '';
+  const rec = c3get(w.key);
+  const st = rec ? rec.stage : 0;
+  const step = rec ? (rec.step || 0) : 0;
+  const head = '<div class="row-between"><span class="tiny bold muted">Kaart ' + (C3.i + 1) + ' / ' + C3.q.length +
+    ' · ' + C3.right + ' goed · ' + C3.wrong + ' fout</span><span class="chip">' + (rec ? 'stap ' + step + '/5' : 'nieuw') + '</span></div>' +
+    bar(v3pct(C3.i, C3.q.length)) +
+    '<div class="row" style="gap:6px;margin:2px 0 6px">' +
+      '<span class="chip chip-tulip">' + c3stageName(st) + '</span>' +
+      (w.theme ? '<span class="chip">thema ' + w.theme + '</span>' : '') +
+      (state.hard[w.key] ? '<span class="chip" style="background:#FEF2F2;color:#B91C1C">moeilijk</span>' : '') +
+    '</div>';
+
+  if (st === 0) {
+    return head + '<div class="card drill-stage">' +
+      '<div class="big-answer">' + v3esc(fullWord(w)) + '</div>' +
+      '<div class="row" style="justify-content:center;gap:8px">' +
+        '<button class="btn btn-sm btn-line" data-act="c3-say" data-k="' + v3esc(w.key) + '">' + icon('volume') + ' Hoor het</button></div>' +
+      (C3.revealed
+        ? '<div class="small" style="font-weight:700;margin-top:8px">' + v3esc(w.en) + '</div>' +
+          (w.ar ? '<div class="arb tiny muted">' + v3esc(w.ar) + '</div>' : '') +
+          '<div class="tiny muted">' + v3esc(v3form(w)) + '</div>' +
+          (C3.rated ? '' : '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+            '<button class="btn btn-red" data-act="c3-no">Niet geweten</button>' +
+            '<button class="btn btn-green" data-act="c3-ok">' + icon('check') + ' Wist ik</button></div>' +
+          '<button class="btn btn-sm btn-line btn-block" style="margin-top:6px" data-act="c3-hard">Moeilijk — zet terug naar stap 1</button>')
+        : '<button class="btn btn-navy btn-block" style="margin-top:10px" data-act="c3-reveal">Toon de betekenis</button>') +
+      '</div>';
+  }
+  if (st === 1) {
+    const hint = v3noun(w) ? 'zeg het met het lidwoord (' + w.a + ')' : (v3verb(w) ? 'zeg het hele werkwoord' : '');
+    return head + '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Zeg het in het Nederlands</div>' +
+      '<div class="big-answer" style="font-size:1.35rem">' + v3esc(w.en) + '</div>' +
+      (hint ? '<div class="tiny muted">' + v3esc(hint) + '</div>' : '') +
+      '<input type="text" id="c3in" value="' + v3esc(C3.typed) + '" data-act="c3-typed" placeholder="typ het hier" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px">' +
+      '<div class="row" style="justify-content:center;gap:8px;margin-top:8px">' +
+        '<button class="btn btn-sm btn-line" data-act="c3-say" data-k="' + v3esc(w.key) + '">' + icon('volume') + ' Hoor het</button>' +
+        (C3.res ? '' : '<button class="btn btn-sm btn-primary" data-act="c3-check">Controleer</button>') +
+      '</div>' +
+      (C3.revealed ? '<div class="small" style="font-weight:700;margin-top:10px">' + v3esc(v3form(w)) + '</div>' +
+        '<div class="tiny muted">' + v3esc(w.en) + '</div>' +
+        (C3.rated ? '' : '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+          '<button class="btn btn-red" data-act="c3-no">Nog niet</button>' +
+          '<button class="btn btn-green" data-act="c3-ok">' + icon('check') + ' Goed</button></div>' +
+        '<button class="btn btn-sm btn-line btn-block" style="margin-top:6px" data-act="c3-hard">Moeilijk — zet terug naar stap 1</button>')
+        : '<div class="tiny muted" style="margin-top:8px">Typ het, of zeg het hardop en controleer daarna jezelf.</div>') +
+      '</div>';
+  }
+  const cl = c3cloze(w);
+  if (!cl) {
+    return head + '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Maak de zin af</div>' +
+      '<div class="small">Er is geen voorbeeldzin voor dit woord. Zeg het in het Nederlands.</div>' +
+      '<div class="big-answer" style="font-size:1.2rem">' + v3esc(w.en) + '</div>' +
+      '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+        '<button class="btn btn-red" data-act="c3-no">Nog niet</button>' +
+        '<button class="btn btn-green" data-act="c3-ok">' + icon('check') + ' Goed</button></div></div>';
+  }
+  return head + '<div class="card drill-stage">' +
+    '<div class="tiny bold muted">Vul het woord in de zin</div>' +
+    '<div class="big-answer" style="font-size:1.1rem;line-height:1.5">' + v3esc(cl.text) + '</div>' +
+    '<input type="text" id="c3in" value="' + v3esc(C3.typed) + '" data-act="c3-typed" placeholder="het ontbrekende woord" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px">' +
+    '<div class="row" style="justify-content:center;gap:8px;margin-top:8px">' +
+      '<button class="btn btn-sm btn-line" data-act="c3-say" data-k="' + v3esc(w.key) + '">' + icon('volume') + ' Hoor de zin</button>' +
+      (C3.res ? '' : '<button class="btn btn-sm btn-primary" data-act="c3-check">Controleer</button>') +
+    '</div>' +
+    (C3.revealed
+      ? '<div class="small" style="font-weight:700;margin-top:10px">' + v3esc(vocabEx(w) || w.ex) + '</div>' +
+        '<div class="tiny muted">' + v3esc(v3form(w)) + ' · ' + v3esc(w.en) + '</div>' +
+        (C3.rated ? '' : '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+          '<button class="btn btn-red" data-act="c3-no">Nog niet</button>' +
+          '<button class="btn btn-green" data-act="c3-ok">' + icon('check') + ' Goed</button></div>')
+      : '') +
+    '</div>';
+}
+VIEW_RENDER.review = function () {
+  v3ensure();
+  const due = c3dueKeys().length;
+  if (C3.on && !C3.done) {
+    return '<div class="stack">' +
+      '<div class="row-between"><button class="btn btn-sm btn-line" data-act="c3-stop">Stop</button>' +
+        '<span class="tiny bold muted">productie eerst</span></div>' +
+      c3cardBody() +
+      (C3.rated ? '<button class="btn btn-primary btn-block" data-act="c3-next">Volgende kaart</button>' : '') + '</div>';
+  }
+  if (C3.on && C3.done) {
+    return '<div class="stack"><div class="card drill-stage">' +
+      '<div class="big-answer" style="color:var(--green)">' + C3.right + ' / ' + (C3.right + C3.wrong) + '</div>' +
+      '<p class="small muted">Goede kaarten gaan een tree hoger: ' + V3.ladder.join(' · ') + ' dagen. Foute en moeilijke kaarten beginnen weer bij stap 1.</p>' +
+      '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">' +
+        '<button class="btn btn-primary" data-act="c3-again">Nog een ronde</button>' +
+        '<button class="btn btn-line" data-act="go" data-view="today">Klaar</button></div></div></div>';
+  }
+  const started = c3started(), solid = c3solid(), ready = c3ready();
+  const left = c3newLeft();
+  return '<div class="stack">' +
+    '<div><h1>Kaarten</h1><p class="small muted">Eerst herkennen, dan zelf produceren, dan in een zin. Elk woord heeft audio.</p></div>' +
+    '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div>' +
+        '<div class="tiny bold muted" style="text-transform:uppercase;letter-spacing:.08em">Nu te herhalen</div>' +
+        '<div style="font-family:var(--serif);font-size:2rem;font-weight:700;color:' + (due ? 'var(--tulip)' : 'var(--green)') + '">' + due + '</div></div>' +
+        '<button class="btn btn-primary" data-act="c3-start">' + icon('play') + ' Start</button></div>' +
+      '<div class="tiny muted">Nieuwe kaarten vandaag: ' + (V3.newCap - left) + ' van ' + V3.newCap + '. Nieuwe kaarten komen pas als de herhalingen klaar zijn.</div>' +
+    '</div>' +
+    '<div class="grid g3 kpis">' +
+      kpi('Nieuw', words().length - started, 'nog niet gezien', 'var(--delft)') +
+      kpi('Aan het leren', started - solid, 'stap 0–2', 'var(--amber)') +
+      kpi('Vast', solid, 'stap 3–5', 'var(--green)') +
+    '</div>' +
+    '<div class="card pad stack-sm"><h3>De ladder</h3>' +
+      '<div class="small" style="line-height:1.7">Een kaart gaat door drie taken: <b>herkennen</b> (Nederlands → betekenis), <b>produceren</b> (betekenis → Nederlands, typen of zeggen) en <b>in een zin</b> (cloze). Daarna komt de kaart terug na ' + V3.ladder.join(', ') + ' dagen. Eén fout of één tik op "moeilijk" zet de kaart terug naar stap 1 en naar de eerste tree.</div>' +
+      '<div class="tiny muted" style="margin-top:6px">' + ready + ' kaarten staan al op de productie-stap. Je oude kaarten houden hun geschiedenis en zijn op de tree gezet die bij hun oude box hoorde.</div>' +
+    '</div>' +
+    '<div class="grid g2">' +
+      '<button class="btn btn-navy" data-act="c3-new">' + icon('pen') + ' Nieuwe kaarten (' + left + ')</button>' +
+      '<button class="btn btn-line" data-act="go" data-view="words">' + icon('layers') + ' Alle woorden</button></div>' +
+    '<div class="card pad stack-sm"><h3>Extra drills</h3><div class="row" style="gap:6px">' +
+      '<button class="btn btn-sm btn-line" data-act="drill" data-d="dehet">de / het</button>' +
+      '<button class="btn btn-sm btn-line" data-act="drill" data-d="clock">de klok</button>' +
+      '<button class="btn btn-sm btn-line" data-act="drill" data-d="wordorder">woordvolgorde</button>' +
+      '<button class="btn btn-sm btn-line" data-act="drill" data-d="kofschip">\'t ex-kofschip</button></div></div>' +
+  '</div>';
+};
+
+/* ============================================================
+   1 — SPEAKING BLOCK, ten minutes, first thing in the day
+       zeg het · frame drills · 60-second monologue · shadowing
+   ============================================================ */
+const S3 = { run: '', items: [], i: 0, revealed: false, t0: 0, timer: null, shadow: 0, ticks: {} };
+const STRUC = {
+  inv:  { nl: 'inversie', en: 'verb second after an opener', cue: 'begin met een tijd of bijwoord' },
+  vfin: { nl: 'werkwoord achteraan', en: 'verb at the end in a subordinate clause', cue: 'omdat · dat · als · toen · terwijl · voordat' },
+  sep:  { nl: 'scheidbaar werkwoord', en: 'separable verb, prefix at the end', cue: 'opbellen · terugbellen · doorsturen' },
+  perf: { nl: 'perfectum', en: 'perfect tense with hebben or zijn', cue: 'ik heb gebeld · ik ben verhuisd' },
+  mod:  { nl: 'modaal + infinitief', en: 'modal plus infinitive at the end', cue: 'ik moet … terugbellen' }
+};
+function s3sayDue() {
+  const v = v3ensure();
+  const out = [];
+  V3D.say.forEach((it, i) => {
+    const r = v.say['s' + i];
+    if (!r || !r.due || r.due <= Date.now()) out.push(i);
+  });
+  return out;
+}
+function s3start(run) {
+  const v = v3ensure();
+  let items = [];
+  if (run === 'say') {
+    const due = s3sayDue();
+    items = (due.length ? due : V3D.say.map((x, i) => i)).slice(0, 6);
+  } else if (run === 'frame') {
+    ['inv', 'vfin', 'sep', 'perf'].forEach(tag => {
+      V3D.frames.forEach((f, i) => { if (f.tag === tag) items.push(i); });
+    });
+    /* two per structure, taking the least practised first */
+    const pick = [];
+    ['inv', 'vfin', 'sep', 'perf'].forEach(tag => {
+      const pool = V3D.frames.map((f, i) => ({ f: f, i: i })).filter(x => x.f.tag === tag);
+      pool.sort((a, b) => ((v.say['f' + a.i] || {}).n || 0) - ((v.say['f' + b.i] || {}).n || 0));
+      pick.push(pool[0].i, pool[1].i);
+    });
+    items = pick;
+  } else if (run === 'mono') {
+    items = [0];
+  } else if (run === 'shadow') {
+    items = [0, 1, 2, 3, 4, 5];
+  }
+  S3.run = run; S3.items = items; S3.i = 0; S3.revealed = false; S3.t0 = Date.now(); S3.shadow = 0;
+  navTo('spreken');
+  s3clock();
+}
+function s3clock() {
+  if (S3.timer) clearInterval(S3.timer);
+  S3.timer = setInterval(() => {
+    const el = document.getElementById('spkClock');
+    if (!el) { clearInterval(S3.timer); S3.timer = null; return; }
+    const s = Math.round((Date.now() - S3.t0) / 1000);
+    el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }, 1000);
+}
+function s3rate(id, ok) {
+  const v = v3ensure();
+  const r = v.say[id] || { n: 0 };
+  r.n = (r.n || 0) + 1;
+  r.ok = ok;
+  r.due = ok ? v3addDays(r.n >= 3 ? 16 : (r.n >= 2 ? 7 : 3)) : Date.now();
+  v.say[id] = r;
+  markDay(); save(true);
+}
+function s3item() {
+  if (S3.run === 'say') return V3D.say[S3.items[S3.i]] || null;
+  if (S3.run === 'frame') return V3D.frames[S3.items[S3.i]] || null;
+  return null;
+}
+function s3next() {
+  S3.revealed = false;
+  S3.i++;
+  if (S3.i >= S3.items.length) { s3finish(); return; }
+  render();
+}
+function s3finish() {
+  v3mark('spreken');
+  if (S3.run === 'mono') {
+    const v = v3ensure(); const m = V3D.mono[S3.items[0]] || V3D.mono[0];
+    const r = v.mono[m.title] || { n: 0 }; r.n++; r.last = Date.now(); v.mono[m.title] = r;
+  }
+  save(true);
+  render();
+}
+VIEW_RENDER.spreken = function () {
+  v3ensure();
+  if (!S3.run) {
+    const due = s3sayDue().length;
+    const monoDone = Object.keys(v3ensure().mono).length;
+    return '<div class="stack">' +
+      '<div><h1>Spreken</h1><p class="small muted">Tien minuten, hardop, vóór de kaarten. Zeg het, dan pas kijken.</p></div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="row-between"><div class="bold">Zeg het</div><span class="chip chip-tulip">' + due + ' te doen</span></div>' +
+        '<div class="tiny muted">Je ziet een Engelse zin. Je zegt hem hardop in het Nederlands. Daarna zie je het model en beoordeel je jezelf.</div>' +
+        '<button class="btn btn-primary btn-block" data-act="spk-start" data-run="say">' + icon('mic') + ' Start (6 zinnen)</button>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="row-between"><div class="bold">Frame-drills</div><span class="chip">8 items</span></div>' +
+        '<div class="tiny muted">Inversie, werkwoord achteraan, scheidbaar en perfectum — hardop, niet getypt.</div>' +
+        '<button class="btn btn-navy btn-block" data-act="spk-start" data-run="frame">' + icon('layers') + ' Start</button>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="row-between"><div class="bold">60 seconden over je werk</div><span class="chip">' + monoDone + ' gedaan</span></div>' +
+        '<div class="tiny muted">Eén scenario, drie verplichte structuren, zestig seconden zonder stoppen.</div>' +
+        '<button class="btn btn-navy btn-block" data-act="spk-start" data-run="mono">' + icon('clock') + ' Start</button>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="row-between"><div class="bold">Schaduwen (5 min)</div><span class="chip">werkzinnen</span></div>' +
+        '<div class="tiny muted">Zes werkzinnen: luister, zeg meteen na, volgende. Ritme boven perfectie.</div>' +
+        '<button class="btn btn-line btn-block" data-act="spk-start" data-run="shadow">' + icon('headphones') + ' Start</button>' +
+      '</div>' +
+    '</div>';
+  }
+  const head = '<div class="row-between"><button class="btn btn-sm btn-line" data-act="spk-stop">Stop</button>' +
+    '<span class="tiny bold muted"><span id="spkClock">00:00</span> · ' + (S3.i + 1) + ' / ' + S3.items.length + '</span></div>';
+
+  if (S3.run === 'mono') {
+    const m = V3D.mono[S3.items[0]] || V3D.mono[0];
+    if (S3.i >= 1) {
+      return '<div class="stack">' + head + '<div class="card drill-stage">' +
+        '<div class="big-answer" style="color:var(--green)">Klaar</div>' +
+        '<p class="small muted">Zestig seconden zonder stoppen. Morgen een ander scenario.</p>' +
+        '<button class="btn btn-primary btn-block" data-act="spk-stop">Terug</button></div></div>';
+    }
+    return '<div class="stack">' + head +
+      '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">60 seconden · werk-scenario</div>' +
+        '<h2 style="margin:6px 0">' + v3esc(m.title) + '</h2>' +
+        '<div class="small muted">' + v3esc(m.en) + '</div>' +
+        '<div class="small" style="margin-top:10px;font-weight:600">Vertel:</div>' +
+        m.cues.map(c => '<div class="small">· ' + v3esc(c) + '</div>').join('') +
+        '<div class="small" style="margin-top:10px;font-weight:600">Gebruik deze structuren:</div>' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">' +
+          m.tags.map(t => '<span class="chip chip-tulip">' + v3esc((STRUC[t] || {}).nl || t) + '</span>').join('') + '</div>' +
+        (S3.revealed
+          ? '<div class="card pad-sm" style="margin-top:12px;background:var(--soft)"><div class="tiny bold muted">Model</div>' +
+            m.model.map(x => '<div class="small" style="margin-top:4px">' + v3esc(x) + '</div>').join('') +
+            '<button class="btn btn-sm btn-line" style="margin-top:8px" data-act="spk-play" data-say="' + v3esc(m.model.join(' ')) + '">' + icon('volume') + ' Hoor het model</button></div>'
+          : '<button class="btn btn-navy btn-block" style="margin-top:12px" data-act="spk-reveal">Klaar — toon het model</button>') +
+        (S3.revealed ? '<button class="btn btn-primary btn-block" style="margin-top:8px" data-act="spk-next">Volgende</button>' : '') +
+      '</div></div>';
+  }
+  if (S3.run === 'shadow') {
+    const w = WERK[S3.items[S3.i] % WERK.length];
+    return '<div class="stack">' + head + '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Schaduwen · zeg meteen na</div>' +
+      '<div class="big-answer" style="font-size:1.15rem;line-height:1.5">' + v3esc(w.je) + '</div>' +
+      '<div class="tiny muted">' + v3esc(w.en) + '</div>' +
+      '<div class="row" style="justify-content:center;gap:8px;margin-top:10px">' +
+        '<button class="btn btn-sm btn-navy" data-act="spk-play" data-say="' + v3esc(w.je) + '">' + icon('volume') + ' Hoor de zin</button>' +
+        '<button class="btn btn-sm btn-primary" data-act="spk-next">Volgende</button></div>' +
+      '</div></div>';
+  }
+  const it = s3item();
+  if (!it) return '<div class="stack">' + head + '</div>';
+  const isSay = S3.run === 'say';
+  return '<div class="stack">' + head + '<div class="card drill-stage">' +
+    '<div class="tiny bold muted">' + (isSay ? 'Zeg het in het Nederlands' : 'Bouw de zin — hardop') + '</div>' +
+    '<div class="big-answer" style="font-size:1.25rem;line-height:1.45">' + v3esc(isSay ? it.en : it.cue) + '</div>' +
+    (isSay ? '' : '<div class="tiny muted">' + v3esc((STRUC[it.tag] || {}).nl || '') + '</div>') +
+    (S3.revealed
+      ? '<div class="card pad-sm" style="margin-top:12px;background:var(--soft);text-align:left">' +
+          '<div class="small bold">' + v3esc(it.nl) + '</div>' +
+          '<button class="btn btn-sm btn-line" style="margin-top:8px" data-act="spk-play" data-say="' + v3esc(it.nl) + '">' + icon('volume') + ' Hoor het</button></div>' +
+        '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+          '<button class="btn btn-red" data-act="spk-no">Nog niet</button>' +
+          '<button class="btn btn-green" data-act="spk-ok">' + icon('check') + ' Goed gezegd</button></div>'
+      : '<button class="btn btn-navy btn-block" style="margin-top:12px" data-act="spk-reveal">Ik heb het gezegd — toon het model</button>') +
+    '</div></div>';
+};
+
+/* ============================================================
+   3 — INTERLEAVED GRAMMAR: five structures, ten a day,
+       half of them production, missed items back at 1, 3 and 7 days
+   ============================================================ */
+const G3 = { on: false, q: [], i: 0, typed: '', res: null, done: false, right: 0, wrong: 0 };
+const GR_ORDER = ['inv', 'vfin', 'sep', 'perf', 'mod'];
+const GR_BACK = [1, 3, 7];
+
+function gr3rec(id) {
+  const v = v3ensure();
+  return v.gram[id] || null;
+}
+function gr3build() {
+  const v = v3ensure();
+  const now = Date.now();
+  const q = [];
+  GR_ORDER.forEach(s => {
+    const pool = V3D.gram.map((it, i) => ({ it: it, i: i })).filter(x => x.it.s === s);
+    const due = pool.filter(x => { const r = v.gram[x.i]; return r && r.due <= now; });
+    const fresh = pool.filter(x => !v.gram[x.i]);
+    const rest = pool.filter(x => v.gram[x.i] && v.gram[x.i].due > now);
+    const pick = [];
+    /* one production and one choice per structure, due items first */
+    const want = (arr, t) => arr.find(x => x.it.t === t);
+    const a = want(due, 'p') || want(fresh, 'p') || want(rest, 'p');
+    const b = want(due, 'c') || want(fresh, 'c') || want(rest, 'c');
+    if (a) pick.push(a.i);
+    if (b) pick.push(b.i);
+    q.push.apply(q, pick);
+  });
+  return q;
+}
+function gr3start() {
+  const q = gr3build();
+  if (!q.length) { toast('Geen items klaar'); return; }
+  G3.on = true; G3.q = q; G3.i = 0; G3.typed = ''; G3.res = null; G3.done = false; G3.right = 0; G3.wrong = 0;
+  navTo('zinnen');
+}
+function gr3item() { return V3D.gram[G3.q[G3.i]] || null; }
+function gr3check() {
+  const it = gr3item(); if (!it || G3.res) return;
+  const mine = (G3.typed || '').trim();
+  if (!mine) { toast('Typ eerst je antwoord'); return; }
+  let ok;
+  if (it.t === 'c') ok = v3same(mine, it.a) || v3norm(it.a).indexOf(v3norm(mine)) === 0 && v3norm(mine).length > 2;
+  else ok = v3same(mine, it.a) || v3same(mine.replace(/\.$/, ''), it.a.replace(/\.$/, ''));
+  const v = v3ensure();
+  const r = v.gram[G3.q[G3.i]] || { box: 0, right: 0, wrong: 0 };
+  r.right = (r.right || 0) + (ok ? 1 : 0);
+  if (ok) { r.box = Math.min(3, (r.box || 0) + 1); r.due = v3addDays(GR_BACK[Math.min(2, r.box)]); }
+  else { r.wrong = (r.wrong || 0) + 1; r.box = 0; r.due = v3addDays(1); }
+  v.gram[G3.q[G3.i]] = r;
+  G3.res = ok ? 'ok' : 'no';
+  if (ok) G3.right++; else G3.wrong++;
+  markDay(); save(true);
+  render();
+}
+function gr3next() {
+  G3.i++; G3.typed = ''; G3.res = null;
+  if (G3.i >= G3.q.length) { G3.done = true; v3mark('grammatica'); save(true); }
+  render();
+}
+VIEW_RENDER.zinnen = function () {
+  v3ensure();
+  if (G3.on && !G3.done) {
+    const it = gr3item();
+    if (!it) return '';
+    return '<div class="stack">' +
+      '<div class="row-between"><button class="btn btn-sm btn-line" data-act="gr3-stop">Stop</button>' +
+        '<span class="tiny bold muted">' + (G3.i + 1) + ' / ' + G3.q.length + ' · ' + G3.right + ' goed</span></div>' +
+      bar(v3pct(G3.i, G3.q.length)) +
+      '<div class="card drill-stage">' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip chip-tulip">' + v3esc((STRUC[it.s] || {}).nl || it.s) + '</span>' +
+          '<span class="chip">' + (it.t === 'c' ? 'kies' : 'zelf maken') + '</span></div>' +
+        '<div class="big-answer" style="font-size:1.15rem;line-height:1.5">' + v3esc(it.q) + '</div>' +
+        (G3.res
+          ? '<div class="small" style="font-weight:700;margin-top:10px;color:' + (G3.res === 'ok' ? 'var(--green)' : 'var(--red,#B91C1C)') + '">' +
+              (G3.res === 'ok' ? 'Goed.' : 'Nog niet.') + ' ' + v3esc(it.a) + '</div>' +
+            '<div class="tiny" style="margin-top:4px">' + v3esc(it.why) + '</div>' +
+            (G3.res === 'no' ? '<div class="tiny muted" style="margin-top:6px">Dit item komt morgen terug, daarna over 3 en 7 dagen.</div>' : '') +
+            '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="gr3-next">Volgende</button>'
+          : '<input type="text" id="gr3in" value="' + v3esc(G3.typed) + '" data-act="gr3-typed" placeholder="typ je zin" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:10px">' +
+            '<button class="btn btn-primary btn-block" style="margin-top:8px" data-act="gr3-check">Controleer</button>') +
+      '</div></div>';
+  }
+  if (G3.on && G3.done) {
+    return '<div class="stack"><div class="card drill-stage">' +
+      '<div class="big-answer" style="color:var(--green)">' + G3.right + ' / ' + (G3.right + G3.wrong) + '</div>' +
+      '<p class="small muted">Foute items komen terug na 1, 3 en 7 dagen. Goede items pas later.</p>' +
+      '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">' +
+        '<button class="btn btn-primary" data-act="gr3-again">Nog een set</button>' +
+        '<button class="btn btn-line" data-act="go" data-view="today">Klaar</button></div></div></div>';
+  }
+  const v = v3ensure();
+  const dueN = V3D.gram.filter((x, i) => { const r = v.gram[i]; return r && r.due <= Date.now(); }).length;
+  return '<div class="stack">' +
+    '<div><h1>Zinnen</h1><p class="small muted">Vijf structuren door elkaar, tien per dag. Minstens de helft maak je zelf.</p></div>' +
+    '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div><div class="tiny bold muted" style="text-transform:uppercase;letter-spacing:.08em">Klaar om te oefenen</div>' +
+        '<div style="font-family:var(--serif);font-size:2rem;font-weight:700;color:var(--tulip)">' + dueN + '</div></div>' +
+        '<button class="btn btn-primary" data-act="gr3-start">' + icon('play') + ' Start set</button></div>' +
+      '<div class="tiny muted">Inversie drill je vanaf dag één. Werkwoord-achteraan heeft meer tijd nodig; dat mag achterblijven.</div>' +
+    '</div>' +
+    '<div class="card pad stack-sm"><h3>De vijf structuren</h3>' +
+      GR_ORDER.map(s => '<div class="small" style="margin-top:6px"><b>' + v3esc(STRUC[s].nl) + '</b> — ' + v3esc(STRUC[s].cue) + '</div>').join('') +
+    '</div>' +
+    '<div class="card pad stack-sm"><h3>Vaste openers en voegwoorden</h3>' +
+      '<div class="small" style="margin-top:4px"><b>Openers:</b> gisteren · vandaag · daarna · eigenlijk · normaal gesproken · op dit moment</div>' +
+      '<div class="small" style="margin-top:4px"><b>Voegwoorden:</b> omdat · dat · als · toen · terwijl · voordat</div>' +
+      '<div class="tiny muted" style="margin-top:6px">Na een opener: werkwoord meteen daarna. Na een voegwoord: werkwoord achteraan.</div>' +
+    '</div>' +
+  '</div>';
+};
+
+/* ============================================================
+   4 — WEEKLY COLLEAGUE CHAT: six-line agenda, eight phrases,
+       afterwards three things he could not say, which become cards
+   ============================================================ */
+function w3key(d) {
+  const x = d ? new Date(d) : new Date();
+  const t = new Date(x.getFullYear(), x.getMonth(), x.getDate());
+  const day = (t.getDay() + 6) % 7;
+  t.setDate(t.getDate() - day + 3);
+  const first = new Date(t.getFullYear(), 0, 4);
+  const fd = (first.getDay() + 6) % 7;
+  first.setDate(first.getDate() - fd + 3);
+  const wk = 1 + Math.round((t - first) / (7 * DAY));
+  return t.getFullYear() + '-W' + String(wk).padStart(2, '0');
+}
+function col3week() {
+  const v = v3ensure();
+  const k = w3key();
+  if (!v.col.weeks[k]) v.col.weeks[k] = { agenda: {}, said: {}, log: [] };
+  const w = v.col.weeks[k];
+  if (!w.agenda || typeof w.agenda !== 'object') w.agenda = {};
+  if (!w.said || typeof w.said !== 'object') w.said = {};
+  if (!Array.isArray(w.log)) w.log = [];
+  return w;
+}
+function col3count() {
+  const v = v3ensure();
+  return Object.keys(v.col.weeks).filter(k => (v.col.weeks[k].log || []).length > 0).length;
+}
+function col3addCard(en, nl) {
+  const v = v3ensure();
+  const id = 'col' + Date.now().toString(36) + Math.floor(Math.random() * 99);
+  state.custom.push({
+    id: id, theme: 0, a: 'phrase',
+    n: (nl && nl.trim()) ? nl.trim() : en.trim(),
+    en: en.trim(), ex: ''
+  });
+  buildWords();
+  save(true);
+  return id;
+}
+VIEW_RENDER.collega = function () {
+  const w = col3week();
+  const doneA = Object.keys(w.agenda).filter(k => w.agenda[k]).length;
+  const doneP = Object.keys(w.said).filter(k => w.said[k]).length;
+  return '<div class="stack">' +
+    '<div><h1>Collega</h1><p class="small muted">Vijftien minuten Nederlands met één van je agenten. Dit is het onderdeel dat het meest oplevert.</p></div>' +
+    '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">De agenda — zes regels</div><span class="chip chip-tulip">' + doneA + ' / 6</span></div>' +
+      V3D.col.agenda.map((a, i) => '<div class="row" style="gap:8px;align-items:flex-start;margin-top:6px">' +
+        '<input type="checkbox" data-act="col3-agenda" data-i="' + i + '" ' + (w.agenda[i] ? 'checked' : '') + ' style="width:20px;height:20px;margin-top:2px;accent-color:var(--green)">' +
+        '<span class="small">' + v3esc(a) + '</span></div>').join('') +
+      '<div class="tiny muted" style="margin-top:6px">Print of lees dit voor je begint. Eén vraag per keer, geen Engels.</div>' +
+    '</div>' +
+    '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">Acht zinnen om te gebruiken</div><span class="chip">' + doneP + ' / 8</span></div>' +
+      V3D.col.phrases.map((p, i) => '<div class="row-between" style="gap:8px;margin-top:6px;align-items:center">' +
+        '<span class="small" style="flex:1">' + v3esc(p) + '</span>' +
+        '<button class="mini-btn" data-act="spk-play" data-say="' + v3esc(p) + '" aria-label="Hoor het">' + icon('volume') + '</button>' +
+        '<button class="mini-btn ' + (w.said[i] ? 'on' : '') + '" data-act="col3-said" data-i="' + i + '" aria-label="Gebruikt">' + icon('check') + '</button></div>').join('') +
+    '</div>' +
+    '<div class="card pad stack-sm">' +
+      '<div class="bold">Na de babbel — drie dingen die je niet kon zeggen</div>' +
+      '<div class="tiny muted">Schrijf ze hier. Ze komen meteen in je kaarten. Vraag je collega volgende week hoe je ze zegt.</div>' +
+      [0, 1, 2].map(i => '<div style="margin-top:8px"><input type="text" data-act="col3-en" data-i="' + i + '" placeholder="Wat wilde je zeggen? (Engels)" autocomplete="off" style="width:100%;margin-bottom:4px">' +
+        '<input type="text" data-act="col3-nl" data-i="' + i + '" placeholder="Hoe zeg je het in het Nederlands? (mag leeg blijven)" autocomplete="off" style="width:100%"></div>').join('') +
+      '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="col3-save">' + icon('pen') + ' Zet ze in mijn kaarten</button>' +
+      (w.log.length ? '<div class="tiny muted" style="margin-top:8px">Deze week toegevoegd: ' + w.log.map(x => v3esc(x.en)).join(' · ') + '</div>' : '') +
+    '</div>' +
+    '<div class="card pad stack-sm"><div class="row-between"><div class="bold">Deze week</div><span class="chip">' + col3count() + ' weken gedaan</span></div>' +
+      '<div class="tiny muted">Eén babbel per week. Je hoeft niet te wachten tot je goed bent — de babbel is de oefening.</div></div>' +
+  '</div>';
+};
+
+/* ============================================================
+   5 — KLANKEN, perception first: p/b, front rounded vowels and
+       diphthongs, clusters, final devoicing. Production after.
+       g/ch is gone: Arabic already has those sounds.
+   ============================================================ */
+const K3 = { id: '', phase: '', items: [], i: 0, picked: null, played: false, voice: 0, prod: 0, prodOk: 0 };
+function k3voices() {
+  let list = [];
+  try { list = (window.speechSynthesis && window.speechSynthesis.getVoices()) || []; } catch (e) {}
+  const nl = list.filter(v => v && v.lang && String(v.lang).toLowerCase().indexOf('nl') === 0);
+  const out = [];
+  nl.slice(0, 3).forEach((v, i) => out.push({ voice: v, pitch: 1, rate: 1, label: 'stem ' + (i + 1) }));
+  while (out.length < 3) {
+    const i = out.length;
+    out.push({ voice: nl[0] || null, pitch: i === 1 ? 0.85 : 1.15, rate: i === 1 ? 0.95 : 1.05, label: 'stem ' + (i + 1) });
+  }
+  return out;
+}
+function k3speak(text, vi) {
+  if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
+  const vs = k3voices();
+  const v = vs[vi % vs.length] || vs[0];
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = String((v.voice && v.voice.lang) || 'nl-NL');
+    if (v.voice) u.voice = v.voice;
+    u.pitch = v.pitch; u.rate = v.rate;
+    window.speechSynthesis.speak(u);
+  } catch (e) { showNoDutchVoice(); }
+}
+function k3byId(id) { return V3D.klank.find(k => k.id === id) || null; }
+function k3score(id) {
+  const v = v3ensure();
+  const s = v.klank[id] || { right: 0, total: 0, prod: 0 };
+  return s;
+}
+function k3build(c) {
+  const items = [];
+  const pairs = c.pairs.slice(0, 4);
+  pairs.forEach((p, pi) => {
+    for (let vi = 0; vi < 3; vi++) {
+      items.push({ a: p[0], b: p[1], play: (vi % 2 === 0 ? p[0] : p[1]), voice: vi, pair: pi });
+    }
+  });
+  return items;
+}
+function k3start(id) {
+  const c = k3byId(id); if (!c) return;
+  K3.id = id; K3.phase = 'perception'; K3.items = k3build(c); K3.i = 0; K3.picked = null; K3.played = false; K3.prod = 0; K3.prodOk = 0;
+  navTo('klanken');
+}
+function k3answer(pick) {
+  const c = k3byId(K3.id); const it = K3.items[K3.i];
+  if (!c || !it || K3.picked) return;
+  const v = v3ensure();
+  const s = v.klank[K3.id] || { right: 0, total: 0, prod: 0 };
+  const ok = c.kind === 'devoice' ? v3norm(pick) === v3norm(it.b) : v3norm(pick) === v3norm(it.play);
+  s.total++; if (ok) s.right++;
+  v.klank[K3.id] = s;
+  K3.picked = pick;
+  markDay(); save(true);
+  render();
+}
+function k3next() {
+  const c = k3byId(K3.id);
+  K3.i++; K3.picked = null; K3.played = false;
+  if (K3.i >= K3.items.length) { K3.phase = 'production'; K3.i = 0; }
+  render();
+}
+VIEW_RENDER.klanken = function () {
+  v3ensure();
+  const c = k3byId(K3.id);
+  if (c && K3.phase === 'perception') {
+    const it = K3.items[K3.i];
+    const s = k3score(K3.id);
+    if (!it) { K3.phase = 'production'; K3.i = 0; }
+    else {
+      return '<div class="stack">' +
+        '<div class="row-between"><button class="btn btn-sm btn-line" data-act="k3-stop">Stop</button>' +
+          '<span class="tiny bold muted">' + (K3.i + 1) + ' / ' + K3.items.length + ' · ' + s.right + '/' + s.total + ' goed</span></div>' +
+        bar(v3pct(K3.i, K3.items.length)) +
+        '<div class="card drill-stage">' +
+          '<div class="row" style="gap:6px;justify-content:center"><span class="chip chip-tulip">' + v3esc(c.title) + '</span><span class="chip">' + v3esc(k3voices()[it.voice].label) + '</span></div>' +
+          '<div class="tiny muted" style="text-align:center;margin-top:6px">' + (c.kind === 'devoice' ? 'Hoort de laatste klank als t of als p?' : 'Welk woord hoor je?') + '</div>' +
+          '<button class="btn btn-navy btn-block" style="margin-top:10px" data-act="k3-play">' + icon('volume') + ' Speel het woord</button>' +
+          (c.kind === 'devoice'
+            ? '<div class="opt" style="margin-top:10px"><button class="de" data-act="k3-pick" data-v="t">t</button><button class="het" data-act="k3-pick" data-v="p">p</button></div>'
+            : '<div class="opt" style="margin-top:10px">' +
+                '<button class="de" data-act="k3-pick" data-v="' + v3esc(it.a) + '">' + v3esc(it.a) + '</button>' +
+                '<button class="het" data-act="k3-pick" data-v="' + v3esc(it.b) + '">' + v3esc(it.b) + '</button></div>') +
+          (K3.picked
+            ? '<div class="small" style="margin-top:10px;font-weight:700;color:' + (v3norm(K3.picked) === v3norm(c.kind === 'devoice' ? it.b : it.play) ? 'var(--green)' : 'var(--red,#B91C1C)') + '">' +
+                (v3norm(K3.picked) === v3norm(c.kind === 'devoice' ? it.b : it.play) ? 'Goed gehoord.' : 'Nee — het was "' + v3esc(c.kind === 'devoice' ? it.play + ' (' + it.b + ')' : it.play) + '".') + '</div>' +
+              '<div class="tiny muted" style="margin-top:4px">' + v3esc(c.tip) + '</div>' +
+              '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="k3-next">Volgende</button>'
+            : '') +
+        '</div></div>';
+    }
+  }
+  if (c && K3.phase === 'production') {
+    const words = c.words;
+    const w = words[K3.i % words.length];
+    if (K3.i >= words.length) {
+      return '<div class="stack"><div class="card drill-stage">' +
+        '<div class="big-answer" style="color:var(--green)">Klaar</div>' +
+        '<p class="small muted">' + K3.prodOk + ' van ' + K3.prod + ' goed uitgesproken. Morgen opnieuw, of kies een ander klankpaar.</p>' +
+        '<button class="btn btn-primary btn-block" data-act="k3-stop">Terug naar klanken</button></div></div>';
+    }
+    return '<div class="stack">' +
+      '<div class="row-between"><button class="btn btn-sm btn-line" data-act="k3-stop">Stop</button>' +
+        '<span class="tiny bold muted">nu: zelf zeggen · ' + (K3.i + 1) + ' / ' + words.length + '</span></div>' +
+      '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">Zeg het zelf — drie keer</div>' +
+        '<div class="big-answer">' + v3esc(w) + '</div>' +
+        '<div class="tiny muted">' + v3esc(c.tip) + '</div>' +
+        '<div class="row" style="justify-content:center;gap:8px;margin-top:10px">' +
+          '<button class="btn btn-sm btn-line" data-act="k3-play-word" data-w="' + v3esc(w) + '">' + icon('volume') + ' Hoor het</button></div>' +
+        '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+          '<button class="btn btn-red" data-act="k3-prod" data-v="0">Nog niet</button>' +
+          '<button class="btn btn-green" data-act="k3-prod" data-v="1">' + icon('check') + ' Goed</button></div>' +
+      '</div></div>';
+  }
+  /* menu */
+  const list = V3D.klank.slice().sort((a, b) => a.order - b.order);
+  return '<div class="stack">' +
+    '<div><h1>Klanken</h1><p class="small muted">Eerst horen, dan pas zeggen. Drie stemmen per klankpaar.</p></div>' +
+    (list.map(c2 => {
+      const s = k3score(c2.id);
+      const pct = s.total ? v3pct(s.right, s.total) : 0;
+      return '<div class="card pad stack-sm">' +
+        '<div class="row-between"><div class="bold">' + v3esc(c2.title) + '</div><span class="chip">' + (s.total ? pct + '%' : 'nieuw') + '</span></div>' +
+        '<div class="tiny muted">' + v3esc(c2.tip) + '</div>' +
+        bar(pct) +
+        '<button class="btn btn-sm btn-navy" style="margin-top:8px" data-act="k3-start" data-id="' + v3esc(c2.id) + '">' + icon('play') + ' ' + (s.total ? 'Opnieuw' : 'Start') + '</button>' +
+      '</div>';
+    }).join('')) +
+    '<div class="tiny muted">g en ch zitten er niet in: die klanken ken je al uit het Arabisch.</div>' +
+  '</div>';
+};
+
+/* ============================================================
+   6 — HOME: the day in the research's proportions, adapting to
+       the time he has. Due reviews and can-do statements lead.
+   ============================================================ */
+const PLAN60 = [
+  { id: 'spreken', min: 10, nl: 'Spreken', sub: 'zeg het · frames · monoloog', view: 'spreken' },
+  { id: 'kaarten', min: 10, nl: 'Kaarten', sub: 'herhalen, dan nieuwe', view: 'review' },
+  { id: 'input', min: 10, nl: 'Input', sub: 'luisteren of lezen', view: 'audio' },
+  { id: 'grammatica', min: 10, nl: 'Zinnen', sub: 'tien items door elkaar', view: 'zinnen' },
+  { id: 'klanken', min: 5, nl: 'Klanken', sub: 'horen, dan zelf zeggen', view: 'klanken' },
+  { id: 'schaduwen', min: 5, nl: 'Schaduwen', sub: 'zes werkzinnen', run: 'shadow' },
+  { id: 'thema', min: 10, nl: 'Thema', sub: 'je huidige thema', thema: true }
+];
+const PLAN20 = [
+  { id: 'kaarten', min: 5, nl: 'Kaarten', sub: 'vijf kaarten', view: 'review' },
+  { id: 'grammatica', min: 5, nl: 'Zinnen', sub: 'een korte set', view: 'zinnen' },
+  { id: 'spreken', min: 5, nl: 'Spreken', sub: 'drie zinnen hardop', view: 'spreken' },
+  { id: 'input', min: 5, nl: 'Input', sub: 'één track of tekst', view: 'audio' }
+];
+function v3can() {
+  const v = v3ensure();
+  const sayOk = Object.keys(v.say).filter(k => k.charAt(0) === 's' && v.say[k].ok).length;
+  const gr = s => V3D.gram.filter((x, i) => x.s === s && v.gram[i] && v.gram[i].box >= 1).length;
+  const pb = v.klank.pb || { right: 0, total: 0 };
+  const monoN = Object.keys(v.mono).reduce((a, k) => a + (v.mono[k].n || 0), 0);
+  return {
+    say10: sayOk >= 10,
+    prod20: c3ready() >= 20,
+    vfin6: gr('vfin') >= 6,
+    sep6: gr('sep') >= 6,
+    perf6: gr('perf') >= 6,
+    pb80: pb.total >= 8 && (pb.right / pb.total) >= 0.8,
+    col1: col3count() >= 1,
+    mono2: monoN >= 2
+  };
+}
+function v3planBlocks() {
+  const v = v3ensure();
+  const mode = v.mode === '20' ? '20' : (v.mode === '60' ? '60' : (new Date().getHours() >= 21 || new Date().getHours() < 7 ? '20' : '60'));
+  return { mode: mode, blocks: mode === '20' ? PLAN20 : PLAN60 };
+}
+function v3blockHref(b) {
+  if (b.thema) return hashFor('thema', { thema: state.lastThema || 1 });
+  return hashFor(b.view);
+}
+function v3blockBtn(b) {
+  if (b.run) return 'data-act="spk-start" data-run="' + b.run + '"';
+  if (b.thema) return 'data-act="go-thema" data-thema="' + (state.lastThema || 1) + '"';
+  return 'data-act="go" data-view="' + b.view + '"';
+}
+VIEW_RENDER.today = function () {
+  v3ensure();
+  spEnsure();
+  const v = v3ensure();
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Goedemorgen' : (hour < 18 ? 'Goedemiddag' : 'Goedenavond');
+  const dueCards = c3dueKeys().length;
+  const dueGr = V3D.gram.filter((x, i) => { const r = v.gram[i]; return r && r.due <= Date.now(); }).length;
+  const dueSay = s3sayDue().length;
+  const P = v3planBlocks();
+  const plan = v3plan();
+  const can = v3can();
+  const canList = V3D.col.cando;
+  const canDone = canList.filter(c => can[c.id]).length;
+
+  return '<div class="stack">' +
+    '<div class="row-between">' +
+      '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">' + v3esc(prettyDate()) + '</div>' +
+      '<span class="chip chip-tulip">' + icon('award') + ' ' + streak() + ' ' + (streak() === 1 ? 'dag' : 'dagen') + ' op rij</span>' +
+    '</div>' +
+    '<div class="spinehead"><h1>' + greet + (state.name ? ', ' + v3esc(state.name) : '') + '</h1>' +
+      '<div class="small muted">' + (P.mode === '60' ? 'Een uur vandaag' : 'Twintig minuten vandaag') + ' · ' + canDone + ' van ' + canList.length + ' can-do\'s gehaald</div></div>' +
+
+    '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">Vandaag te herhalen</div>' +
+        '<div class="row" style="gap:6px"><button class="btn btn-sm ' + (P.mode === '60' ? 'btn-primary' : 'btn-line') + '" data-act="home-mode" data-m="60">60 min</button>' +
+        '<button class="btn btn-sm ' + (P.mode === '20' ? 'btn-primary' : 'btn-line') + '" data-act="home-mode" data-m="20">20 min</button></div></div>' +
+      '<div class="row" style="gap:10px;margin-top:8px;flex-wrap:wrap">' +
+        '<button class="chip ' + (dueCards ? 'chip-tulip' : '') + '" data-act="go" data-view="review" style="border:0">' + dueCards + ' kaarten</button>' +
+        '<button class="chip ' + (dueGr ? 'chip-tulip' : '') + '" data-act="go" data-view="zinnen" style="border:0">' + dueGr + ' zinnen</button>' +
+        '<button class="chip ' + (dueSay ? 'chip-tulip' : '') + '" data-act="go" data-view="spreken" style="border:0">' + dueSay + ' zinnen hardop</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">' + (P.mode === '60' ? 'Je uur' : 'Je twintig minuten') + '</div>' +
+        '<span class="tiny muted">' + P.blocks.reduce((a, b) => a + b.min, 0) + ' min</span></div>' +
+      P.blocks.map(b => '<div class="row-between" style="gap:8px;margin-top:8px;align-items:center;' + (plan[b.id] ? 'opacity:.55' : '') + '">' +
+        '<button class="mini-btn ' + (plan[b.id] ? 'on' : '') + '" data-act="home-done" data-b="' + b.id + '" aria-label="Klaar">' + icon('check') + '</button>' +
+        '<button style="flex:1;text-align:left;border:0;background:none;padding:0" ' + v3blockBtn(b) + '>' +
+          '<div class="small bold" style="text-decoration:' + (plan[b.id] ? 'line-through' : 'none') + '">' + v3esc(b.nl) + ' · ' + b.min + ' min</div>' +
+          '<div class="tiny muted">' + v3esc(b.sub) + '</div></button>' +
+        '<a class="mini-btn" href="' + v3blockHref(b) + '" ' + v3blockBtn(b) + ' aria-label="Open">' + icon('chevron-right') + '</a></div>').join('') +
+    '</div>' +
+
+    '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">Can-do</div><span class="chip">' + canDone + ' / ' + canList.length + '</span></div>' +
+      canList.map(c => '<div class="row" style="gap:8px;margin-top:6px;align-items:flex-start">' +
+        '<span class="mini-btn ' + (can[c.id] ? 'on' : '') + '" style="pointer-events:none">' + icon(can[c.id] ? 'check' : 'x') + '</span>' +
+        '<div style="flex:1"><div class="small' + (can[c.id] ? ' bold' : '') + '">' + v3esc(c.nl) + '</div>' +
+        '<div class="tiny muted">' + v3esc(c.en) + '</div></div></div>').join('') +
+    '</div>' +
+
+    '<div class="grid g2">' +
+      '<button class="btn btn-navy" data-act="go" data-view="collega">' + icon('grid') + ' Collega-babbel</button>' +
+      '<button class="btn btn-line" data-act="go" data-view="sessies">' + icon('layers') + ' De 20 sessies</button>' +
+    '</div>' +
+
+    '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">Index</div><span class="tiny muted">geen voortgang</span></div>' +
+      '<div class="tiny muted">De boek-oefeningen zijn nu een index: je zoekt ze op als je ze nodig hebt, ze tellen niet meer als voortgang.</div>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">' +
+        THEMAS.map(t => '<button class="btn btn-sm btn-line" data-act="go-thema" data-thema="' + t.id + '">T' + t.id + '</button>').join('') +
+      '</div>' +
+    '</div>' +
+
+    '<div class="counter-grid">' +
+      '<div class="counter"><div class="k">Woorden vast</div><div class="v">' + c3solid() + '</div><div class="s">van ' + words().length + '</div>' + bar(v3pct(c3solid(), words().length), 'green') + '</div>' +
+      '<div class="counter"><div class="k">Kunnen produceren</div><div class="v">' + c3ready() + '</div><div class="s">stap 2 gehaald</div>' + bar(v3pct(c3ready(), words().length)) + '</div>' +
+      '<div class="counter"><div class="k">Babbel gehad</div><div class="v">' + col3count() + '</div><div class="s">weken</div>' + bar(Math.min(100, col3count() * 10), 'grad') + '</div>' +
+    '</div>' +
+  '</div>';
+};
+
+/* ============================================================
+   wiring: routes, nav, acts, inputs
+   ============================================================ */
+Object.assign(ROUTE_VIEW, { spreken: 'spreken', zinnen: 'zinnen', collega: 'collega' });
+Object.assign(VIEW_PATH, { spreken: 'spreken', zinnen: 'zinnen', collega: 'collega' });
+
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.getAttribute('data-act');
+  if (act.indexOf('c3-') !== 0 && act.indexOf('spk-') !== 0 && act.indexOf('gr3-') !== 0 &&
+      act.indexOf('col3-') !== 0 && act.indexOf('k3-') !== 0 && act.indexOf('home-') !== 0) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+  e.preventDefault();
+  v3ensure();
+  const d = el.dataset;
+  switch (act) {
+    case 'c3-start': c3start('due'); break;
+    case 'c3-new': c3start('new'); break;
+    case 'c3-again': c3start('due'); break;
+    case 'c3-stop': C3.on = false; render(); break;
+    case 'c3-reveal': C3.revealed = true; render(); break;
+    case 'c3-check': c3checkTyped(); break;
+    case 'c3-ok': c3answer(true, false); break;
+    case 'c3-no': c3answer(false, false); break;
+    case 'c3-hard': c3answer(false, true); break;
+    case 'c3-next': c3advance(); break;
+    case 'c3-say': {
+      const w = wordByKey(d.k);
+      if (w) {
+        const cl = c3cloze(w);
+        speak(cl && ((c3get(w.key) || {}).stage === 2) ? (vocabEx(w) || w.ex || fullWord(w)) : fullWord(w));
+      }
+      break;
+    }
+    case 'spk-start': s3start(d.run); break;
+    case 'spk-stop': S3.run = ''; if (S3.timer) clearInterval(S3.timer); render(); break;
+    case 'spk-reveal': S3.revealed = true; render(); break;
+    case 'spk-play': speak(d.say || ''); break;
+    case 'spk-ok': s3rate((S3.run === 'say' ? 's' : 'f') + S3.items[S3.i], true); s3next(); break;
+    case 'spk-no': s3rate((S3.run === 'say' ? 's' : 'f') + S3.items[S3.i], false); s3next(); break;
+    case 'spk-next': s3next(); break;
+    case 'gr3-start': gr3start(); break;
+    case 'gr3-again': gr3start(); break;
+    case 'gr3-stop': G3.on = false; render(); break;
+    case 'gr3-check': gr3check(); break;
+    case 'gr3-next': gr3next(); break;
+    case 'col3-agenda': break;
+    case 'col3-said': { const w = col3week(); w.said[d.i] = !w.said[d.i]; save(true); render(); break; }
+    case 'col3-save': {
+      const en = [0, 1, 2].map(i => (document.querySelector('[data-act="col3-en"][data-i="' + i + '"]') || {}).value || '');
+      const nl = [0, 1, 2].map(i => (document.querySelector('[data-act="col3-nl"][data-i="' + i + '"]') || {}).value || '');
+      let n = 0;
+      for (let i = 0; i < 3; i++) {
+        if (!en[i].trim()) continue;
+        col3addCard(en[i], nl[i]);
+        col3week().log.push({ en: en[i].trim(), nl: (nl[i] || '').trim() });
+        n++;
+      }
+      if (!n) { toast('Schrijf eerst iets op'); break; }
+      save(true); toast(n + ' kaarten toegevoegd'); render(); break;
+    }
+    case 'k3-start': k3start(d.id); break;
+    case 'k3-stop': K3.id = ''; K3.phase = ''; render(); break;
+    case 'k3-play': k3speak(K3.items[K3.i].play, K3.items[K3.i].voice); break;
+    case 'k3-play-word': k3speak(d.w, 0); break;
+    case 'k3-pick': k3answer(d.v); break;
+    case 'k3-next': k3next(); break;
+    case 'k3-prod': {
+      const c = k3byId(K3.id); const v = v3ensure();
+      const s = v.klank[K3.id] || { right: 0, total: 0, prod: 0 };
+      s.prod = (s.prod || 0) + 1;
+      v.klank[K3.id] = s;
+      K3.prod++; if (d.v === '1') K3.prodOk++;
+      K3.i++; markDay(); save(true); render(); break;
+    }
+    case 'home-mode': v.mode = d.m; save(true); render(); break;
+    case 'home-done': { const p = v3plan(); p[d.b] = !p[d.b]; save(true); render(); break; }
+  }
+});
+document.addEventListener('input', function (e) {
+  const a = e.target.getAttribute && e.target.getAttribute('data-act');
+  if (a === 'c3-typed') C3.typed = e.target.value;
+  else if (a === 'gr3-typed') G3.typed = e.target.value;
+});
+document.addEventListener('change', function (e) {
+  const a = e.target.getAttribute && e.target.getAttribute('data-act');
+  if (a === 'col3-agenda') {
+    const w = col3week(); w.agenda[e.target.dataset.i] = e.target.checked; save(true);
+    if (e.target.checked) toast('Genoteerd');
+  }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter') return;
+  const a = e.target.getAttribute && e.target.getAttribute('data-act');
+  if (a === 'c3-typed') { e.preventDefault(); const b = document.querySelector('[data-act="c3-check"]'); if (b) b.click(); }
+  if (a === 'gr3-typed') { e.preventDefault(); const b = document.querySelector('[data-act="gr3-check"]'); if (b) b.click(); }
+});
+/* mark the card block done when a round finishes */
+const c3advanceOld = c3advance;
+c3advance = function () { if (C3.i + 1 >= C3.q.length) v3mark('kaarten'); c3advanceOld(); };
+v3ensure();
 
 </script>
 </body>
