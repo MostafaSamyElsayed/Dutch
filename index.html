@@ -8513,7 +8513,7 @@ document.addEventListener('click', function (e) {
       K3.prod++; if (d.v === '1') K3.prodOk++;
       K3.i++; markDay(); save(true); render(); break;
     }
-    case 'home-mode': v.mode = d.m; save(true); render(); break;
+    case 'home-mode': v3ensure().mode = d.m; save(true); render(); break;
     case 'home-done': { const p = v3plan(); p[d.b] = !p[d.b]; save(true); render(); break; }
   }
 });
