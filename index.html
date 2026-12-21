@@ -3397,6 +3397,303 @@ function trackForOef(thema, n) {
   const id = th && th[String(Number(n))];
   return id ? AUDIO_TRACKS.find(t => t.id === id) : undefined;
 }
+/* ============================================================
+   BOEK — eigen oefeningen bij de rijen van het boek.
+   Alles hier is door ons geschreven: geen zin, geen dialoog en geen
+   opgave uit het boek. Elke rij houdt zijn oefeningnummer en pagina.
+   Soorten: read (tekst + vragen), listen (gesprek + vragen),
+   type (zelf typen), pick (kiezen), audio (luisteren en typen).
+   ============================================================ */
+const BOOK_EX = {
+  '1': {
+    1: { k: 'read', lbl: 'lezen', n: 1, title: 'Lezen: een nieuwe collega', page: 'p. 11',
+      ar: 'اقرأ النص مرة واحدة من غير توقف، ثم أجب عن الأسئلة الخمسة.',
+      en: 'Read the text once without stopping, then answer the five questions.',
+      text: 'Hallo, ik ben Noor. Ik ben 29 jaar en ik woon in Utrecht. Ik kom uit België, maar ik werk in Nederland. Ik werk bij een callcenter. Ik ben teamleider van een kleine groep. Mijn team heeft acht mensen. Wij werken van maandag tot vrijdag. Op maandag hebben wij om negen uur een kort overleg. Ik spreek Nederlands, Frans en een beetje Engels. In het weekend ben ik thuis. Dan lees ik een boek of ik wandel met mijn hond. Mijn hond heet Ollie.',
+      items: [
+        { q: 'Waar woont Noor?', opts: ['In Utrecht', 'In België', 'In Brussel'], ans: 0 },
+        { q: 'Waar komt Noor vandaan?', opts: ['Uit Nederland', 'Uit België', 'Uit Frankrijk'], ans: 1 },
+        { q: 'Hoeveel mensen heeft haar team?', opts: ['Zes', 'Acht', 'Tien'], ans: 1 },
+        { q: 'Hoe laat is het overleg op maandag?', opts: ['Om acht uur', 'Om negen uur', 'Om tien uur'], ans: 1 },
+        { q: 'Wat doet Noor in het weekend?', opts: ['Zij werkt', 'Zij leest of wandelt met haar hond', 'Zij gaat naar school'], ans: 1 }
+      ] },
+    2: { k: 'listen', lbl: 'luisteren', n: 2, title: 'Luisteren: een gesprek in de trein', page: 'p. 12',
+      ar: 'استمع إلى الحوار مرة واحدة بدون النص، ثم أجب. النص يظهر بعد أول استماع.',
+      en: 'Listen once without the transcript, then answer. The transcript opens after the first listen.',
+      lines: [
+        'Hallo, ben jij nieuw in het team?',
+        'Ja, ik ben Karim. Ik begin vandaag.',
+        'Welkom! Ik ben Daan. Ik werk hier al drie jaar.',
+        'Wat doe jij in het team?',
+        'Ik ben teamleider. En jij?',
+        'Ik ben agent. Ik spreek Nederlands en Arabisch.',
+        'Mooi. Om tien uur is er een overleg. Kom je ook?',
+        'Ja, graag. Tot zo!'
+      ],
+      items: [
+        { q: 'Wie is nieuw in het team?', opts: ['Daan', 'Karim', 'Noor'], ans: 1 },
+        { q: 'Hoe lang werkt Daan hier?', opts: ['Een jaar', 'Drie jaar', 'Tien jaar'], ans: 1 },
+        { q: 'Wat is Daan in het team?', opts: ['Agent', 'Teamleider', 'Klant'], ans: 1 },
+        { q: 'Welke talen spreekt Karim?', opts: ['Nederlands en Engels', 'Nederlands en Arabisch', 'Alleen Engels'], ans: 1 },
+        { q: 'Hoe laat is het overleg?', opts: ['Om negen uur', 'Om tien uur', 'Om elf uur'], ans: 1 }
+      ] },
+    3: { k: 'type', lbl: 'grammatica', n: 3, title: 'Grammatica: de presens-tabel', page: 'p. 13',
+      ar: 'اكتب صيغة الفعل المضارع فقط، من غير ضمير. مثال: ik ___ (wonen) ← woon.',
+      en: 'Type only the present-tense verb form, without the pronoun. Example: ik ___ (wonen) → woon.',
+      rule: 'ik = stam · jij / hij / zij / het / u = stam + t · wij / jullie / zij (meervoud) = hele werkwoord',
+      items: [
+        { q: 'ik ___ (wonen)', a: ['woon'], why: 'With ik the verb takes the stem alone: ik woon.' },
+        { q: 'jij ___ (werken)', a: ['werkt'], why: 'With jij the verb takes stem + t: jij werkt.' },
+        { q: 'u ___ (heten)', a: ['heet'], why: 'The stem of heten is heet. It already ends in t, so no extra t: u heet.' },
+        { q: 'Karim ___ (komen)', a: ['komt'], why: 'With a name (hij) the verb takes stem + t: Karim komt.' },
+        { q: 'Mila ___ (spreken)', a: ['spreekt'], why: 'With a name (zij) the verb takes stem + t: Mila spreekt.' },
+        { q: 'wij ___ (werken)', a: ['werken'], why: 'With wij the verb is the whole infinitive: wij werken.' },
+        { q: 'jullie ___ (wonen)', a: ['wonen'], why: 'With jullie the verb is the whole infinitive: jullie wonen.' },
+        { q: 'de agenten ___ (hebben)', a: ['hebben'], why: 'A plural subject takes the plural form: de agenten hebben.' }
+      ] },
+    4: { k: 'type', lbl: 'grammatica', n: 4, title: 'Grammatica: presens in tien zinnen', page: 'p. 14',
+      ar: 'أكمل الجملة بصيغة الفعل الصحيحة. اكتب الفعل فقط.',
+      en: 'Complete the sentence with the right verb form. Type only the verb.',
+      items: [
+        { q: 'Ik ___ (heten) Nadia.', a: ['heet'], why: 'ik + heten = heet.' },
+        { q: 'Jij ___ (wonen) in Utrecht.', a: ['woont'], why: 'jij + wonen = woont.' },
+        { q: 'Hij ___ (werken) bij een callcenter.', a: ['werkt'], why: 'hij + werken = werkt.' },
+        { q: 'Zij ___ (komen) uit België.', a: ['komt'], why: 'zij (she) + komen = komt.' },
+        { q: 'Wij ___ (spreken) Nederlands en Engels.', a: ['spreken'], why: 'wij + spreken = spreken.' },
+        { q: 'Jullie ___ (hebben) om tien uur een overleg.', a: ['hebben'], why: 'jullie + hebben = hebben.' },
+        { q: 'U ___ (heten) mevrouw De Vries.', a: ['heet'], why: 'u + heten = heet.' },
+        { q: 'Het team ___ (zijn) klein.', a: ['is'], why: 'het team is singular: het team is.' },
+        { q: 'Ik ___ (hebben) een vraag.', a: ['heb'], why: 'ik + hebben = heb.' },
+        { q: 'De agenten ___ (werken) vanavond.', a: ['werken'], why: 'de agenten is plural: de agenten werken.' }
+      ] },
+    5: { k: 'pick', lbl: 'grammatica', n: 5, title: 'Grammatica: kies het werkwoord', page: 'p. 15',
+      ar: 'اختر الصيغة الصحيحة فقط. لا تكتب شيئاً.',
+      en: 'Choose the right form. Nothing to type.',
+      items: [
+        { q: 'Ik ___ in Rotterdam.', opts: ['woon', 'woont', 'wonen'], ans: 0 },
+        { q: 'Hoe ___ je?', opts: ['heet', 'heten', 'heette'], ans: 0 },
+        { q: 'Wij ___ elke dag met klanten.', opts: ['praten', 'praat', 'praatte'], ans: 0 },
+        { q: 'Mijn collega ___ drie talen.', opts: ['spreekt', 'spreken', 'spreek'], ans: 0 },
+        { q: 'Jullie ___ om acht uur.', opts: ['beginnen', 'begint', 'begin'], ans: 0 },
+        { q: 'Zij ___ vandaag niet op kantoor.', opts: ['is', 'zijn', 'bent'], ans: 0 }
+      ] },
+    6: { k: 'listen', lbl: 'luisteren', n: 6, title: 'Luisteren: persoonsgegevens aan de telefoon', page: 'p. 20',
+      ar: 'استمع إلى الحوار مرة واحدة بدون النص، ثم أجب عن الأسئلة.',
+      en: 'Listen once without the transcript, then answer the questions.',
+      lines: [
+        'Goedemiddag, u spreekt met Mostafa van de klantenservice. Mag ik uw naam weten?',
+        'Ja, ik ben Lina de Boer.',
+        'Dank u. Wat is uw postcode?',
+        'Drie-vijf-een-twee, A B.',
+        'En uw huisnummer?',
+        'Nummer veertien.',
+        'Dank u. En uw geboortedatum?',
+        'Veertien maart negentienhonderd tweeëntachtig.',
+        'Dank u wel, mevrouw. Ik heb alles.'
+      ],
+      items: [
+        { q: 'Hoe heet de klant?', opts: ['Lina de Boer', 'Mostafa', 'Noor'], ans: 0 },
+        { q: 'Wat is de postcode?', opts: ['3512 AB', '3152 AB', '3512 BA'], ans: 0 },
+        { q: 'Wat is het huisnummer?', opts: ['4', '14', '40'], ans: 1 },
+        { q: 'Wanneer is de klant geboren?', opts: ['Op 14 maart 1982', 'Op 4 maart 1982', 'Op 14 mei 1982'], ans: 0 },
+        { q: 'Wat vraagt de agent?', opts: ['Alleen de naam', 'Naam, postcode, huisnummer en geboortedatum', 'De naam van haar man'], ans: 1 }
+      ] },
+    7: { k: 'audio', lbl: 'spreken', n: 7, title: 'Spreken: spellen en getallen', page: 'p. 21',
+      ar: 'اضغط على مكبر الصوت واسمع، ثم اكتب الاسم أو الرقم. الأرقام بالأرقام أو بالحروف، كلاهما صحيح.',
+      en: 'Tap the speaker, listen, then type the name or the number. Digits or words are both fine for numbers.',
+      items: [
+        { q: 'Spel de naam. Schrijf hem hier.', say: 'S, a, m', a: ['sam'] },
+        { q: 'Spel de naam. Schrijf hem hier.', say: 'N, o, o, r', a: ['noor'] },
+        { q: 'Welk getal hoort u?', say: 'veertien', a: ['14', 'veertien'] },
+        { q: 'Welk getal hoort u?', say: 'tweehonderd', a: ['200', 'tweehonderd'] },
+        { q: 'Spel de naam. Schrijf hem hier.', say: 'D, a, a, n', a: ['daan'] },
+        { q: 'Welk getal hoort u?', say: 'zesendertig', a: ['36', 'zesendertig'] }
+      ] },
+    8: { k: 'type', lbl: 'schrijven', n: 8, title: 'Schrijven: korte vragen aan de klant', page: 'p. 21',
+      ar: 'اكتب سؤالاً واحداً قصيراً بالهولندية لكل موقف، بصيغة u مع العميل.',
+      en: 'Write one short Dutch question for each situation. Use the u-form with the customer.',
+      items: [
+        { q: 'Je wilt de naam van de klant weten.', a: ['wat is uw naam', 'hoe heet u', 'mag ik uw naam weten'], why: 'Wat is uw naam? or Hoe heet u? Both are correct and polite.' },
+        { q: 'Je wilt het telefoonnummer van de klant weten.', a: ['wat is uw telefoonnummer', 'wat is uw nummer', 'mag ik uw telefoonnummer', 'kunt u mij uw telefoonnummer geven'], why: 'Wat is uw telefoonnummer?' },
+        { q: 'Je wilt de postcode weten.', a: ['wat is uw postcode', 'mag ik uw postcode', 'kunt u mij uw postcode geven'], why: 'Wat is uw postcode?' },
+        { q: 'Je begrijpt de klant niet. Je wilt dat hij het nog een keer zegt.', a: ['kunt u dat herhalen', 'kunt u het herhalen', 'kunt u dat nog een keer zeggen', 'wilt u dat herhalen'], why: 'Kunt u dat herhalen?' },
+        { q: 'Je wilt weten of de klant tevreden is.', a: ['bent u tevreden', 'bent u tevreden over onze service', 'is alles naar wens'], why: 'Bent u tevreden?' },
+        { q: 'Je wilt dat de klant even wacht.', a: ['kunt u even wachten', 'wilt u even wachten', 'kunt u een moment wachten', 'mag ik u even in de wacht zetten'], why: 'Kunt u even wachten?' }
+      ] },
+    9: { k: 'pick', lbl: 'spreken', n: 9, title: 'Spreken: het interview', page: 'p. 22',
+      ar: 'لكل جواب سؤال واحد صحيح. اختر السؤال الذي يناسب الجواب.',
+      en: 'Each answer has one right question. Choose the question that fits the answer.',
+      items: [
+        { q: '"Ik heet Karim." Welke vraag hoort hierbij?', opts: ['Hoe heet je?', 'Waar woon je?', 'Hoe oud ben je?'], ans: 0 },
+        { q: '"Ik woon in Rotterdam." Welke vraag hoort hierbij?', opts: ['Waar werk je?', 'Waar woon je?', 'Waar kom je vandaan?'], ans: 1 },
+        { q: '"Ik kom uit Egypte." Welke vraag hoort hierbij?', opts: ['Waar kom je vandaan?', 'Hoe heet je?', 'Welke talen spreek je?'], ans: 0 },
+        { q: '"Ik ben dertig jaar." Welke vraag hoort hierbij?', opts: ['Hoe oud ben je?', 'Waar woon je?', 'Wat doe je voor werk?'], ans: 0 },
+        { q: '"Ik werk bij een callcenter." Welke vraag hoort hierbij?', opts: ['Waar werk je?', 'Waar woon je?', 'Hoe oud ben je?'], ans: 0 },
+        { q: '"Ik spreek Nederlands en Engels." Welke vraag hoort hierbij?', opts: ['Welke talen spreek je?', 'Waar kom je vandaan?', 'Hoe heet je?'], ans: 0 }
+      ] },
+    10: { k: 'type', lbl: 'grammatica', n: 10, title: 'Grammatica: vraagzinnen maken', page: 'p. 22',
+      ar: 'حوّل الجملة إلى سؤال كما هو مكتوب في التعليمة. الفعل يأتي قبل الضمير.',
+      en: 'Turn the sentence into a question as the instruction says. The verb comes before the subject.',
+      rule: 'Vraag: vraagwoord + werkwoord + onderwerp (Waar woon je?) · Ja/nee-vraag: werkwoord + onderwerp (Woon je in Utrecht?)',
+      items: [
+        { q: 'Maak een vraag met waar: Je woont in Leiden.', a: ['waar woon je', 'waar woon jij', 'waar woont u'], why: 'Waar woon je?' },
+        { q: 'Maak een vraag met hoe: Je heet Daan.', a: ['hoe heet je', 'hoe heet jij', 'hoe heet u'], why: 'Hoe heet je?' },
+        { q: 'Maak een vraag met waar ... vandaan: Je komt uit België.', a: ['waar kom je vandaan', 'waar kom jij vandaan', 'waar komt u vandaan'], why: 'Waar kom je vandaan?' },
+        { q: 'Maak een vraag met waar: Je werkt bij een bank.', a: ['waar werk je', 'waar werk jij', 'waar werkt u'], why: 'Waar werk je?' },
+        { q: 'Maak een vraag met hoe oud: Je bent 25 jaar.', a: ['hoe oud ben je', 'hoe oud ben jij', 'hoe oud bent u'], why: 'Hoe oud ben je?' },
+        { q: 'Maak een ja/nee-vraag: Je spreekt Nederlands.', a: ['spreek je nederlands', 'spreek jij nederlands', 'spreekt u nederlands'], why: 'Spreek je Nederlands? With je after the verb there is no t.' },
+        { q: 'Maak een vraag met hoe laat: Je hebt om drie uur een afspraak.', a: ['hoe laat heb je een afspraak', 'hoe laat heb jij een afspraak', 'hoe laat heeft u een afspraak'], why: 'Hoe laat heb je een afspraak?' },
+        { q: 'Maak een ja/nee-vraag: Je woont in Utrecht.', a: ['woon je in utrecht', 'woon jij in utrecht', 'woont u in utrecht'], why: 'Woon je in Utrecht?' }
+      ] },
+    11: { k: 'read', lbl: 'lezen', n: 11, title: 'Lezen: een kaartje voor het museum', page: 'p. 23',
+      ar: 'اقرأ النص ثم أجب عن الأسئلة الخمسة. لا تعُد إلى النص في كل سؤال.',
+      en: 'Read the text, then answer the five questions. Do not go back to the text for every question.',
+      text: 'Op zondag gaat Mila naar het museum. Het museum is open van tien uur tot vijf uur. Mila koopt een kaartje bij de kassa. Een kaartje kost twaalf euro. Mila heeft ook een museumkaart, dus zij betaalt niets. In het museum ziet zij oude schepen en grote schilderijen. Om twaalf uur drinkt zij koffie in het museumcafé. Daarna luistert zij naar een gids. De gids vertelt over de geschiedenis van de stad. Om vier uur gaat Mila naar huis. Zij is moe, maar zij is heel blij.',
+      items: [
+        { q: 'Wanneer gaat Mila naar het museum?', opts: ['Op zaterdag', 'Op zondag', 'Op maandag'], ans: 1 },
+        { q: 'Hoe laat gaat het museum open?', opts: ['Om negen uur', 'Om tien uur', 'Om twaalf uur'], ans: 1 },
+        { q: 'Hoeveel kost een kaartje?', opts: ['Tien euro', 'Twaalf euro', 'Twintig euro'], ans: 1 },
+        { q: 'Waarom betaalt Mila niets?', opts: ['Het museum is gratis', 'Zij heeft een museumkaart', 'Zij werkt in het museum'], ans: 1 },
+        { q: 'Wat doet Mila om twaalf uur?', opts: ['Zij gaat naar huis', 'Zij drinkt koffie', 'Zij koopt een kaartje'], ans: 1 }
+      ] }
+  }
+};
+
+let bxOpen = '';
+const bxRun = {};
+
+function bxParts(k) { const p = String(k).split(':'); return { theme: Number(p[0].slice(1)), x: Number(p[1]) }; }
+function bookEx(k) { const p = bxParts(k); const g = BOOK_EX[String(p.theme)]; return (g && g[p.x]) || null; }
+function bxGet(k) { if (!bxRun[k]) bxRun[k] = { v: {}, ok: {}, done: {}, played: false }; return bxRun[k]; }
+function bxNorm(s) {
+  return String(s || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function bxRight(val, it) {
+  const u = bxNorm(val);
+  if (!u) return false;
+  return (it.a || []).some(a => bxNorm(a) === u);
+}
+function bxKindNl(k) {
+  return { read: 'lezen', listen: 'luisteren', type: 'grammatica', pick: 'grammatica', audio: 'spreken' }[k] || '';
+}
+function bxCount(k) {
+  const ex = bookEx(k); const S = bxGet(k);
+  let done = 0, ok = 0;
+  if (ex) ex.items.forEach((it, i) => { if (S.done[i]) done++; if (S.ok[i]) ok++; });
+  return { done: done, ok: ok, total: ex ? ex.items.length : 0 };
+}
+function bxMark(k) {
+  const ex = bookEx(k); if (!ex) return;
+  const S = bxGet(k);
+  if (ex.items.every((it, i) => S.done[i])) { state.oef[k] = true; markDay(); save(true); }
+}
+function bxPlayDialogue(k) {
+  const ex = bookEx(k);
+  if (!ex || !ex.lines) return;
+  if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
+  const run = () => {
+    const v = dutchVoice();
+    if (!v) { showNoDutchVoice(); return; }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    ex.lines.forEach(line => {
+      const u = new SpeechSynthesisUtterance(line);
+      u.lang = String(v.lang || 'nl-NL'); u.voice = v; u.rate = state.speed || 1;
+      window.speechSynthesis.speak(u);
+    });
+    bxGet(k).played = true;
+    render();
+  };
+  if (dutchVoice()) run(); else whenVoicesReady(run);
+}
+function bxItem(ex, k, it, i) {
+  const S = bxGet(k);
+  const answered = !!S.done[i];
+  const ok = !!S.ok[i];
+  const right = it.opts ? it.opts[it.ans] : ((it.a && it.a[0]) || '');
+  let body;
+  if (it.opts) {
+    body = '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">' + it.opts.map((o, oi) => {
+      let cls = 'btn btn-sm btn-line';
+      if (answered) { if (oi === it.ans) cls = 'btn btn-sm btn-green'; else if (oi === S.v[i]) cls = 'btn btn-sm btn-red'; }
+      return '<button class="' + cls + '" data-act="bx-pick" data-k="' + k + '" data-i="' + i + '" data-o="' + oi + '"' + (answered ? ' disabled' : '') + '>' + esc(o) + '</button>';
+    }).join('') + '</div>';
+  } else {
+    body = '<div class="row" style="gap:6px;margin-top:8px;align-items:center">' +
+      (it.say ? '<button class="mini-btn" data-act="bx-say" data-k="' + k + '" data-i="' + i + '" aria-label="Speel">' + icon('volume') + '</button>' : '') +
+      '<input type="text" id="bxIn-' + i + '" data-act="bx-in" data-k="' + k + '" data-i="' + i + '" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(S.v[i] || '') + '" placeholder="antwoord"' + (answered ? ' disabled' : '') + ' style="flex:1 1 auto;min-height:42px">' +
+      (answered ? '' : '<button class="btn btn-sm btn-primary" data-act="bx-check" data-k="' + k + '" data-i="' + i + '">Controleer</button>') +
+    '</div>';
+  }
+  return '<div class="card pad-sm" style="border-color:' + (answered ? (ok ? 'rgba(21,128,61,.45)' : 'rgba(185,28,28,.35)') : 'var(--line)') + '">' +
+    '<div class="row-between" style="align-items:flex-start;gap:8px">' +
+      '<div class="small bold" style="flex:1 1 auto">' + (i + 1) + '. ' + esc(it.q) + '</div>' +
+      (answered ? '<span class="chip ' + (ok ? 'chip-green' : 'chip-amber') + '">' + (ok ? 'goed' : 'niet goed') + '</span>' : '') +
+    '</div>' + body +
+    (answered && !ok ? '<div class="tiny bold" style="margin-top:7px;color:#B91C1C">Het antwoord is: ' + esc(right) + '</div>' : '') +
+    (answered && it.why ? '<div class="tiny muted" style="margin-top:4px;line-height:1.5">' + esc(it.why) + '</div>' : '') +
+  '</div>';
+}
+function bxCard(k) {
+  const ex = bookEx(k);
+  if (!ex) return '';
+  const S = bxGet(k);
+  const c = bxCount(k);
+  const finished = c.done === c.total;
+  return '<div class="card pad stack-sm" id="bxCard">' +
+    '<div class="row-between" style="align-items:flex-start;gap:8px;flex-wrap:nowrap"><div style="flex:1 1 auto;min-width:0">' +
+      '<div class="bold small">Oefening ' + ex.n + ' · ' + esc(ex.title) + '</div>' +
+      '<div class="tiny muted">' + esc(ex.page) + ' · eigen oefening van de app, geen tekst uit het boek</div></div>' +
+      '<button class="mini-btn" data-act="bx-close" aria-label="Sluit" style="flex:0 0 auto">&#10005;</button></div>' +
+    '<p class="small ar" lang="ar" dir="rtl" style="line-height:1.9;background:rgba(30,96,145,.07);border:1px solid rgba(30,96,145,.18);border-radius:11px;padding:10px;font-weight:600">' + esc(ex.ar) + '</p>' +
+    '<p class="tiny muted">' + esc(ex.en) + '</p>' +
+    (ex.rule ? '<div class="small" style="background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:10px;line-height:1.6"><b>Regel:</b> ' + esc(ex.rule) + '</div>' : '') +
+    (ex.text ? '<div><div class="row-between"><div class="tiny bold muted">De tekst</div>' +
+        '<button class="mini-btn" data-act="bx-read" data-k="' + k + '" aria-label="Lees voor">' + icon('volume') + '</button></div>' +
+        '<p class="small" style="margin-top:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;line-height:1.75">' + esc(ex.text) + '</p></div>' : '') +
+    (ex.lines ? '<div class="stack-sm">' +
+        '<button class="btn btn-sm btn-navy" data-act="bx-play" data-k="' + k + '">' + icon('headphones') + ' Speel het gesprek</button>' +
+        (S.played
+          ? '<details><summary class="small bold">Transcript</summary><div class="stack-sm" style="margin-top:6px">' + ex.lines.map((l, li) =>
+              '<div class="row-between" style="gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px">' +
+                '<span class="small">' + esc(l) + '</span>' +
+                '<button class="mini-btn" data-act="bx-line" data-k="' + k + '" data-i="' + li + '" aria-label="Speel de regel">' + icon('volume') + '</button></div>').join('') +
+            '</div></details>'
+          : '<div class="tiny muted">Luister eerst één keer zonder tekst. Daarna kun je het transcript openen.</div>') +
+      '</div>' : '') +
+    ex.items.map((it, i) => bxItem(ex, k, it, i)).join('') +
+    '<div class="card pad-sm" style="background:var(--soft2)">' +
+      '<div class="row-between"><div class="bold small">' + (finished ? 'Klaar: ' + c.ok + ' van ' + c.total + ' goed' : c.done + ' van ' + c.total + ' gedaan') + '</div>' +
+        '<button class="btn btn-sm btn-line" data-act="bx-again" data-k="' + k + '">Opnieuw</button></div>' +
+      bar(Math.round(c.done / Math.max(1, c.total) * 100), finished && c.ok === c.total ? 'green' : '') +
+      (finished ? '<div class="tiny" style="margin-top:6px;color:var(--green);font-weight:700">Deze oefening is af en telt mee als gedaan bij het boek.</div>' : '') +
+    '</div>' +
+  '</div>';
+}
+function bxRow(theme, x) {
+  const k = 't' + theme + ':' + x;
+  const ex = bookEx(k);
+  if (!ex) return '';
+  const on = !!state.oef[k];
+  const open = bxOpen === k;
+  const c = bxCount(k);
+  const tr = trackForOef(theme, x);
+  return '<div style="border:1px solid ' + (on ? 'rgba(21,128,61,.45)' : 'var(--line)') + ';border-radius:11px;background:' + (on ? '#F7FDF9' : 'var(--paper)') + ';padding:8px 10px">' +
+    '<div class="row" style="display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:36px">' +
+      '<span style="min-width:0;flex:1 1 auto">' +
+        '<span class="small bold" style="display:block' + (on ? ';color:var(--muted)' : '') + '">Oefening ' + x + ' · ' + esc(ex.title) + '</span>' +
+        '<span class="tiny muted" style="display:block;margin-top:2px">' + esc(ex.page) + ' · ' + esc(ex.lbl || bxKindNl(ex.k)) + (on ? ' · klaar' + (c.done ? ', ' + c.ok + ' van ' + c.total + ' goed' : '') : '') + '</span>' +
+      '</span>' +
+      (on ? '<span class="chip chip-green">klaar</span>' : '') +
+      '<button class="btn btn-sm ' + (open ? 'btn-line' : 'btn-primary') + '" data-act="bx-open" data-k="' + k + '">' + (open ? 'Sluit' : (on ? 'Opnieuw' : 'Start')) + '</button>' +
+    '</div>' +
+    (tr ? '<div style="margin-top:6px">' + driveMini(tr) + '</div>' : '') +
+    (open ? '<div style="margin-top:8px">' + bxCard(k) + '</div>' : '') +
+  '</div>';
+}
+
 function nextOef(theme) {
   const t = THEMAS.find(x => x.id === Number(theme));
   for (let i = 1; i <= t.oefCount; i++) if (!state.oef['t' + theme + ':' + i]) return i;
@@ -3569,6 +3866,7 @@ function themaOefeningen(t) {
     const label = labels[i - 1] || '';
     const drill = drills[i] || null;
     const tr = trackForOef(t.id, i);
+    if (bookEx(k)) { rows.push(bxRow(t.id, i)); continue; }
     rows.push('<div class="row" style="display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:48px;padding:8px 10px;border:1px solid ' + (on ? 'rgba(21,128,61,.45)' : 'var(--line)') + ';border-radius:11px;background:' + (on ? '#F7FDF9' : 'var(--paper)') + '">' +
       '<label style="display:flex;gap:10px;align-items:center;flex:1 1 0%;min-width:0;cursor:pointer;margin:0">' +
         '<input type="checkbox" ' + (on ? 'checked' : '') + ' data-act="oef" data-k="' + k + '" style="width:20px;height:20px;accent-color:var(--green);flex:0 0 auto">' +
@@ -3583,7 +3881,7 @@ function themaOefeningen(t) {
   }
   return '<div class="stack">' +
     '<div class="card pad-sm stack-sm"><div class="row-between"><div><div class="bold">' + done + ' / ' + t.oefCount + ' oefeningen gedaan</div>' +
-      '<div class="tiny muted">Vink af wat je in het boek hebt gemaakt. ' + esc(t.pages) + '</div></div></div>' +
+      '<div class="tiny muted">Vink af wat je in het boek hebt gemaakt. Oefeningen met Start doe je hier in de app. ' + esc(t.pages) + '</div></div></div>' +
       bar(Math.round(done / Math.max(1, t.oefCount) * 100)) + '</div>' +
     '<div class="card pad"><div class="stack-sm">' + rows.join('') + '</div></div>' +
   '</div>';
@@ -3904,6 +4202,7 @@ VIEW_RENDER.progress = function () {
       kpi('Woorden vast', solid + '<span class="tiny muted"> / ' + totalWords + '</span>', 'box 4 en 5', 'var(--green)') +
       kpi('Luisteren', AUDIO_TRACKS.filter(t => state.listened[t.id]).length + '<span class="tiny muted"> / 54</span>', 'beluisterd', 'var(--tulip)') +
       kpi('Oefeningen', Object.keys(state.oef).filter(k => state.oef[k]).length, 'afgevinkt', 'var(--delft)') +
+      kpi('Werkwoorden', IRREGULAR_VERBS.filter(v => state.verbsDone[v.id]).length + '<span class="tiny muted"> / ' + IRREGULAR_VERBS.length + '</span>', 'gemarkeerd', 'var(--ink)') +
     '</div>' +
     '<div class="card pad stack-sm"><h3>Per thema</h3>' +
       THEMAS.map(t => { const s = themeStats(t.id);
@@ -4280,6 +4579,7 @@ function themeMastery(id) {
 }
 function overallMastery() {
   let solid = 0, wTot = 0, oefOk = 0, oefTot = 0, trOk = 0, trTot = 0, bOk = 0, bTot = 0;
+  const vOk = IRREGULAR_VERBS.filter(v => state.verbsDone[v.id]).length;
   THEMAS.forEach(t => {
     const m = themeMastery(t.id);
     solid += m.solid; wTot += m.wordsTotal;
@@ -4288,15 +4588,16 @@ function overallMastery() {
     bOk += m.doneOef; bTot += m.boekTotal;
   });
   const f = (a, b) => (b ? a / b : 0);
-  const parts = [f(solid, wTot), f(oefOk, oefTot), f(trOk, trTot), f(bOk, bTot)];
+  const parts = [f(solid, wTot), f(oefOk, oefTot), f(trOk, trTot), f(bOk, bTot), f(vOk, IRREGULAR_VERBS.length)];
   return {
-    pct: Math.round(parts.reduce((a, b) => a + b, 0) / 4 * 100),
+    pct: Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100),
     words: Math.round(parts[0] * 100), oef: Math.round(parts[1] * 100),
-    luister: Math.round(parts[2] * 100), boek: Math.round(parts[3] * 100)
+    luister: Math.round(parts[2] * 100), boek: Math.round(parts[3] * 100),
+    verbs: Math.round(parts[4] * 100), vOk: vOk, vTot: IRREGULAR_VERBS.length
   };
 }
 function masteryLine(m) {
-  return '<div class="tiny muted">woorden ' + m.words + '% · oefenen ' + m.oef + '% · luisteren ' + m.luister + '% · oefeningen ' + m.boek + '%</div>';
+  return '<div class="tiny muted">woorden ' + m.words + '% · oefenen ' + m.oef + '% · luisteren ' + m.luister + '% · oefeningen ' + m.boek + '% · werkwoorden ' + (m.verbs || 0) + '%</div>';
 }
 
 /* ---------- the session ---------- */
@@ -5354,8 +5655,8 @@ const KIND = {
             en:['Answer every item before looking down.','Read the correction and the note after each answer.','If you miss one, say the sentence out loud once.'] },
   werk:   { nl:'Werk', ar:['اقرأ الجملة بصيغة u ثم بصيغة je.','استمع إليها ثم أعدها بصوتك.','قل لنفسك متى تستخدمها في الوردية.'],
             en:['Read the u form, then the je form.','Listen, then repeat it yourself.','Say when you would use it on shift.'] },
-  book:   { nl:'Boek', ar:['افتح كتابك على الصفحات المذكورة.','اعمل التمارين بالقلم في الكتاب.','علّم كل تمرين أنهيته في هذه القائمة.'],
-            en:['Open your book at the pages named here.','Do the exercises with a pen in the book.','Tick each exercise you finished in this list.'] },
+  book:   { nl:'Boek', ar:['افتح كتابك على الصفحات المذكورة.','اعمل التمرين في الكتاب بالقلم، أو اضغط Start لتعمله هنا في التطبيق.','التمرين الذي تنهيه في التطبيق يُعلَّم تلقائياً، والباقي علّمه من المربع.'],
+            en:['Open your book at the pages named here.','Do it with a pen in the book, or tap Start to do it here in the app.','A set you finish here marks itself done; tick the others by hand.'] },
   gram:   { nl:'Grammatica', ar:['اقرأ القاعدة مرة واحدة بتركيز.','أكمل التمرين ثم اضغط «تحقّق».','اقرأ الشرح عند كل خطأ.'],
             en:['Read the rule once, slowly.','Fill in the exercise, then tap Check.','Read the note on anything you miss.'] },
   verbs:  { nl:'Werkwoorden', ar:['اقرأ المصدر والماضي التام لكل فعل.','استمع إلى الفعل ثم أعد قراءته.','علّم الفعل الذي تعرفه، وأعد الباقي غداً.'],
@@ -5440,7 +5741,7 @@ function buildSession(themeId, half, n, werkSlice, verbSlice) {
 
     /* 7 — book checklist */
     add('book', { title: 'Boek: oefening ' + book[0][0] + '–' + book[0][1], page: t.pages,
-      why: 'تمارين الكتاب لهذا النصف، بالقلم في الكتاب.',
+      why: 'تمارين الكتاب لهذا النصف: في الكتاب بالقلم أو هنا في التطبيق.',
       task: { theme: themeId, from: book[0][0], to: book[0][1] } });
 
     /* 8 — work phrases */
@@ -5506,7 +5807,7 @@ let SESSIONS = [];
 function buildSessions() {
   const out = [];
   const werks = splitEven(WERK, 20);          /* 53 phrases over 20 sessions */
-  const verbs = splitEven(IRREGULAR_VERBS.map((v, i) => ({ id: i, v: v })), 20);
+  const verbs = splitEven(IRREGULAR_VERBS, 20);
   let n = 1;
   THEMAS.forEach(t => {
     [1, 2].forEach(half => {
@@ -5546,7 +5847,7 @@ function stepComplete(st, n, i) {
   switch (st.kind) {
     case 'start': return true;
     case 'words': return (tk.keys || []).every(x => !!vget(x) || !!state.hard[x]);
-    case 'read': return (tk.text && tk.text.qs ? tk.text.qs : []).every((q, qi) => !!state.sp.ans[tk.uid + '_' + qi]);
+    case 'read': return (tk.text && tk.text.qs ? tk.text.qs : []).every((q, qi) => state.sp.ans[tk.uid + '_' + qi] !== undefined);
     case 'listen': return (tk.items || []).every(it => !!state.listened[it.trackId]);
     case 'drill': return (tk.ids || []).every(id => !!(state.practice && state.practice[id]));
     case 'werk': return (tk.ids || []).every(id => !!(state.werk && state.werk[id]));
@@ -5554,8 +5855,8 @@ function stepComplete(st, n, i) {
       for (let x = tk.from; x <= tk.to; x++) if (!state.oef['t' + tk.theme + ':' + x]) return false;
       return true;
     }
-    case 'gram': return !!state.sp.gram[tk.uid];
-    case 'verbs': return (tk.ids || []).every(id => !!state.sp.verbs[id]);
+    case 'gram': { const g = state.sp.gram[tk.uid]; return !!g && g.ok === true; }
+    case 'verbs': return (tk.ids || []).every(id => { const v = verbById(id); return !!v && !!state.verbsDone[v.id]; });
     case 'sound': return !!state.sp.kl[tk.id];
     case 'review': return !!state.sp.rev[k] || dueWords().length === 0;
     case 'finish': return true;
@@ -5566,12 +5867,12 @@ function stepProgress(st, n, i) {
   const tk = st.task || {};
   switch (st.kind) {
     case 'words': { const a = (tk.keys || []); const d = a.filter(x => vget(x) || state.hard[x]).length; return [d, a.length]; }
-    case 'read': { const a = (tk.text && tk.text.qs ? tk.text.qs : []); return [a.filter((q, qi) => state.sp.ans[tk.uid + '_' + qi]).length, a.length]; }
+    case 'read': { const a = (tk.text && tk.text.qs ? tk.text.qs : []); return [a.filter((q, qi) => state.sp.ans[tk.uid + '_' + qi] !== undefined).length, a.length]; }
     case 'listen': { const a = (tk.items || []); return [a.filter(it => state.listened[it.trackId]).length, a.length]; }
     case 'drill': { const a = (tk.ids || []); return [a.filter(id => state.practice && state.practice[id]).length, a.length]; }
     case 'werk': { const a = (tk.ids || []); return [a.filter(id => state.werk && state.werk[id]).length, a.length]; }
     case 'book': { let d = 0, n2 = 0; for (let x = tk.from; x <= tk.to; x++) { n2++; if (state.oef['t' + tk.theme + ':' + x]) d++; } return [d, n2]; }
-    case 'verbs': { const a = (tk.ids || []); return [a.filter(id => state.sp.verbs[id]).length, a.length]; }
+    case 'verbs': { const a = (tk.ids || []); return [a.filter(id => { const v = verbById(id); return !!v && !!state.verbsDone[v.id]; }).length, a.length]; }
   }
   return [stepComplete(st, n, i) ? 1 : 0, 1];
 }
@@ -5919,6 +6220,7 @@ function taskRead(st, n, i) {
         return '<button class="' + cls + '" data-act="sp-mcq" data-uid="' + uid + '" data-oi="' + oi + '" data-ans="' + q.ans + '"' + (ans !== undefined ? ' disabled' : '') + '>' + esc(o) + '</button>';
       }).join('') + '</div>' +
       (ans !== undefined ? '<p class="tiny bold" style="margin-top:7px;color:' + (ans === q.ans ? 'var(--green)' : '#B91C1C') + '">' + (ans === q.ans ? 'Goed.' : 'Het antwoord is: ' + esc(q.opts[q.ans])) + '</p>' : '') +
+      (ans !== undefined && ans !== q.ans ? '<button class="btn btn-sm btn-line" style="margin-top:7px" data-act="sp-mcq-retry" data-uid="' + uid + '">Probeer opnieuw</button>' : '') +
     '</div>';
   }).join('');
 }
@@ -6012,7 +6314,7 @@ function taskWerk(st, n, i) {
   const ids = (st.task || {}).ids || [];
   const items = ids.map(id => WERK.find(x => x.id === id)).filter(Boolean);
   return items.map(p => {
-    const v = state.werk[p.id];
+    const known = !!(state.werk && state.werk[p.id]);
     return '<div class="card pad-sm">' +
       '<div class="tiny bold muted">' + esc((WERK_GROUPS.find(g => g.id === p.g) || {}).title || 'Werk') + '</div>' +
       '<div style="margin:8px 0;display:flex;flex-direction:column;gap:5px">' +
@@ -6023,8 +6325,8 @@ function taskWerk(st, n, i) {
       '<div class="tiny" style="color:#64748b;margin-top:3px"><i>' + esc(p.when) + '</i></div>' +
       '<div class="row" style="gap:7px;margin-top:9px">' +
         '<button class="mini-btn" data-act="say" data-say="' + esc(p.je) + '" aria-label="Uitspraak">' + icon('volume') + '</button>' +
-        '<button class="btn btn-sm ' + (v === 'k' ? 'btn-green' : 'btn-line') + '" style="flex:1" data-act="sp-werk" data-id="' + p.id + '" data-v="k">' + icon('check') + ' Ken ik</button>' +
-        '<button class="btn btn-sm ' + (v === 'n' ? 'btn-navy' : 'btn-line') + '" style="flex:1" data-act="sp-werk" data-id="' + p.id + '" data-v="n">Nog niet</button>' +
+        '<button class="btn btn-sm ' + (known ? 'btn-green' : 'btn-line') + '" style="flex:1" data-act="sp-werk" data-id="' + p.id + '" data-v="k">' + icon('check') + ' Ken ik</button>' +
+        '<button class="btn btn-sm ' + 'btn-line' + '" style="flex:1" data-act="sp-werk" data-id="' + p.id + '" data-v="n">Nog niet</button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -6043,6 +6345,7 @@ function taskBook(st, n, i) {
     if (on) done++;
     const label = labels[x - 1] || '';
     const tr = trackForOef(tk.theme, x);
+    if (bookEx(k)) { rows.push(bxRow(tk.theme, x)); continue; }
     rows.push('<div class="row" style="display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:50px;padding:8px 10px;border:1px solid ' + (on ? 'rgba(21,128,61,.45)' : 'var(--line)') + ';border-radius:11px;background:' + (on ? '#F7FDF9' : 'var(--paper)') + '">' +
       '<label style="display:flex;gap:10px;align-items:center;flex:1 1 0%;min-width:0;cursor:pointer;margin:0">' +
         '<input type="checkbox" ' + (on ? 'checked' : '') + ' data-act="sp-oef" data-k="' + k + '" style="width:20px;height:20px;accent-color:var(--green);flex:0 0 auto">' +
@@ -6060,34 +6363,31 @@ function taskGram(st, n, i) {
   const t = THEMAS.find(x => x.id === tk.theme);
   const uid = tk.uid;
   const ex = (t.grammar.exercises || [])[0];
-  const graded = !!state.sp.gram[uid];
+  const res = state.sp.gram[uid];
   return '<div class="stack-sm">' + t.grammar.rules.map(r =>
       '<div class="card pad-sm"><div class="bold small" style="color:var(--delft)">' + esc(r.t) + '</div>' +
       '<p class="small" style="margin-top:5px;line-height:1.6">' + esc(r.b) + '</p></div>').join('') + '</div>' +
-    (ex ? '<div class="card pad stack-sm" id="ex-' + uid + '">' +
-      '<div class="bold small">' + esc(ex.title) + '</div>' +
-      ex.items.map((it, x) => '<div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:9px">' +
-        '<span class="small bold" style="flex:1 1 200px">' + (x + 1) + '. ' + esc(it.p) + '</span>' +
-        '<input type="text" class="fill-inp" data-ans="' + esc(it.a) + '" data-g="' + uid + '" placeholder="antwoord" style="width:140px;min-height:42px">' +
-        '<span class="ans-key hide small bold" style="color:var(--green)">' + esc(it.a) + '</span></div>').join('') +
-      '<button class="btn btn-primary" data-act="sp-gram" data-uid="' + uid + '">' + icon('check') + ' Controleer</button>' +
-      (graded ? '<div class="tiny bold" style="color:var(--green)">Gecontroleerd. Lees de antwoorden hierboven.</div>' : '') +
-    '</div>' : '');
+    (ex ? fillExercise(ex, uid) +
+      '<div class="tiny bold" id="grNote-' + uid + '" style="margin-top:2px;color:' + (res && res.ok ? 'var(--green)' : 'var(--amber)') + '">' +
+        (res && res.total ? (res.ok ? 'Alles goed. Je kunt deze stap klaar maken.' : res.right + ' van ' + res.total + ' goed. Verbeter de rode vakjes en tik op Controleer.') : '') + '</div>'
+      : '');
 }
 
 /* ---------- irregular verbs ---------- */
+/* one accessor for the canonical list: id -> verb object */
+function verbById(id) { return IRREGULAR_VERBS.find(v => String(v.id) === String(id)) || null; }
 function taskVerbs(st, n, i) {
   const ids = (st.task || {}).ids || [];
   return '<div class="card pad"><div class="stack-sm">' + ids.map(id => {
-    const v = IRREGULAR_VERBS[id]; if (!v) return '';
-    const on = !!state.sp.verbs[id];
+    const v = verbById(id); if (!v) return '';
+    const on = !!state.verbsDone[v.id];
     return '<div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px;border:1px solid ' + (on ? 'rgba(21,128,61,.45)' : 'var(--line)') + ';border-radius:11px;background:' + (on ? '#F7FDF9' : 'var(--paper)') + '">' +
       '<div style="flex:1 1 170px;min-width:0">' +
-        '<div class="small bold">' + esc(v[0]) + ' — ' + esc(v[1]) + ' — ' + esc(v[2]) + ' — ' + esc(v[3]) + '</div>' +
-        '<div class="tiny muted">' + esc(v[4]) + ' + ' + esc(v[3]) + ' · ' + esc(v[5]) + '</div>' +
+        '<div class="small bold">' + esc(v.inf) + ' — ' + esc(v.impSg) + ' — ' + esc(v.perf) + '</div>' +
+        '<div class="tiny muted">' + esc(v.aux) + ' ' + esc(v.perf) + ' · meervoud ' + esc(v.impPl) + ' · ' + esc(v.en) + '</div>' +
       '</div>' +
-      '<button class="mini-btn" data-act="say" data-say="' + esc(v[0] + ', ' + v[1] + ', ' + v[3]) + '" aria-label="Uitspraak">' + icon('volume') + '</button>' +
-      '<button class="mini-btn ' + (on ? 'on' : '') + '" data-act="sp-verb" data-id="' + id + '" aria-label="Ken ik">' + icon('check') + '</button>' +
+      '<button class="mini-btn" data-act="say" data-say="' + esc(v.inf + ', ' + v.impSg + ', ' + v.perf) + '" aria-label="Uitspraak">' + icon('volume') + '</button>' +
+      '<button class="mini-btn ' + (on ? 'on' : '') + '" data-act="sp-verb" data-id="' + v.id + '" aria-label="Ken ik">' + icon('check') + '</button>' +
     '</div>';
   }).join('') + '</div></div>';
 }
@@ -6339,7 +6639,7 @@ document.addEventListener('click', function (e) {
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   const act = el.getAttribute('data-act');
   const d = el.dataset;
-  if (act.indexOf('sp-') !== 0 && act.indexOf('au-') !== 0 && act !== 'tl-loop') return;
+  if (act.indexOf('sp-') !== 0 && act.indexOf('au-') !== 0 && act.indexOf('bx-') !== 0 && act !== 'tl-loop') return;
   e.preventDefault();
   spEnsure();
 
@@ -6356,6 +6656,11 @@ document.addEventListener('click', function (e) {
       else { vpatch(k, { box: 4, seen: now, right: (cur.right || 0) + 1 }); delete state.hard[k]; }
       markDay(); save(true);
       spRatePaint(k);
+      break;
+    }
+    case 'sp-mcq-retry': {
+      delete state.sp.ans[d.uid];
+      save(true); render();
       break;
     }
     case 'sp-mcq': {
@@ -6414,7 +6719,7 @@ document.addEventListener('click', function (e) {
       break;
     }
     case 'sp-werk': {
-      state.werk[d.id] = d.v;
+      if (d.v === 'k') state.werk[d.id] = true; else delete state.werk[d.id];
       const card = el.closest('.card');
       if (card) card.querySelectorAll('[data-act="sp-werk"]').forEach(b => {
         b.className = 'btn btn-sm ' + (b.dataset.v === d.v ? (d.v === 'k' ? 'btn-green' : 'btn-navy') : 'btn-line');
@@ -6422,12 +6727,41 @@ document.addEventListener('click', function (e) {
       markDay(); save(true); spPaintDone();
       break;
     }
+    case 'bx-open': { bxOpen = (bxOpen === d.k ? '' : d.k); render(); break; }
+    case 'bx-close': { bxOpen = ''; render(); break; }
+    case 'bx-check': {
+      const k = d.k, i = Number(d.i);
+      const ex = bookEx(k); if (!ex) break;
+      const S = bxGet(k);
+      const inp = document.getElementById('bxIn-' + i);
+      S.v[i] = inp ? inp.value : (S.v[i] || '');
+      S.done[i] = true;
+      S.ok[i] = bxRight(S.v[i], ex.items[i]);
+      bxMark(k);
+      render();
+      const nextIn = document.querySelector('[data-act="bx-in"]:not([disabled])');
+      if (nextIn) { try { nextIn.focus(); } catch (e) {} }
+      break;
+    }
+    case 'bx-pick': {
+      const k = d.k, i = Number(d.i), oi = Number(d.o);
+      const ex = bookEx(k); if (!ex) break;
+      const S = bxGet(k);
+      S.v[i] = oi; S.done[i] = true; S.ok[i] = (oi === ex.items[i].ans);
+      bxMark(k); render();
+      break;
+    }
+    case 'bx-again': { delete bxRun[d.k]; render(); break; }
+    case 'bx-play': { bxPlayDialogue(d.k); break; }
+    case 'bx-read': { const ex = bookEx(d.k); if (ex && ex.text) speak(ex.text); break; }
+    case 'bx-line': { const ex = bookEx(d.k); const line = ex && ex.lines ? ex.lines[Number(d.i)] : ''; if (line) speak(line); break; }
+    case 'bx-say': { const ex = bookEx(d.k); const it = ex ? ex.items[Number(d.i)] : null; if (it && it.say) speak(it.say); break; }
     case 'sp-verb': {
       const id = d.id;
-      if (state.sp.verbs[id]) delete state.sp.verbs[id]; else state.sp.verbs[id] = true;
+      if (state.verbsDone[id]) delete state.verbsDone[id]; else state.verbsDone[id] = true;
       const row = el.closest('.row');
       if (row) {
-        const on = !!state.sp.verbs[id];
+        const on = !!state.verbsDone[id];
         row.style.background = on ? '#F7FDF9' : 'var(--paper)';
         row.style.borderColor = on ? 'rgba(21,128,61,.45)' : 'var(--line)';
         el.classList.toggle('on', on);
@@ -6773,6 +7107,15 @@ document.addEventListener('click', function (e) {
         if (ok) right++;
       });
       toast(right + ' van ' + total + ' goed');
+      spEnsure();
+      state.sp.gram[d.uid] = { right: right, total: total, ok: total > 0 && right === total, at: Date.now() };
+      const note = document.getElementById('grNote-' + d.uid);
+      if (note) {
+        const all = total > 0 && right === total;
+        note.textContent = all ? 'Alles goed. Je kunt deze stap klaar maken.' : right + ' van ' + total + ' goed. Verbeter de rode vakjes en tik op Controleer.';
+        note.style.color = all ? 'var(--green)' : 'var(--amber)';
+      }
+      markDay(); save(true); spPaintDone();
       break;
     }
     case 'key': {
@@ -7055,6 +7398,8 @@ document.addEventListener('input', function (e) {
     sess.typed = el.value;
   } else if (act === 'prac-in') {
     prac.typed = el.value;
+  } else if (act === 'bx-in') {
+    bxGet(el.dataset.k).v[Number(el.dataset.i)] = el.value;
   } else if (act === 'audio-q') {
     audioFilter.q = el.value; liveFilter(el.value);
   } else if (act === 'verb-q') {
@@ -7099,6 +7444,13 @@ document.addEventListener('keydown', function (e) {
     e.preventDefault();
     const sb = document.querySelector('[data-act="sess-check-short"]');
     if (sb) sb.click();
+    return;
+  }
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-act') === 'bx-in') {
+    e.preventDefault();
+    const i = document.activeElement.getAttribute('data-i');
+    const b = document.querySelector('[data-act="bx-check"][data-i="' + i + '"]');
+    if (b) b.click();
     return;
   }
   if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'pracIn') {
