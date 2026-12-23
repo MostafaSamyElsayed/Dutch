@@ -2886,7 +2886,7 @@ VIEW_RENDER.thema = function () {
     '</div>' +
     '<div class="row" style="gap:6px">' +
       '<button class="btn btn-sm btn-line" data-act="open-split" data-res="info">' + icon('book') + ' Boek &amp; transcripten</button>' +
-      '<span class="chip">' + st.pct + '% van dit thema</span>' +
+      '<span class="chip">' + st.pct + '% · ' + st.doneOef + '/' + st.oefTotal + ' oef</span>' +
     '</div>' +
     '<div class="tabs">' + THEMA_TABS.map(tb =>
       '<button class="tab ' + (themaTab === tb[0] ? 'on' : '') + '" data-act="thema-tab" data-tab="' + tb[0] + '">' + tb[1] + '</button>').join('') + '</div>' +
@@ -11579,6 +11579,61 @@ document.addEventListener('click', function (e) {
 
 v11boot();
 try { v11btn(); } catch (e) {}
+
+/* ===== v12stats.js ===== */
+
+/* ============================================================
+   v12 — DE THEMATELLER
+   ------------------------------------------------------------
+   Wat er mis was: het percentage van een thema werd berekend over
+   woorden + luistertracks + oefeningen bij elkaar. In thema 3 zijn
+   dat 198 woorden, 10 tracks en 25 oefeningen: één gemaakte
+   oefening is 1/233 en dat rondt af naar 0%. Je zag dus nooit
+   beweging, ook al werd je oefening wel degelijk opgeslagen.
+
+   En: oefeningen die je in "Oefenen" doet (de extra oefeningen per
+   thema) werden helemaal niet meegeteld, want die schrijven naar
+   een ander veld (state.practice) dan de teller las (state.oef).
+
+   Nu: elk onderdeel telt even zwaar — woorden, oefeningen op de
+   checklist, oefeningen in "Oefenen", en luisteren. En de teller
+   laat ook het aantal oefeningen zien, zodat er altijd iets
+   zichtbaar ophoogt.
+   ============================================================ */
+
+themeStats = function (id) {
+  const T = Number(id);
+  const trs = AUDIO_TRACKS.filter(function (t) { return t.thema === T; });
+  const doneTr = trs.filter(function (t) { return state.listened[t.id]; }).length;
+
+  const t = THEMAS.find(function (x) { return x.id === T; });
+  const total = t ? t.oefCount : 0;
+  let doneOef = 0;
+  for (let i = 1; i <= total; i++) if (state.oef['t' + T + ':' + i]) doneOef++;
+
+  const drills = OEFEN.filter(function (it) { return it.t === T; });
+  const doneDrill = drills.filter(function (it) {
+    return state.practice && state.practice[it.id] && state.practice[it.id].ok;
+  }).length;
+
+  const ws = wordsOf(T);
+  const solid = ws.filter(function (w) { const s = vget(w.key); return s && s.box >= 4; }).length;
+
+  const parts = [];
+  if (ws.length) parts.push(solid / ws.length);
+  if (total) parts.push(doneOef / total);
+  if (drills.length) parts.push(doneDrill / drills.length);
+  if (trs.length) parts.push(doneTr / trs.length);
+  const pct = parts.length ? Math.round((parts.reduce(function (a, b) { return a + b; }, 0) / parts.length) * 100) : 0;
+
+  return {
+    tracks: trs.length, doneTr: doneTr,
+    oefTotal: total, doneOef: doneOef,
+    drills: drills.length, doneDrill: doneDrill,
+    words: ws.length, solid: solid,
+    pct: pct
+  };
+};
 </script>
 <style id="v11look">
 /* ============================================================
