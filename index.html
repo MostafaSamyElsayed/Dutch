@@ -7915,8 +7915,8 @@ VIEW_RENDER.spreken = function () {
         '<button class="btn btn-navy btn-block" data-act="spk-start" data-run="frame">' + icon('layers') + ' Start</button>' +
       '</div>' +
       '<div class="card pad stack-sm">' +
-        '<div class="row-between"><div class="bold">60 seconden over je werk</div><span class="chip">' + monoDone + ' gedaan</span></div>' +
-        '<div class="tiny muted">Eén scenario, drie verplichte structuren, zestig seconden zonder stoppen.</div>' +
+        '<div class="row-between"><div class="bold">60-45-30 over je werk</div><span class="chip">' + monoDone + ' gedaan</span></div>' +
+        '<div class="tiny muted">Eén scenario, drie structuren, drie rondes: 60, 45 en 30 seconden. Dezelfde praat, elke keer korter.</div>' +
         '<button class="btn btn-navy btn-block" data-act="spk-start" data-run="mono">' + icon('clock') + ' Start</button>' +
       '</div>' +
       '<div class="card pad stack-sm">' +
@@ -8539,6 +8539,685 @@ document.addEventListener('keydown', function (e) {
 const c3advanceOld = c3advance;
 c3advance = function () { if (C3.i + 1 >= C3.q.length) v3mark('kaarten'); c3advanceOld(); };
 v3ensure();
+
+
+/* ============================================================
+   v4 — DICTEE, 4/3/2 EN EXAMEN
+   ------------------------------------------------------------
+   Elke toevoeging hangt aan één bron. De bronnen staan in het
+   "Waarom deze opbouw?"-blok op Home.
+
+   1. Dictee. De Delftse methode sluit elke les af met een
+      luistertoets, gatentekst of dictee; onder de maat means
+      study the text again (TU Delft, nt2.nl). De app had geen
+      enkele toets die oor en spelling tegelijk meet.
+   2. Mono 60 -> 45 -> 30. Dezelfde praat drie keer, elke ronde
+      minder tijd: 4/3/2 (Boers 2014; Tran & Saito 2021).
+   3. Examen. Tijd, één poging, vier criteria — de vorm van het
+      DUO-examen Spreken (16 taken, 20-30 seconden).
+   4. Opnemen. Uitspraakonderwijs werkt vooral met feedback
+      (Lee, Jang & Plonsky 2015). Jezelf terugluisteren is de
+      enige feedback die deze app kan geven zonder leraar.
+
+   Alle staat staat onder state.v4, dus bestaande voortgang
+   (state.vocab, state.v3) blijft precies zoals hij was.
+   ============================================================ */
+
+function v4ensure() {
+  const s = state;
+  if (!s.v4 || typeof s.v4 !== 'object' || Array.isArray(s.v4)) s.v4 = {};
+  const v = s.v4;
+  if (!v.dict || typeof v.dict !== 'object') v.dict = {};        // item id -> {n, ok, last}
+  if (!v.dictLog || !Array.isArray(v.dictLog)) v.dictLog = [];    // [{d, hit, total}]
+  if (!v.mono || typeof v.mono !== 'object') v.mono = {};         // titel -> {rounds, last, rate}
+  if (!v.exam || typeof v.exam !== 'object') v.exam = {};         // taak id -> {n, ok, last}
+  if (!v.examMiss || typeof v.examMiss !== 'object') v.examMiss = {};
+  return v;
+}
+
+/* TTS met eigen tempo: speak() leest state.ttsRate, en die wil ik
+   voor een dictee niet blijvend veranderen. */
+function v4say(text, rate) {
+  const t = String(text || '');
+  if (!t) return;
+  if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
+  const go2 = function () {
+    const v = dutchVoice();
+    if (!v) { showNoDutchVoice(); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = String(v.lang || 'nl-NL');
+      u.voice = v;
+      u.rate = rate || state.ttsRate || 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) { showNoDutchVoice(); }
+  };
+  if (dutchVoice()) go2(); else whenVoicesReady(go2);
+}
+function v4mmss(s) {
+  s = Math.max(0, Math.round(s));
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+/* ---------- opnemen: hoor jezelf terug ---------- */
+const R4 = { rec: null, url: '', err: '', on: false };
+
+function r4start() {
+  R4.err = '';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    R4.err = 'geen';
+    render();
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    try {
+      const chunks = [];
+      const mr = new MediaRecorder(stream);
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = function () {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        try {
+          const blob = new Blob(chunks, { type: (chunks[0] && chunks[0].type) || 'audio/webm' });
+          if (R4.url) { try { URL.revokeObjectURL(R4.url); } catch (e) {} }
+          R4.url = URL.createObjectURL(blob);
+        } catch (e) {}
+        R4.rec = null; R4.on = false;
+        render();
+      };
+      R4.rec = mr; R4.on = true; mr.start(); render();
+    } catch (e) { R4.err = 'geen'; R4.rec = null; R4.on = false; render(); }
+  }).catch(function () { R4.err = 'geen'; R4.rec = null; R4.on = false; render(); });
+}
+function r4stop() {
+  try { if (R4.rec && R4.rec.state !== 'inactive') { R4.rec.stop(); return; } } catch (e) {}
+  R4.rec = null; R4.on = false; render();
+}
+function r4clear() {
+  if (R4.url) { try { URL.revokeObjectURL(R4.url); } catch (e) {} }
+  R4.url = ''; render();
+}
+function r4ui() {
+  let h = '<div class="row" style="gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">';
+  if (R4.on) {
+    h += '<button class="btn btn-sm btn-red" data-act="r4-stop">Stop opname</button>';
+  } else {
+    h += '<button class="btn btn-sm btn-line" data-act="r4-start">' + icon('mic') + ' Neem jezelf op</button>';
+  }
+  if (R4.url) h += '<button class="btn btn-sm btn-line" data-act="r4-clear">Weg</button>';
+  h += '</div>';
+  if (R4.url) h += '<audio controls src="' + R4.url + '" style="width:100%;margin-top:8px"></audio>' +
+    '<div class="tiny muted" style="text-align:center">Luister terug: hoor je de woorden, of alleen het ritme?</div>';
+  if (R4.err) h += '<div class="tiny" style="margin-top:6px;color:#B91C1C">De browser geeft geen microfoon. Open de pagina via https en sta de microfoon toe; zonder opname kun je nog steeds hardop oefenen.</div>';
+  return h;
+}
+
+/* ============================================================
+   1 — DICTEE
+   ============================================================ */
+const D4 = { q: [], i: 0, typed: '', res: null, done: false, hit: 0, total: 0, ok: 0 };
+
+function d4pool() {
+  const out = [];
+  (V3D.say || []).forEach(function (it, i) {
+    if (it && it.nl) out.push({ id: 's' + i, nl: it.nl, en: it.en || '', tag: 'werk' });
+  });
+  (V3D.frames || []).forEach(function (it, i) {
+    if (it && it.nl) out.push({ id: 'f' + i, nl: it.nl, en: '', tag: 'bouw' });
+  });
+  (WERK || []).forEach(function (w, i) {
+    const s = w.je || w.u;
+    if (s) out.push({ id: 'w' + i, nl: s, en: w.en || '', tag: 'werk' });
+  });
+  return out;
+}
+function d4pick(n) {
+  const v = v4ensure();
+  const pool = d4pool();
+  pool.forEach(function (p) { p.r = v.dict[p.id] || { n: 0, ok: 0 }; });
+  pool.sort(function (a, b) {
+    const ra = a.r.n ? (a.r.ok / a.r.n) : -1;
+    const rb = b.r.n ? (b.r.ok / b.r.n) : -1;
+    if (ra !== rb) return ra - rb;
+    if (a.r.n !== b.r.n) return a.r.n - b.r.n;
+    return a.id < b.id ? -1 : 1;
+  });
+  return pool.slice(0, n || 8);
+}
+function d4tokens(s) { return String(s == null ? '' : s).trim().split(/\s+/).filter(Boolean); }
+function d4diff(target, typed) {
+  const at = d4tokens(target), bt = d4tokens(typed);
+  const a = at.map(function (t) { return v3norm(t); }).filter(Boolean);
+  const b = bt.map(function (t) { return v3norm(t); }).filter(Boolean);
+  const n = a.length, m = b.length;
+  const L = [];
+  for (let i = 0; i <= n; i++) { const row = []; for (let j = 0; j <= m; j++) row.push(0); L.push(row); }
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    }
+  }
+  const marks = [];
+  for (let i = 0; i < n; i++) marks.push(false);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { marks[i] = true; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++;
+    else j++;
+  }
+  const hit = marks.filter(Boolean).length;
+  const show = at.length === n ? at : a;
+  return { show: show, marks: marks, hit: hit, total: n, extra: Math.max(0, m - hit) };
+}
+function d4start() {
+  v4ensure();
+  D4.q = d4pick(8);
+  D4.i = 0; D4.typed = ''; D4.res = null; D4.done = false; D4.hit = 0; D4.total = 0; D4.ok = 0;
+  S3.run = 'dict'; S3.items = []; S3.i = 0;
+  if (S3.timer) { clearInterval(S3.timer); S3.timer = null; }
+  navTo('spreken');
+  setTimeout(function () { if (S3.run === 'dict' && !D4.res) v4say(D4.q[D4.i].nl, 0.85); }, 400);
+}
+function d4check() {
+  const it = D4.q[D4.i];
+  if (!it || D4.res) return;
+  const typed = (D4.typed || '').trim();
+  if (!typed) { toast('Typ eerst wat je hoorde'); return; }
+  const d = d4diff(it.nl, typed);
+  D4.res = d;
+  D4.hit += d.hit;
+  D4.total += d.total;
+  const good = d.hit >= Math.ceil(d.total * 0.85);
+  if (good) D4.ok++;
+  const v = v4ensure();
+  const r = v.dict[it.id] || { n: 0, ok: 0 };
+  r.n++; if (good) r.ok++;
+  r.last = Date.now();
+  v.dict[it.id] = r;
+  markDay(); save(true);
+  render();
+}
+function d4next() {
+  D4.i++; D4.typed = ''; D4.res = null;
+  if (D4.i >= D4.q.length) {
+    D4.done = true;
+    const v = v4ensure();
+    v.dictLog.push({ d: today(), hit: D4.hit, total: D4.total, ok: D4.ok, n: D4.q.length });
+    if (v.dictLog.length > 60) v.dictLog = v.dictLog.slice(-60);
+    v3mark('dictee');
+    save(true);
+    render();
+    return;
+  }
+  render();
+  setTimeout(function () { if (S3.run === 'dict' && !D4.res) v4say(D4.q[D4.i].nl, 0.85); }, 250);
+}
+function d4render() {
+  const head = '<div class="row-between"><button class="btn btn-sm btn-line" data-act="spk-stop">Stop</button>' +
+    '<span class="tiny bold muted">Dictee · ' + (D4.done ? D4.q.length : (D4.i + 1)) + ' / ' + D4.q.length + '</span></div>';
+
+  if (D4.done) {
+    const pct = Math.round((D4.hit / Math.max(1, D4.total)) * 100);
+    const verdict = D4.ok >= 7 ? 'Sterk. Dit is het niveau waarop je een gesprek kunt volgen.'
+      : (D4.ok >= 5 ? 'Genoeg om door te gaan, maar de fouten zitten in wat je nog niet hoort.'
+      : 'Nog te veel mis. Lees de zinnen eerst terug en doe het dictee morgen opnieuw.');
+    return '<div class="stack">' + head + '<div class="card drill-stage">' +
+      '<div class="big-answer" style="color:' + (D4.ok >= 7 ? 'var(--green)' : 'var(--tulip)') + '">' + D4.ok + ' / ' + D4.q.length + '</div>' +
+      '<div class="small bold">' + pct + '% van de woorden goed geschreven</div>' +
+      '<p class="small muted" style="margin-top:8px">' + v3esc(verdict) + '</p>' +
+      '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">' +
+        '<button class="btn btn-primary" data-act="d4-again">Nog een dictee</button>' +
+        '<button class="btn btn-line" data-act="spk-stop">Terug</button></div></div>' +
+      '<div class="card pad-sm"><div class="tiny muted">Een dictee is de toets van de Delftse methode: wie onder de maat zit, neemt de tekst nog eens door en doet de toets opnieuw. Jouw laatste dictees: ' +
+        v4ensure().dictLog.slice(-5).map(function (x) { return x.ok + '/' + x.n; }).join(' · ') + '</div></div>' +
+      '</div>';
+  }
+
+  const it = D4.q[D4.i];
+  if (!it) return '<div class="stack">' + head + '</div>';
+  const d = D4.res;
+  const diff = d ? '<div class="card pad-sm" style="margin-top:10px;background:var(--soft);text-align:left">' +
+    '<div class="tiny bold muted">Zo hoort het</div>' +
+    '<div class="small" style="line-height:1.9;margin-top:4px">' +
+      d.show.map(function (w, i) {
+        return d.marks[i] ? '<span>' + v3esc(w) + '</span>'
+          : '<span style="color:#B91C1C;text-decoration:underline;text-decoration-style:wavy">' + v3esc(w) + '</span>';
+      }).join(' ') + '</div>' +
+    (it.en ? '<div class="tiny muted" style="margin-top:6px">' + v3esc(it.en) + '</div>' : '') +
+    '<div class="tiny muted" style="margin-top:6px">' + d.hit + ' van ' + d.total + ' woorden goed' +
+      (d.extra ? ' · ' + d.extra + ' woord(en) te veel' : '') + '</div></div>' : '';
+
+  return '<div class="stack">' + head +
+    '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Luister en schrijf op</div>' +
+      '<div class="row" style="justify-content:center;gap:8px;margin:10px 0">' +
+        '<button class="btn btn-navy" data-act="d4-play">' + icon('volume') + ' Hoor de zin</button>' +
+        '<button class="btn btn-sm btn-line" data-act="d4-slow">' + icon('headphones') + ' Langzaam</button>' +
+      '</div>' +
+      '<input type="text" id="d4in" value="' + v3esc(D4.typed) + '" data-act="d4-typed" placeholder="typ wat je hoort" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off">' +
+      (d ? diff : '<div class="tiny muted" style="margin-top:8px">Eén keer luisteren is genoeg. Daarna schrijf je op wat je hoorde.</div>') +
+      (d
+        ? '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="d4-next">' + (D4.i + 1 >= D4.q.length ? 'Klaar' : 'Volgende zin') + '</button>'
+        : '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="d4-check">Controleer</button>') +
+    '</div>' +
+    '<div class="card pad-sm"><div class="tiny muted">Dictee traint drie dingen tegelijk: klanken onderscheiden, woorden herkennen, en de spelling die daarbij hoort. Het is de toets die de Delftse methode elke les gebruikt.</div></div>' +
+    '</div>';
+}
+
+/* ============================================================
+   2 — MONO 60 -> 45 -> 30 (4/3/2)
+   ============================================================ */
+const M4_ROUNDS = [60, 45, 30];
+const M4 = { idx: 0, round: 0, left: 60, run: false, timer: null, rate: 0 };
+
+function m4start() {
+  const v = v4ensure();
+  let best = 0, bestN = 1e9;
+  (V3D.mono || []).forEach(function (m, i) {
+    const r = v.mono[m.title] || { rounds: 0 };
+    if ((r.rounds || 0) < bestN) { bestN = r.rounds || 0; best = i; }
+  });
+  M4.idx = best; M4.round = 0; M4.left = M4_ROUNDS[0]; M4.run = false; M4.rate = 0;
+  if (M4.timer) { clearInterval(M4.timer); M4.timer = null; }
+  S3.run = 'mono'; S3.items = [best]; S3.i = 0; S3.revealed = false;
+  if (S3.timer) { clearInterval(S3.timer); S3.timer = null; }
+  navTo('spreken');
+}
+function m4go() {
+  if (M4.run) { m4stop(); return; }
+  M4.left = M4_ROUNDS[M4.round];
+  M4.run = true;
+  render();
+  if (M4.timer) clearInterval(M4.timer);
+  M4.timer = setInterval(function () {
+    if (view !== 'spreken' || S3.run !== 'mono') { clearInterval(M4.timer); M4.timer = null; return; }
+    M4.left--;
+    const el = document.getElementById('m4left');
+    if (el) el.textContent = v4mmss(M4.left);
+    if (M4.left <= 0) { clearInterval(M4.timer); M4.timer = null; m4roundEnd(); }
+  }, 1000);
+}
+function m4stop() {
+  if (M4.timer) { clearInterval(M4.timer); M4.timer = null; }
+  M4.run = false;
+  render();
+}
+function m4roundEnd() {
+  M4.run = false;
+  M4.round++;
+  if (M4.round >= M4_ROUNDS.length) { m4finish(); return; }
+  M4.left = M4_ROUNDS[M4.round];
+  render();
+  toast('Ronde klaar. Zeg hetzelfde nog eens, in ' + M4_ROUNDS[M4.round] + ' seconden.');
+}
+function m4finish() {
+  const v = v4ensure();
+  const m = V3D.mono[M4.idx] || V3D.mono[0];
+  const r = v.mono[m.title] || { rounds: 0 };
+  r.rounds = (r.rounds || 0) + 1;
+  r.last = Date.now();
+  if (M4.rate) r.rate = M4.rate;
+  v.mono[m.title] = r;
+  v3mark('spreken');
+  markDay(); save(true);
+  render();
+}
+function m4render() {
+  const m = V3D.mono[M4.idx] || V3D.mono[0];
+  const head = '<div class="row-between"><button class="btn btn-sm btn-line" data-act="spk-stop">Stop</button>' +
+    '<span class="tiny bold muted">Mono · ronde ' + Math.min(M4.round + 1, 3) + ' / 3</span></div>';
+  const chips = M4_ROUNDS.map(function (s, i) {
+    const on = i === M4.round && !(M4.round >= 3);
+    const done = i < M4.round;
+    return '<span class="chip ' + (on ? 'chip-tulip' : '') + '" style="' + (done ? 'opacity:.55' : '') + '">' + (i + 1) + ' · ' + s + ' s</span>';
+  }).join('');
+
+  if (M4.round >= 3) {
+    const r = (v4ensure().mono[m.title] || {});
+    return '<div class="stack">' + head + '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Drie rondes gedaan</div>' +
+      '<h2 style="margin:6px 0">' + v3esc(m.title) + '</h2>' +
+      '<div class="small muted">Dezelfde praat, drie keer, elke keer korter. Dat is de 4/3/2-vorm: je vloeiendheid gaat omhoog omdat de inhoud al vaststaat en je alleen nog sneller hoeft te ordenen.</div>' +
+      '<div class="card pad-sm" style="margin-top:12px;background:var(--soft);text-align:left">' +
+        '<div class="tiny bold muted">Model</div>' +
+        m.model.map(function (x) { return '<div class="small" style="margin-top:4px">' + v3esc(x) + '</div>'; }).join('') +
+        '<button class="btn btn-sm btn-line" style="margin-top:8px" data-act="spk-play" data-say="' + v3esc(m.model.join(' ')) + '">' + icon('volume') + ' Hoor het model</button>' +
+      '</div>' +
+      '<div class="small bold" style="margin-top:12px">Hoe ging de derde ronde?</div>' +
+      '<div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px">' +
+        '<button class="btn btn-sm ' + (r.rate === 1 ? 'btn-green' : 'btn-line') + '" data-act="m4-rate" data-v="1">Makkelijk</button>' +
+        '<button class="btn btn-sm ' + (r.rate === 2 ? 'btn-primary' : 'btn-line') + '" data-act="m4-rate" data-v="2">Te doen</button>' +
+        '<button class="btn btn-sm ' + (r.rate === 3 ? 'btn-red' : 'btn-line') + '" data-act="m4-rate" data-v="3">Nog moeilijk</button>' +
+      '</div>' +
+      '<button class="btn btn-line btn-block" style="margin-top:10px" data-act="spk-stop">Terug</button>' +
+      '</div></div>';
+  }
+
+  return '<div class="stack">' + head +
+    '<div class="card drill-stage">' +
+      '<div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap">' + chips + '</div>' +
+      '<h2 style="margin:10px 0 4px">' + v3esc(m.title) + '</h2>' +
+      '<div class="small muted">' + v3esc(m.en) + '</div>' +
+      '<div class="small" style="margin-top:10px;font-weight:600">Vertel:</div>' +
+      m.cues.map(function (c) { return '<div class="small">· ' + v3esc(c) + '</div>'; }).join('') +
+      '<div class="small" style="margin-top:10px;font-weight:600">Gebruik deze structuren:</div>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">' +
+        m.tags.map(function (t) { return '<span class="chip chip-tulip">' + v3esc((STRUC[t] || {}).nl || t) + '</span>'; }).join('') + '</div>' +
+      '<div style="font-family:var(--serif);font-size:2.4rem;font-weight:700;text-align:center;margin:14px 0 2px" id="m4left">' + v4mmss(M4.left) + '</div>' +
+      '<div class="tiny muted" style="text-align:center">' + (M4.run ? 'Praat. Niet stoppen.' : 'Klaar? Start de ronde en praat hardop.') + '</div>' +
+      '<button class="btn ' + (M4.run ? 'btn-red' : 'btn-primary') + ' btn-block" style="margin-top:10px" data-act="m4-go">' +
+        (M4.run ? 'Stop' : (M4.round === 0 ? 'Start 60 seconden' : 'Opnieuw, ' + M4_ROUNDS[M4.round] + ' seconden')) + '</button>' +
+      (M4.round > 0 ? '<div class="tiny muted" style="margin-top:8px;text-align:center">Ronde ' + M4.round + ' klaar. Zeg hetzelfde verhaal opnieuw, korter. Geen nieuw verhaal.</div>' : '') +
+      r4ui() +
+    '</div></div>';
+}
+
+/* ============================================================
+   3 — EXAMEN: tijd, één poging, vier criteria
+   ============================================================ */
+const X4_CRIT = [
+  { id: 'rel', nl: 'relevantie' },
+  { id: 'coh', nl: 'samenhang' },
+  { id: 'voc', nl: 'woorden' },
+  { id: 'gra', nl: 'grammatica' }
+];
+const X4D = [
+  { id: 'x1', sec: 20, nl: 'Een klant belt boos: zijn bestelling is twee dagen te laat. Wat zeg je?', model: 'Goedemiddag, u spreekt met Mostafa. Het spijt me dat uw bestelling te laat is. Ik zoek het nu voor u op. Mag ik uw klantnummer?' },
+  { id: 'x2', sec: 20, nl: 'Een klant spreekt te snel. Wat zeg je?', model: 'Sorry, kunt u iets langzamer praten? Dan kan ik u beter helpen.' },
+  { id: 'x3', sec: 20, nl: 'De klant vraagt iets wat je niet weet. Wat zeg je?', model: 'Dat weet ik niet precies. Ik zoek het even op en ik bel u binnen tien minuten terug.' },
+  { id: 'x4', sec: 20, nl: 'Je hebt een fout gemaakt bij een klant. Wat zeg je?', model: 'Het spijt me, dat was mijn fout. Ik zet het nu voor u recht.' },
+  { id: 'x5', sec: 20, nl: 'Een klant zegt: "Ik wil met je baas praten." Wat zeg je?', model: 'Dat kan. Ik leg uw vraag eerst vast, dan vraag ik mijn leidinggevende erbij. Mag ik uw naam en telefoonnummer?' },
+  { id: 'x6', sec: 20, nl: 'Je collega vraagt of je vandaag een extra call overneemt. Je hebt het al druk. Wat zeg je?', model: 'Vandaag is het lastig, want ik heb al veel gesprekken. Als het echt nodig is, neem ik er één over. Kun je het ook aan iemand anders vragen?' },
+  { id: 'x7', sec: 20, nl: 'Je bent het niet eens met je teamleider. Wat zeg je?', model: 'Ik begrijp uw punt, maar ik zie het anders. Mag ik uitleggen waarom?' },
+  { id: 'x8', sec: 20, nl: 'Een klant hangt op zonder iets te zeggen. Je belt terug. Wat zeg je?', model: 'Goedemiddag, u spreekt met Mostafa van de klantenservice. U hing net op. Waarmee kan ik u helpen?' },
+  { id: 'x9', sec: 30, nl: 'Vertel wat je vandaag op je werk hebt gedaan.', model: 'Vandaag heb ik de wachtrij bijgehouden en heb ik drie klanten teruggebeld. Ook heb ik met een nieuwe agent naar een opname gekeken. Het was druk, maar het ging goed.' },
+  { id: 'x10', sec: 30, nl: 'Een agent vraagt om feedback op zijn gesprek. Geef één compliment en één tip.', model: 'Je hield de klant rustig, dat deed je goed. Een tip: vraag eerst de naam, dan gaat het gesprek makkelijker. Wil je het gesprek samen terugluisteren?' },
+  { id: 'x11', sec: 30, nl: 'Je draagt je shift over. Vertel wat er nog open staat.', model: 'Er staat nog een klant bij de balie. Hij wacht op een terugbelafspraak om drie uur. Er is ook een klacht over de levering; die staat nog open. Ik heb alles in het systeem gezet.' },
+  { id: 'x12', sec: 30, nl: 'Leg uit waarom je Nederlands leert.', model: 'Ik leer Nederlands omdat ik met het Nederlandse team werk. Ik wil de gesprekken zelf kunnen volgen en met mijn collega\'s praten. Daarom oefen ik elke dag.' }
+];
+const X4 = { q: [], i: 0, phase: 'ask', left: 0, timer: null, done: false, got: 0, miss: {}, weak: {} };
+
+function x4start() {
+  const v = v4ensure();
+  const short = X4D.filter(function (x) { return x.sec === 20; });
+  const long = X4D.filter(function (x) { return x.sec === 30; });
+  const byRate = function (a, b) {
+    const ra = v.exam[a.id] || { n: 0, ok: 0 }, rb = v.exam[b.id] || { n: 0, ok: 0 };
+    const xa = ra.n ? ra.ok / ra.n : -1, xb = rb.n ? rb.ok / rb.n : -1;
+    if (xa !== xb) return xa - xb;
+    return ra.n - rb.n;
+  };
+  short.sort(byRate); long.sort(byRate);
+  X4.q = short.slice(0, 4).concat(long.slice(0, 4));
+  X4.i = 0; X4.phase = 'ask'; X4.left = 0; X4.done = false; X4.got = 0; X4.miss = {}; X4.weak = {};
+  if (X4.timer) { clearInterval(X4.timer); X4.timer = null; }
+  S3.run = 'exam'; S3.items = []; S3.i = 0;
+  if (S3.timer) { clearInterval(S3.timer); S3.timer = null; }
+  navTo('spreken');
+}
+function x4go() {
+  const t = X4.q[X4.i];
+  if (!t) return;
+  X4.phase = 'speak';
+  X4.left = t.sec;
+  render();
+  if (X4.timer) clearInterval(X4.timer);
+  X4.timer = setInterval(function () {
+    if (view !== 'spreken' || S3.run !== 'exam') { clearInterval(X4.timer); X4.timer = null; return; }
+    X4.left--;
+    const el = document.getElementById('x4left');
+    if (el) el.textContent = v4mmss(X4.left);
+    if (X4.left <= 0) { clearInterval(X4.timer); X4.timer = null; x4end(); }
+  }, 1000);
+}
+function x4end() {
+  X4.phase = 'model';
+  render();
+  toast('Tijd. In het echte examen stopt de opname hier ook.');
+}
+function x4rate(ok) {
+  const t = X4.q[X4.i];
+  if (!t) return;
+  const v = v4ensure();
+  const r = v.exam[t.id] || { n: 0, ok: 0 };
+  r.n++; if (ok) r.ok++;
+  r.last = Date.now();
+  v.exam[t.id] = r;
+  if (ok) X4.got++;
+  Object.keys(X4.weak).forEach(function (k) {
+    if (X4.weak[k]) { v.examMiss[k] = (v.examMiss[k] || 0) + 1; }
+  });
+  markDay(); save(true);
+  X4.i++; X4.weak = {};
+  if (X4.i >= X4.q.length) { X4.done = true; X4.phase = 'done'; v3mark('spreken'); save(true); }
+  else X4.phase = 'ask';
+  render();
+}
+function x4render() {
+  const head = '<div class="row-between"><button class="btn btn-sm btn-line" data-act="spk-stop">Stop</button>' +
+    '<span class="tiny bold muted">Examen · ' + (X4.done ? X4.q.length : (X4.i + 1)) + ' / ' + X4.q.length + '</span></div>';
+
+  if (X4.done) {
+    const v = v4ensure();
+    const worst = Object.keys(v.examMiss).sort(function (a, b) { return v.examMiss[b] - v.examMiss[a]; })[0];
+    const critNl = worst ? (X4_CRIT.filter(function (c) { return c.id === worst; })[0] || {}).nl : '';
+    return '<div class="stack">' + head + '<div class="card drill-stage">' +
+      '<div class="big-answer" style="color:' + (X4.got >= 6 ? 'var(--green)' : 'var(--tulip)') + '">' + X4.got + ' / ' + X4.q.length + '</div>' +
+      '<div class="small bold">taken gehaald</div>' +
+      '<p class="small muted" style="margin-top:8px">Acht taken van 20 of 30 seconden, elk met één spreekpoging. Het DUO-examen Spreken werkt met dezelfde korte spreektijd per vraag: A2 heeft 16 taken in ongeveer 35 minuten.</p>' +
+      '<p class="tiny muted">De plaatjes van het echte examen zitten hier niet in. De tijdsdruk, de korte antwoorden en de vier criteria wel.</p>' +
+      (critNl ? '<div class="small" style="margin-top:6px">Wat het vaakst misging: <b>' + v3esc(critNl) + '</b>. Dat is je volgende oefenpunt.</div>' : '') +
+      '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">' +
+        '<button class="btn btn-primary" data-act="x4-again">Nog een examen</button>' +
+        '<button class="btn btn-line" data-act="spk-stop">Terug</button></div></div></div>';
+  }
+
+  const t = X4.q[X4.i];
+  if (!t) return '<div class="stack">' + head + '</div>';
+  const crit = X4_CRIT.map(function (c) {
+    const on = !!X4.weak[c.id];
+    return '<button class="chip ' + (on ? 'chip-tulip' : '') + '" data-act="x4-weak" data-c="' + c.id + '" style="border:0">' + v3esc(c.nl) + '</button>';
+  }).join('');
+
+  if (X4.phase === 'ask') {
+    return '<div class="stack">' + head + '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Taak ' + (X4.i + 1) + ' · ' + t.sec + ' seconden</div>' +
+      '<h2 style="margin:8px 0;font-size:1.1rem;line-height:1.5">' + v3esc(t.nl) + '</h2>' +
+      '<div class="tiny muted">Je krijgt ' + t.sec + ' seconden en één spreekpoging. Zeg in die tijd alles wat je wilt zeggen.</div>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="x4-go">Start ' + t.sec + ' seconden</button>' +
+      r4ui() +
+      '</div></div>';
+  }
+  if (X4.phase === 'speak') {
+    return '<div class="stack">' + head + '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Praat nu</div>' +
+      '<div class="small" style="margin-top:6px">' + v3esc(t.nl) + '</div>' +
+      '<div style="font-family:var(--serif);font-size:2.6rem;font-weight:700;text-align:center;margin:16px 0 0;color:var(--tulip)" id="x4left">' + v4mmss(X4.left) + '</div>' +
+      '<div class="tiny muted" style="text-align:center">Blijf praten tot de tijd om is. Een stilte is erger dan een fout.</div>' +
+      '</div></div>';
+  }
+  return '<div class="stack">' + head + '<div class="card drill-stage">' +
+    '<div class="tiny bold muted">Model</div>' +
+    '<div class="small" style="margin-top:6px;line-height:1.6">' + v3esc(t.model) + '</div>' +
+    '<button class="btn btn-sm btn-line" style="margin-top:8px" data-act="spk-play" data-say="' + v3esc(t.model) + '">' + icon('volume') + ' Hoor het model</button>' +
+    r4ui() +
+    '<div class="small bold" style="margin-top:12px">Heb je de taak gehaald?</div>' +
+    '<div class="tiny muted">Vier criteria, zoals het examen: zei je iets dat bij de vraag past, liep het logisch, klopten de woorden, en was de grammatica verstaanbaar?</div>' +
+    '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">' + crit + '</div>' +
+    '<div class="tiny muted" style="margin-top:4px">Tik aan wat misging (mag ook niets zijn).</div>' +
+    '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+      '<button class="btn btn-red" data-act="x4-no">Nog niet</button>' +
+      '<button class="btn btn-green" data-act="x4-ok">' + icon('check') + ' Gehaald</button></div>' +
+    '</div></div>';
+}
+
+/* ============================================================
+   HOME: één knop die zegt wat nu het meeste oplevert
+   ============================================================ */
+function v4next() {
+  const dueC = c3dueKeys().length;
+  if (dueC) return { btn: 'data-act="c3-start"', nl: 'Kaarten', sub: dueC + ' te herhalen', why: 'Herhalen wat bijna wegzakt, kost het minst en levert het meest op.' };
+  const dueS = s3sayDue().length;
+  if (dueS) return { btn: 'data-act="spk-start" data-run="say"', nl: 'Spreken', sub: '6 zinnen hardop', why: 'Spreken staat vooraan, zolang je nog niet moe bent.' };
+  const v = v4ensure();
+  const todayDict = v.dictLog.filter(function (x) { return x.d === today(); }).length;
+  if (!todayDict) return { btn: 'data-act="spk-start" data-run="dict"', nl: 'Dictee', sub: '8 zinnen, oor en spelling', why: 'Eén dictee per dag is de toets die laat zien of je het echt hoort.' };
+  const P = v3planBlocks();
+  const plan = v3plan();
+  const b = P.blocks.filter(function (x) { return !plan[x.id]; })[0] || P.blocks[0];
+  return { btn: v3blockBtn(b), nl: b.nl, sub: b.sub + ' · ' + b.min + ' min', why: 'Het volgende blok van je dag.' };
+}
+function v4cta() {
+  const n = v4next();
+  const solid = c3solid();
+  return '<div class="card pad stack-sm" style="border-color:var(--ink)">' +
+    '<div class="row-between"><div class="tiny bold muted" style="text-transform:uppercase;letter-spacing:.08em">Begin hier</div>' +
+      '<span class="chip">' + solid + ' woorden vast</span></div>' +
+    '<button class="btn btn-primary btn-block" style="margin-top:6px" ' + n.btn + '>' + icon('play') + ' ' + v3esc(n.nl) + ' · ' + v3esc(n.sub) + '</button>' +
+    '<div class="tiny muted">' + v3esc(n.why) + '</div>' +
+    '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">' +
+      '<button class="chip" data-act="spk-start" data-run="dict" style="border:0">Dictee</button>' +
+      '<button class="chip" data-act="spk-start" data-run="exam" style="border:0">Examen</button>' +
+      '<button class="chip" data-act="spk-start" data-run="mono" style="border:0">Mono 60-45-30</button>' +
+    '</div>' +
+    '<div class="tiny muted">Doel: de 2.000 woorden die het vaakst langskomen. De app heeft er nu ' + words().length + '; de rest komt uit wat je leest en hoort.</div>' +
+    '</div>';
+}
+function v4why() {
+  return '<details class="card pad stack-sm">' +
+    '<summary class="bold" style="cursor:pointer">Waarom deze opbouw?</summary>' +
+    '<div class="small" style="margin-top:8px;line-height:1.7">' +
+    '<b>Horen komt voor zeggen.</b> In de Delftse methode (NT2 / TU Delft) bereid je thuis een tekst met audio voor en is de les zelf alleen gesprek. Daarom staat Spreken bovenaan de dag en komt luisteren voor lezen.<br><br>' +
+    '<b>Veelvoorkomende woorden, in echte zinnen.</b> Diezelfde methode gebruikt de meest voorkomende woorden van het Nederlands, in korte doses, in teksten die ergens over gaan. Losse woordenlijsten werken minder.<br><br>' +
+    '<b>Eerst zelf zeggen, dan het model horen.</b> Bij een test waarbij je het woord uit je hoofd moest produceren in plaats van napraten, was het resultaat beter op begrip én productie, zonder verlies van uitspraak (Kang, Gollan &amp; Pashler, 2013). Daarom staat het antwoord altijd achter een knop.<br><br>' +
+    '<b>Herhalen met tussenpozen.</b> In een meta-analyse van 48 experimenten had gespreid herhalen een middelgroot tot groot effect (Kim &amp; Webb, 2022). Daarom de ladder 1-3-7-16-35 dagen, en geen herhalingen op één dag.<br><br>' +
+    '<b>Dezelfde praat, elke keer korter.</b> De 4/3/2-vorm, hetzelfde verhaal in 4, 3 en 2 minuten, maakt je vloeiender; met correctie erbij ook nauwkeuriger (Boers, 2014; Tran &amp; Saito, 2021). Daarom de mono in 60-45-30.<br><br>' +
+    '<b>Feedback op uitspraak werkt.</b> Uitspraakonderwijs heeft een groot effect, en meer effect als er feedback is (Lee, Jang &amp; Plonsky, 2015). Deze app heeft geen leraar, dus is jezelf terugluisteren de feedback: daarom de opnameknop.<br><br>' +
+    '<b>Elke les een toets.</b> De Delftse methode sluit af met een luistertoets, gatentekst of dictee; zit je onder de maat, dan neem je de tekst opnieuw door. Daarom is er nu het dictee, met een score per ronde.' +
+    '</div></details>';
+}
+
+/* ============================================================
+   WRAPPERS — niets van v3 wordt weggegooid
+   ============================================================ */
+const v4SpkOld = VIEW_RENDER.spreken;
+VIEW_RENDER.spreken = function () {
+  if (S3.run === 'dict') return d4render();
+  if (S3.run === 'exam') return x4render();
+  if (S3.run === 'mono') return m4render();
+  const html = v4SpkOld();
+  const extra = '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">Dictee</div><span class="chip">oor + spelling</span></div>' +
+      '<div class="tiny muted">Je hoort een zin uit je werkmateriaal en schrijft hem op. Daarna zie je woord voor woord wat je miste. Dit is de toets van de Delftse methode.</div>' +
+      '<button class="btn btn-navy btn-block" data-act="spk-start" data-run="dict">' + icon('pen') + ' Start dictee (8 zinnen)</button>' +
+    '</div>' +
+    '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">Examen</div><span class="chip">8 taken</span></div>' +
+      '<div class="tiny muted">20 of 30 seconden per taak, daarna vier criteria. De vorm van het DUO-examen Spreken, met jouw werk als onderwerp.</div>' +
+      '<button class="btn btn-navy btn-block" data-act="spk-start" data-run="exam">' + icon('clock') + ' Start examen</button>' +
+    '</div>' +
+    v4why();
+  const i = html.lastIndexOf('</div>');
+  return html.slice(0, i) + extra + html.slice(i);
+};
+
+const v4S3start = s3start;
+s3start = function (run) {
+  if (run === 'dict') { d4start(); return; }
+  if (run === 'exam') { x4start(); return; }
+  if (run === 'mono') { m4start(); return; }
+  v4S3start(run);
+};
+
+const v4TodayOld = VIEW_RENDER.today;
+VIEW_RENDER.today = function () {
+  v4ensure();
+  const html = v4TodayOld();
+  const mark = "can-do's gehaald</div></div>";
+  const at = html.indexOf(mark);
+  let out = at >= 0
+    ? html.slice(0, at + mark.length) + v4cta() + html.slice(at + mark.length)
+    : html.replace('<div class="stack">', '<div class="stack">' + v4cta());
+  const i = out.lastIndexOf('</div>');
+  out = out.slice(0, i) + v4why() + out.slice(i);
+  return out;
+};
+
+const v4Paint = paintChrome;
+paintChrome = function () {
+  v4Paint();
+  const host = document.getElementById('navMain');
+  if (!host || host.querySelector('[data-run="dict"]')) return;
+  const add = '<button class="nav-item" data-act="spk-start" data-run="dict">' + icon('pen', 'ico') +
+      '<span class="lbl">Dictee</span><span class="nav-badge">oor</span></button>' +
+    '<button class="nav-item" data-act="spk-start" data-run="exam">' + icon('clock', 'ico') +
+      '<span class="lbl">Examen</span></button>';
+  const spk = host.querySelector('[data-view="spreken"]');
+  if (spk && spk.insertAdjacentHTML) spk.insertAdjacentHTML('afterend', add);
+  else host.insertAdjacentHTML('beforeend', add);
+};
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+  const act = el.getAttribute('data-act');
+  const d = el.dataset;
+  const mine = ['d4-', 'm4-', 'x4-', 'r4-'];
+  const isMine = mine.some(function (p) { return act.indexOf(p) === 0; });
+  if (!isMine && act !== 'spk-stop') return;
+  if (act === 'spk-stop') {
+    if (M4.timer) { clearInterval(M4.timer); M4.timer = null; }
+    if (X4.timer) { clearInterval(X4.timer); X4.timer = null; }
+    M4.run = false;
+    return;   /* de bestaande handler zet S3.run leeg en rendert */
+  }
+  e.preventDefault();
+  v4ensure();
+  switch (act) {
+    case 'd4-play': { const it = D4.q[D4.i]; if (it) v4say(it.nl, 0.85); break; }
+    case 'd4-slow': { const it = D4.q[D4.i]; if (it) v4say(it.nl, 0.6); break; }
+    case 'd4-check': d4check(); break;
+    case 'd4-next': d4next(); break;
+    case 'd4-again': d4start(); break;
+    case 'm4-go': m4go(); break;
+    case 'm4-rate': {
+      M4.rate = Number(d.v);
+      const m = V3D.mono[M4.idx] || V3D.mono[0];
+      const vv = v4ensure();
+      const rr = vv.mono[m.title] || { rounds: 0 };
+      rr.rate = M4.rate; rr.last = Date.now();
+      vv.mono[m.title] = rr;
+      save(true); render();
+      break;
+    }
+    case 'x4-go': x4go(); break;
+    case 'x4-ok': x4rate(true); break;
+    case 'x4-no': x4rate(false); break;
+    case 'x4-weak': X4.weak[d.c] = !X4.weak[d.c]; render(); break;
+    case 'x4-again': x4start(); break;
+    case 'r4-start': r4start(); break;
+    case 'r4-stop': r4stop(); break;
+    case 'r4-clear': r4clear(); break;
+  }
+});
+document.addEventListener('input', function (e) {
+  const a = e.target.getAttribute && e.target.getAttribute('data-act');
+  if (a === 'd4-typed') D4.typed = e.target.value;
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter') return;
+  const a = e.target.getAttribute && e.target.getAttribute('data-act');
+  if (a !== 'd4-typed') return;
+  e.preventDefault();
+  const b = document.querySelector(D4.res ? '[data-act="d4-next"]' : '[data-act="d4-check"]');
+  if (b) b.click();
+});
+
+/* de eerste render in deze file gebeurde vóór de v3-laag bestond;
+   hier staat alles klaar, dus teken opnieuw. */
+try { render(); } catch (e) {}
 
 </script>
 </body>
