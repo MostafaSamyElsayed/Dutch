@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F2942">
-<meta name="description" content="De Opmaat — Dutch study app (A0 naar A2). Werkt offline, bewaart je voortgang op dit apparaat.">
-<title>De Opmaat — Dutch Study App (A0 → A2)</title>
+<meta name="description" content="Spreektaal — Dutch study app (A0 naar A2). Werkt offline, bewaart je voortgang op dit apparaat.">
+<title>Spreektaal — Dutch Study App (A0 → A2)</title>
 <style>
 /* ============================================================
-   De Opmaat — self-contained stylesheet (no network, no fonts)
+   Spreektaal — self-contained stylesheet (no network, no fonts)
    ============================================================ */
 :root{
   --paper:#FAF8F5; --card:#FFFFFF; --ink:#0F2942; --ink2:#334155; --muted:#64748B;
@@ -598,8 +598,8 @@ input[type=text]:focus{outline:3px solid #93C5FD;outline-offset:1px;border-color
     <svg><use href="#i-menu"/></svg>
   </button>
   <button class="brand" data-act="go" data-view="dashboard" aria-label="Naar dashboard">
-    <span class="brand-mark">DO</span>
-    <span class="brand-txt"><b>De Opmaat</b><span id="brandSub">Dutch A0 → A2</span></span>
+    <span class="brand-mark">S</span>
+    <span class="brand-txt"><b>Spreektaal</b><span id="brandSub">Dutch A0 → A2</span></span>
   </button>
   <div class="topbar-sp"></div>
   <button class="icon-btn" data-act="open-search" aria-label="Zoeken">
@@ -688,61 +688,61 @@ input[type=text]:focus{outline:3px solid #93C5FD;outline-offset:1px;border-color
    =========================================================== */
 
     const AUDIO_TRACKS = [
-      { id: 1, thema: 1, type: 'Listening', fileId: '12GvSj6OcdY34AUgls_r1UNRg3Y3WKKcQ', title: 'Mila & Anne in de trein (p.12)' },
-      { id: 2, thema: 1, type: 'Listening', fileId: '1-CXKP2gUS4mP7qxN0qA-0eGPsmI7-xjY', title: 'Persoonsgegevens Eva, Pieter, Willem-Alexander (p.20)' },
-      { id: 3, thema: 1, type: 'Listening', fileId: '1tL_BNl-bygNIuWuNT24Y7H5gZkFn3yW-', title: 'Willem & Theo maken een afspraak (p.25)' },
-      { id: 4, thema: 1, type: 'Listening', fileId: '1s43ADsHAra7uX1pNnIzbX3qS6bqkRItD', title: 'Voorwerpen in het lokaal (p.28)' },
-      { id: 5, thema: 1, type: 'Taalhulp', fileId: '1Pn9TMbdkIPq6Rkfj7_ej2gaHLeSYur5i', title: 'Taalhulp Kennismaken (p.17–18)' },
-      { id: 6, thema: 1, type: 'Taalhulp', fileId: '1K-svdamvbD00TREqU5EPb8bW9cSFHJn8', title: 'Taalhulp Het Alfabet (p.19)' },
-      { id: 7, thema: 1, type: 'Taalhulp', fileId: '1a0tWGAbCZaVYP5k0io78oq5n5ZB4G7P8', title: 'Taalhulp Dagen, dagdelen, klok & maanden (p.19–20)' },
-      { id: 8, thema: 1, type: 'Taalhulp', fileId: '1Nm8J9-tq3lkVI-XwJOEoT9acgFD3t9uu', title: 'Taalhulp Een afspraak maken (p.25)' },
-      { id: 9, thema: 1, type: 'Taalhulp', fileId: '198xRAeCYUtqIFaOwkEZ_wY5N-1hH-9Cm', title: 'Taalhulp Getallen 0–1.000.000 (p.18)' },
-      { id: 10, thema: 2, type: 'Listening', fileId: '17B3uHdXqtcgkFVritEzT5WcDl6-e6DGK', title: 'Verjaardagsfeest van Simone (p.32)' },
-      { id: 11, thema: 2, type: 'Listening', fileId: '1l6yjOsfxmM2F6AA3EMUGUUXYYnU6pnHx', title: 'Willem vertelt over zijn familie (p.39)' },
-      { id: 12, thema: 2, type: 'Listening', fileId: '1MawJEOwCkwH3GawSzuaCh_LfSuVdShV4', title: 'Mevrouw de Graaf stamboom (p.40)' },
-      { id: 13, thema: 2, type: 'Taalhulp', fileId: '1VEl1_Jf7kizZLIkHFgmr7Uif1KlQht3w', title: 'Taalhulp Wensen & Sociale Reacties (p.48)' },
-      { id: 14, thema: 3, type: 'Listening', fileId: '1YpksxiScybcf7fSKRheSRBMocuMQqtlX', title: 'Boodschappen: Bij de bakker (p.53)' },
-      { id: 15, thema: 3, type: 'Listening', fileId: '1A7Y-gzw6_AEP-N7k98gpM7FGdAi6nDmL', title: 'Boodschappen: Bij de slager (p.54)' },
-      { id: 16, thema: 3, type: 'Listening', fileId: '1DDEw8qRiG1VTVhw4VFsQFsAtmtgXyEI1', title: 'Boodschappen: Bij de groenteboer (p.54)' },
-      { id: 17, thema: 3, type: 'Listening', fileId: '13sNQ5A3DJM5qoPhsJc1R_YYemSq8OGt_', title: 'Koopavond: In de kledingwinkel (p.62)' },
-      { id: 18, thema: 3, type: 'Listening', fileId: '1HqDqygbRmZC-dIXeOGoyH5XuXq1Pyy4O', title: 'Koopavond: In de schoenenzaak (p.63)' },
-      { id: 19, thema: 3, type: 'Listening', fileId: '1DiIStCXqSpjvXWNgZjeV96Ome8xaNhhU', title: 'Vier personen over kleding/winkels (p.67)' },
-      { id: 20, thema: 3, type: 'Listening', fileId: '1GVimcwqYNi1VQ6WLWzZPrV-x7Dj5FhL7', title: 'Mila & Simone koffie drinken (p.68)' },
-      { id: 21, thema: 3, type: 'Taalhulp', fileId: '1rmN1G-_JYW8dzAZOOsiU-T2DwwaV9Jfq', title: 'Taalhulp Boodschappen doen & gewicht (p.55–56)' },
-      { id: 22, thema: 3, type: 'Taalhulp', fileId: '1siCkRiH2JEVb8MQYezA4zaq0bhqQ5Mjx', title: 'Taalhulp Kleding en schoenen kopen (p.66)' },
-      { id: 23, thema: 3, type: 'Taalhulp', fileId: '11-qWtwVfCCGSTsFNngylFo7Ojty8vX9w', title: 'Taalhulp In een café/eetcafé/restaurant (p.69)' },
-      { id: 24, thema: 4, type: 'Listening', fileId: '1hAK2sBKV937sXaPR32Ud7FBXHaXirJPk', title: 'Op weg naar Schiphol in de dubbeldekker (p.75)' },
-      { id: 25, thema: 4, type: 'Listening', fileId: '1R1hxKaXFGKXmgO4djpRo6DHQpAm19F3R', title: 'Reistijd Peter, Olga & Jaap (p.81)' },
-      { id: 26, thema: 4, type: 'Listening', fileId: '1FF06EHpC9pKDO2pn-6vnUSA8CHcm1vED', title: 'Weekendje Maastricht deel 1 (p.84)' },
-      { id: 27, thema: 4, type: 'Listening', fileId: '1KgAlvsNNnVefNzxFSHTxAX2vJ5ROyG4x', title: 'Weekendje Maastricht deel 2 (p.84)' },
-      { id: 28, thema: 4, type: 'Listening', fileId: '1EXi9-kTUV2QM8cost66_atJ1iPFhgK8_', title: 'Weekendje Maastricht deel 3 (p.85)' },
-      { id: 29, thema: 4, type: 'Taalhulp', fileId: '14HhCgyPQwWvxKusYiRfi3eZaO9Ftmdwq', title: 'Taalhulp Vervoermiddelen & Reistijd (p.80)' },
-      { id: 30, thema: 5, type: 'Listening', fileId: '15be5C0SeAfxRuNkCTLuPitggZo8Xja1p', title: 'Willem & Linda in de kantine (p.95)' },
-      { id: 31, thema: 5, type: 'Listening', fileId: '1z_8QP_-pOlu1c24qBkAC4mD26Af9vQGS', title: 'Werkdag van Agnes (p.103)' },
-      { id: 32, thema: 5, type: 'Listening', fileId: '1p-HVz3R6qcZ78MQIA5RGmR6kb8Q02-zN', title: 'Studiedag van Jan (p.103)' },
-      { id: 33, thema: 5, type: 'Listening', fileId: '1UNAurznOC2awnUOSa5_kLU6-k9C5l76N', title: 'Agnes belt Gerard om af te spreken (p.104)' },
-      { id: 34, thema: 5, type: 'Listening', fileId: '13proDo8YO9hCIfZhqJE93nxSkrkujxCI', title: 'Vrienden in de kantine van de tennisclub (p.108)' },
-      { id: 35, thema: 5, type: 'Taalhulp', fileId: '1Ammr0h7I2dZdoksPdn5YJUWKq-I8sswg', title: 'Taalhulp Frequentie (p.96–97)' },
-      { id: 36, thema: 5, type: 'Taalhulp', fileId: '1y4z6RG1KsBfASmfrPvapE_K2jwc3iTfs', title: 'Taalhulp De klok deel 2 (p.97–98)' },
-      { id: 37, thema: 5, type: 'Taalhulp', fileId: '1yfx_35fgRiB4ov423WOs1nAxXlg8BtwW', title: 'Taalhulp Tijdsaanduiding (p.98)' },
-      { id: 38, thema: 5, type: 'Taalhulp', fileId: '1_wUVnSyQSjA5yaTceyr-6Lkr-I_kgfkJ', title: "Taalhulp Vrije tijd en hobby's (p.105–106)" },
-      { id: 39, thema: 6, type: 'Listening', fileId: '197phYXft6ram2w5vSwiAyhkQhxufeojj', title: 'Willem & Mila bij de makelaar (p.117)' },
-      { id: 40, thema: 6, type: 'Listening', fileId: '1VxlAlCyIBPDh6U-0ges32MKBzbQ9rnpf', title: 'Beschrijving van een studeerkamer (p.126)' },
-      { id: 41, thema: 7, type: 'Listening', fileId: '1gjUMMt2Btvu8Tsjj7oxjQdop0lPwELw6', title: "Willem's gekneusde linkerenkel & huisarts (p.139)" },
-      { id: 42, thema: 7, type: 'Listening', fileId: '1VsGQ0hHXh-s5Dw16sv9O1HDQ0Pzd_vvQ', title: 'Vivianne Koenders — familiepraktijk in Emmen (p.152)' },
-      { id: 43, thema: 7, type: 'Taalhulp', fileId: '1HXHcQFWK0YnkBvA1t0neIhHXGRoeiJ8v', title: 'Taalhulp Bij de dokter (p.150)' },
-      { id: 44, thema: 8, type: 'Listening', fileId: '1tX-t5ZJ5kZOKg02K5ZZxCDUAxochfeIM', title: 'Vakantieplannen: Peru vs. Griekenland (p.163)' },
-      { id: 45, thema: 8, type: 'Listening', fileId: '1tXKmqT5Yn3ejmZe6X-Ym9dshnQC5FHix', title: 'Marleen van Doorn woont in Moskou (p.169)' },
-      { id: 46, thema: 8, type: 'Listening', fileId: '1sp8mSMZb9rD0MnmHFEUe76-MF0L3WluA', title: 'Drie koppels: Carla/Tim, Doris/Julius, Karin/Joshua (p.175)' },
-      { id: 47, thema: 8, type: 'Listening', fileId: '1uJtalT-pXn5pHndT19lUlX66LTNRKtDd', title: 'Persoonsbeschrijvingen: Alice & Henk (p.180)' },
-      { id: 48, thema: 8, type: 'Listening', fileId: '1zo0Exh5eXKq_QKseIurVi2cVEhAgCC-G', title: 'Radio Bart van der Ploeg & Emma over Roderick (p.182)' },
-      { id: 49, thema: 9, type: 'Listening', fileId: '1kkFO6nfNxGhVwkk-CWl01GopYkZilTC4', title: 'Willem belt Taleninstituut Europa (p.187)' },
-      { id: 50, thema: 9, type: 'Listening', fileId: '1Qp27MB0vPJStya3-nPRaXO_CNd-tUsMw', title: 'Maarten studeert bedrijfseconomie in Rotterdam (p.196)' },
-      { id: 51, thema: 9, type: 'Listening', fileId: '1jfqRk0IDoqrtWbDr6EvW9I3UUgzDnEUr', title: 'Ellen — projectmanager reclamebureau (p.199)' },
-      { id: 52, thema: 9, type: 'Taalhulp', fileId: '1BNX5r7fX7RU-iGdWu6BQ2t72gzT89dJ7', title: 'Taalhulp Telefoneren (p.188)' },
-      { id: 53, thema: 10, type: 'Listening', fileId: '1tpBVtvhnG98L7H7tDPuwc7XhmnFWkkhJ', title: 'Mila vertelt over haar verleden, heden & toekomst (p.205)' },
-      { id: 54, thema: 10, type: 'Listening', fileId: '1IbWcrlpJg2u17M2Wyepd3It9v1frqfF9', title: 'Dimitris Simopoulou — 25 jaar Restaurant Athene (p.210)' }
-    ];
+  { id: 1, thema: 1, type: 'Listening', fileId: '12GvSj6OcdY34AUgls_r1UNRg3Y3WKKcQ', title: "In de trein: waar kom je vandaan?" },
+  { id: 2, thema: 1, type: 'Listening', fileId: '1-CXKP2gUS4mP7qxN0qA-0eGPsmI7-xjY', title: "Iemand stelt zich voor: naam, adres, telefoon" },
+  { id: 3, thema: 1, type: 'Listening', fileId: '1tL_BNl-bygNIuWuNT24Y7H5gZkFn3yW-', title: "Samen een afspraak maken" },
+  { id: 4, thema: 1, type: 'Listening', fileId: '1s43ADsHAra7uX1pNnIzbX3qS6bqkRItD', title: "Wat ligt er op tafel en in het lokaal?" },
+  { id: 5, thema: 1, type: 'Taalhulp', fileId: '1Pn9TMbdkIPq6Rkfj7_ej2gaHLeSYur5i', title: "Taalhulp: kennismaken" },
+  { id: 6, thema: 1, type: 'Taalhulp', fileId: '1K-svdamvbD00TREqU5EPb8bW9cSFHJn8', title: "Taalhulp: het alfabet" },
+  { id: 7, thema: 1, type: 'Taalhulp', fileId: '1a0tWGAbCZaVYP5k0io78oq5n5ZB4G7P8', title: "Taalhulp: dagen, dagdelen, klok en maanden" },
+  { id: 8, thema: 1, type: 'Taalhulp', fileId: '1Nm8J9-tq3lkVI-XwJOEoT9acgFD3t9uu', title: "Taalhulp: een afspraak maken" },
+  { id: 9, thema: 1, type: 'Taalhulp', fileId: '198xRAeCYUtqIFaOwkEZ_wY5N-1hH-9Cm', title: "Taalhulp: getallen" },
+  { id: 10, thema: 2, type: 'Listening', fileId: '17B3uHdXqtcgkFVritEzT5WcDl6-e6DGK', title: "Een verjaardagsfeest: wie komt er en wat neem je mee?" },
+  { id: 11, thema: 2, type: 'Listening', fileId: '1l6yjOsfxmM2F6AA3EMUGUUXYYnU6pnHx', title: "Iemand vertelt over zijn familie" },
+  { id: 12, thema: 2, type: 'Listening', fileId: '1MawJEOwCkwH3GawSzuaCh_LfSuVdShV4', title: "Een stamboom uitleggen" },
+  { id: 13, thema: 2, type: 'Taalhulp', fileId: '1VEl1_Jf7kizZLIkHFgmr7Uif1KlQht3w', title: "Taalhulp: wensen en sociale reacties" },
+  { id: 14, thema: 3, type: 'Listening', fileId: '1YpksxiScybcf7fSKRheSRBMocuMQqtlX', title: "Bij de bakker" },
+  { id: 15, thema: 3, type: 'Listening', fileId: '1A7Y-gzw6_AEP-N7k98gpM7FGdAi6nDmL', title: "Bij de slager" },
+  { id: 16, thema: 3, type: 'Listening', fileId: '1DDEw8qRiG1VTVhw4VFsQFsAtmtgXyEI1', title: "Bij de groenteboer" },
+  { id: 17, thema: 3, type: 'Listening', fileId: '13sNQ5A3DJM5qoPhsJc1R_YYemSq8OGt_', title: "In de kledingwinkel" },
+  { id: 18, thema: 3, type: 'Listening', fileId: '1HqDqygbRmZC-dIXeOGoyH5XuXq1Pyy4O', title: "In de schoenenzaak" },
+  { id: 19, thema: 3, type: 'Listening', fileId: '1DiIStCXqSpjvXWNgZjeV96Ome8xaNhhU', title: "Vier mensen over kleding en winkelen" },
+  { id: 20, thema: 3, type: 'Listening', fileId: '1GVimcwqYNi1VQ6WLWzZPrV-x7Dj5FhL7', title: "Koffie drinken en praten over de dag" },
+  { id: 21, thema: 3, type: 'Taalhulp', fileId: '1rmN1G-_JYW8dzAZOOsiU-T2DwwaV9Jfq', title: "Taalhulp: boodschappen en gewicht" },
+  { id: 22, thema: 3, type: 'Taalhulp', fileId: '1siCkRiH2JEVb8MQYezA4zaq0bhqQ5Mjx', title: "Taalhulp: kleding en schoenen kopen" },
+  { id: 23, thema: 3, type: 'Taalhulp', fileId: '11-qWtwVfCCGSTsFNngylFo7Ojty8vX9w', title: "Taalhulp: in een café of restaurant" },
+  { id: 24, thema: 4, type: 'Listening', fileId: '1hAK2sBKV937sXaPR32Ud7FBXHaXirJPk', title: "Op weg naar het vliegveld" },
+  { id: 25, thema: 4, type: 'Listening', fileId: '1R1hxKaXFGKXmgO4djpRo6DHQpAm19F3R', title: "Drie mensen over hun reistijd" },
+  { id: 26, thema: 4, type: 'Listening', fileId: '1FF06EHpC9pKDO2pn-6vnUSA8CHcm1vED', title: "Een weekend weg, deel 1" },
+  { id: 27, thema: 4, type: 'Listening', fileId: '1KgAlvsNNnVefNzxFSHTxAX2vJ5ROyG4x', title: "Een weekend weg, deel 2" },
+  { id: 28, thema: 4, type: 'Listening', fileId: '1EXi9-kTUV2QM8cost66_atJ1iPFhgK8_', title: "Een weekend weg, deel 3" },
+  { id: 29, thema: 4, type: 'Taalhulp', fileId: '14HhCgyPQwWvxKusYiRfi3eZaO9Ftmdwq', title: "Taalhulp: vervoer en reistijd" },
+  { id: 30, thema: 5, type: 'Listening', fileId: '15be5C0SeAfxRuNkCTLuPitggZo8Xja1p', title: "In de kantine praten over hobby’s" },
+  { id: 31, thema: 5, type: 'Listening', fileId: '1z_8QP_-pOlu1c24qBkAC4mD26Af9vQGS', title: "Een werkdag van begin tot eind" },
+  { id: 32, thema: 5, type: 'Listening', fileId: '1p-HVz3R6qcZ78MQIA5RGmR6kb8Q02-zN', title: "Een studiedag van begin tot eind" },
+  { id: 33, thema: 5, type: 'Listening', fileId: '1UNAurznOC2awnUOSa5_kLU6-k9C5l76N', title: "Bellen om iets af te spreken" },
+  { id: 34, thema: 5, type: 'Listening', fileId: '13proDo8YO9hCIfZhqJE93nxSkrkujxCI', title: "Vrienden praten na het sporten" },
+  { id: 35, thema: 5, type: 'Taalhulp', fileId: '1Ammr0h7I2dZdoksPdn5YJUWKq-I8sswg', title: "Taalhulp: hoe vaak?" },
+  { id: 36, thema: 5, type: 'Taalhulp', fileId: '1y4z6RG1KsBfASmfrPvapE_K2jwc3iTfs', title: "Taalhulp: de klok, deel 2" },
+  { id: 37, thema: 5, type: 'Taalhulp', fileId: '1yfx_35fgRiB4ov423WOs1nAxXlg8BtwW', title: "Taalhulp: tijdsaanduiding" },
+  { id: 38, thema: 5, type: 'Taalhulp', fileId: '1_wUVnSyQSjA5yaTceyr-6Lkr-I_kgfkJ', title: "Taalhulp: vrije tijd en hobby’s" },
+  { id: 39, thema: 6, type: 'Listening', fileId: '197phYXft6ram2w5vSwiAyhkQhxufeojj', title: "Bij de makelaar: een woning zoeken" },
+  { id: 40, thema: 6, type: 'Listening', fileId: '1VxlAlCyIBPDh6U-0ges32MKBzbQ9rnpf', title: "Een kamer beschrijven" },
+  { id: 41, thema: 7, type: 'Listening', fileId: '1gjUMMt2Btvu8Tsjj7oxjQdop0lPwELw6', title: "Bij de huisarts met een verstuikte enkel" },
+  { id: 42, thema: 7, type: 'Listening', fileId: '1VsGQ0hHXh-s5Dw16sv9O1HDQ0Pzd_vvQ', title: "Een huisartsenpraktijk stelt zich voor" },
+  { id: 43, thema: 7, type: 'Taalhulp', fileId: '1HXHcQFWK0YnkBvA1t0neIhHXGRoeiJ8v', title: "Taalhulp: bij de dokter" },
+  { id: 44, thema: 8, type: 'Listening', fileId: '1tX-t5ZJ5kZOKg02K5ZZxCDUAxochfeIM', title: "Twee vakantieplannen vergelijken" },
+  { id: 45, thema: 8, type: 'Listening', fileId: '1tXKmqT5Yn3ejmZe6X-Ym9dshnQC5FHix', title: "Iemand vertelt over wonen in het buitenland" },
+  { id: 46, thema: 8, type: 'Listening', fileId: '1sp8mSMZb9rD0MnmHFEUe76-MF0L3WluA', title: "Drie stellen vertellen over elkaar" },
+  { id: 47, thema: 8, type: 'Listening', fileId: '1uJtalT-pXn5pHndT19lUlX66LTNRKtDd', title: "Twee mensen beschrijven" },
+  { id: 48, thema: 8, type: 'Listening', fileId: '1zo0Exh5eXKq_QKseIurVi2cVEhAgCC-G', title: "Een radioprogramma: iemand beschrijven" },
+  { id: 49, thema: 9, type: 'Listening', fileId: '1kkFO6nfNxGhVwkk-CWl01GopYkZilTC4', title: "Bellen naar een taleninstituut" },
+  { id: 50, thema: 9, type: 'Listening', fileId: '1Qp27MB0vPJStya3-nPRaXO_CNd-tUsMw', title: "Een student vertelt over zijn opleiding" },
+  { id: 51, thema: 9, type: 'Listening', fileId: '1jfqRk0IDoqrtWbDr6EvW9I3UUgzDnEUr', title: "Iemand vertelt over haar werk" },
+  { id: 52, thema: 9, type: 'Taalhulp', fileId: '1BNX5r7fX7RU-iGdWu6BQ2t72gzT89dJ7', title: "Taalhulp: telefoneren" },
+  { id: 53, thema: 10, type: 'Listening', fileId: '1tpBVtvhnG98L7H7tDPuwc7XhmnFWkkhJ', title: "Vertellen over vroeger, nu en later" },
+  { id: 54, thema: 10, type: 'Listening', fileId: '1IbWcrlpJg2u17M2Wyepd3It9v1frqfF9', title: "Een restauranthouder over 25 jaar werk" }
+];
     /* which track covers exercise n of a theme (numbers only, no filenames) */
     const OEF_TRACK = {"1": {"14": 3, "19": 4, "2": 1, "6": 2}, "10": {"2": 53, "6": 54}, "2": {"11": 11, "12": 12, "3": 10}, "3": {"10": 17, "15": 19, "18": 20, "2": 14}, "4": {"10": 26, "2": 24, "6": 25}, "5": {"11": 33, "17": 34, "2": 30, "9": 31}, "6": {"2": 39, "6": 40}, "7": {"17": 42, "2": 41}, "8": {"14": 46, "17": 47, "2": 44, "21": 48, "7": 45}, "9": {"10": 50, "13": 51, "2": 49}};
 
@@ -893,7 +893,7 @@ input[type=text]:focus{outline:3px solid #93C5FD;outline-offset:1px;border-color
 
     const GRAMMAR_MODULES = [
       {
-        id: 'm1', title: '1. Het verbum (1.1–1.9)', oefs: 'Oefening 1–20',
+        id: 'm1', title: '1. Het verbum', oefs: '',
         summary: 'Presens, Modale verba, Perfectum (regelmatig/onregelmatig/zijn), Imperfectum, Imperatief, Separabele verba, Reflexieve verba, Toekomst, om...te.',
         items: [
           { p: 'Oef 1 (Presens): ___ (wonen) jij in Amsterdam?', a: 'Woon' },
@@ -904,7 +904,7 @@ input[type=text]:focus{outline:3px solid #93C5FD;outline-offset:1px;border-color
         ]
       },
       {
-        id: 'm2', title: '2. Zinsbouw (2.1–2.5)', oefs: 'Oefening 21–30',
+        id: 'm2', title: '2. Zinsbouw', oefs: '',
         summary: 'Hoofdzin (V2), Inversie (Time/Place first), Vraagzinnen, Bijzin (verb at end after omdat/als/dat), Indirecte rede.',
         items: [
           { p: 'Oef 22 (Inversie): Morgen ___ (ga ik / ik ga) naar Delft.', a: 'ga ik' },
@@ -913,7 +913,7 @@ input[type=text]:focus{outline:3px solid #93C5FD;outline-offset:1px;border-color
         ]
       },
       {
-        id: 'm3', title: '3. Pronomina (3.1–3.3)', oefs: 'Oefening 31–38',
+        id: 'm3', title: '3. Pronomina', oefs: '',
         summary: 'Personaal (subject/object), Possessief (ons/onze), Demonstratief (deze/dit/die/dat).',
         items: [
           { p: 'Oef 32 (Object): Ken jij Pieter? Ja, ik ken ___ (hij/hem).', a: 'hem' },
@@ -922,7 +922,7 @@ input[type=text]:focus{outline:3px solid #93C5FD;outline-offset:1px;border-color
         ]
       },
       {
-        id: 'm4', title: '4. Adjectief & 5. Comparatief/Superlatief', oefs: 'Oefening 39–45',
+        id: 'm4', title: '4. Adjectief & 5. Comparatief/Superlatief', oefs: '',
         summary: '-e inflection rule (no -e before een + singular het-word) & Comparatief/Superlatief.',
         items: [
           { p: 'Oef 40 (Adjectief): Dat is een ___ (mooi) schilderij. (het schilderij)', a: 'mooi' },
@@ -931,7 +931,7 @@ input[type=text]:focus{outline:3px solid #93C5FD;outline-offset:1px;border-color
         ]
       },
       {
-        id: 'm5', title: '6. Negatie, 7. Pluralis & 8. Er (8.1–8.3)', oefs: 'Oefening 46–54',
+        id: 'm5', title: '6. Negatie, 7. Pluralis & 8. Er', oefs: '',
         summary: 'Geen vs Niet, Plurals (-en, -s, -\'s), and 3 uses of Er (plaats, numerale, indefiniet subject).',
         items: [
           { p: 'Oef 47 (Negatie): Wij hebben ___ (geen/niet) auto.', a: 'geen' },
@@ -947,72 +947,11 @@ const THEMAS = [
   "title": "Kennismaken en afspreken",
   "en": "Introductions & Making Appointments",
   "bookKey": "book1",
-  "pages": "pp. 10–29",
+  "pages": "deel 1 van 10",
   "oefCount": 21,
   "hasTranscript": false,
   "texts": [{"title":"Lina begint vandaag","body":"Er komt vandaag een nieuwe collega bij het team. Zij heet Lina en zij komt uit Alexandrië. Mostafa haalt haar op bij de ingang en zij lopen samen naar de vierde verdieping. Hij laat haar de keuken, de vergaderruimte en de computers zien. Om tien uur hebben zij een kort gesprek met de teamleider. Lina krijgt een eigen bureau naast het raam. Mostafa zegt: \"Als je een vraag hebt, kom gerust naar mij toe.\" Lina lacht en zegt: \"Dank je wel. Ik ben een beetje zenuwachtig.\"","qs":[{"q":"Waar komt Lina vandaan?","opts":["Uit Alexandrië","Uit Caïro","Uit Utrecht"],"ans":0},{"q":"Op welke verdieping is het team?","opts":["De begane grond","De vierde","De tiende"],"ans":1},{"q":"Wat krijgt Lina?","opts":["Een eigen bureau","Een nieuwe telefoon","Een auto"],"ans":0},{"q":"Hoe voelt Lina zich?","opts":["Boos","Moe","Zenuwachtig"],"ans":2}]}],
-  "listening": [
-   {
-    "oef": "Oefening 2 (p. 12)",
-    "trackId": 1,
-    "desc": "Mila & Anne in de trein naar Utrecht.",
-    "qs": [
-     {
-      "q": "Waar wonen Mila en Anne?",
-      "opts": [
-       "Allebei in Amsterdam",
-       "Mila in Utrecht, Anne in Amsterdam",
-       "Allebei in Utrecht"
-      ],
-      "ans": 2
-     },
-     {
-      "q": "Wat doet Mila in Nederland?",
-      "opts": [
-       "Ze studeert rechten",
-       "Ze leert Nederlands en zoekt werk",
-       "Ze is op vakantie"
-      ],
-      "ans": 1
-     }
-    ]
-   },
-   {
-    "oef": "Oefening 6 (p. 20)",
-    "trackId": 2,
-    "desc": "Persoonsgegevens van Eva, Pieter en Willem-Alexander (naam, adres, postcode, geboortedatum)."
-   },
-   {
-    "oef": "Oefening 14 (p. 25)",
-    "trackId": 3,
-    "desc": "Willem & Theo maken een afspraak.",
-    "qs": [
-     {
-      "q": "Wanneer spreken Willem en Theo af?",
-      "opts": [
-       "Maandagavond",
-       "Woensdagavond",
-       "Vrijdagmiddag"
-      ],
-      "ans": 1
-     },
-     {
-      "q": "Hoe laat spreken ze af?",
-      "opts": [
-       "Om zeven uur",
-       "Om acht uur",
-       "Om half negen"
-      ],
-      "ans": 1
-     }
-    ]
-   },
-   {
-    "oef": "Oefening 19 (p. 28)",
-    "trackId": 4,
-    "desc": "Voorwerpen in het lokaal en op tafel."
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":1,"desc":"In de trein: waar kom je vandaan?","qs":[{"q":"Waar wonen de twee sprekers?","opts":["Allebei in Amsterdam","De een in Utrecht, de ander in Amsterdam","Allebei in Utrecht"],"ans":2},{"q":"Wat doet een van de twee in Nederland?","opts":["Ze studeert rechten","Ze leert Nederlands en zoekt werk","Ze is op vakantie"],"ans":1}]},{"oef":"Luisteroefening 2","trackId":2,"desc":"Iemand stelt zich voor: naam, adres, telefoon","qs":[]},{"oef":"Luisteroefening 3","trackId":3,"desc":"Samen een afspraak maken","qs":[{"q":"Wanneer spreken de twee mannen af?","opts":["Maandagavond","Woensdagavond","Vrijdagmiddag"],"ans":1},{"q":"Hoe laat spreken ze af?","opts":["Om zeven uur","Om acht uur","Om half negen"],"ans":1}]},{"oef":"Luisteroefening 4","trackId":4,"desc":"Wat ligt er op tafel en in het lokaal?","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1024,62 +963,11 @@ const THEMAS = [
      "b": "Hoofdzin: Conjugated verb is ALWAYS in Position 2 (Ik woon in Utrecht). Closed Yes/No Question: Verb in Pos 1 (Woon jij in Utrecht?). Open Question: Interrogatief (Wie, Wat, Waar, Hoe, Welke, Wanneer, Waarom) + Verb in Pos 2. Begin je met tijd of plaats, dan komt het verbum meteen daarna en schuift het subject op: Morgen ga ik naar de les. In Utrecht woont mijn broer."
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 4 (p. 14) — Vul het juiste werkwoord in (Presens)",
-     "items": [
-      {
-       "p": "Willem ___ (werken) bij een krant.",
-       "a": "werkt"
-      },
-      {
-       "p": "Willem en Mila ___ (wonen) in Utrecht.",
-       "a": "wonen"
-      },
-      {
-       "p": "___ (spreken) jij Nederlands?",
-       "a": "Spreek"
-      },
-      {
-       "p": "Mila ___ (komen) uit Spanje.",
-       "a": "komt"
-      },
-      {
-       "p": "Wij ___ (hebben) een afspraak om drie uur.",
-       "a": "hebben"
-      },
-      {
-       "p": "Ik ___ (zijn) 28 jaar.",
-       "a": "ben"
-      }
-     ]
-    },
-    {
-     "title": "Oefening 21 (p. 29) — Welk woord hoort er niet bij? (Odd-One-Out)",
-     "items": [
-      {
-       "p": "maandag – dinsdag – januari – vrijdag",
-       "a": "januari"
-      },
-      {
-       "p": "stoel – tafel – bord – trein",
-       "a": "trein"
-      },
-      {
-       "p": "ochtend – middag – avond – week",
-       "a": "week"
-      },
-      {
-       "p": "wie – wat – waar – wonen",
-       "a": "wonen"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"Presens: vul het juiste werkwoord in","items":[{"p":"Mostafa ___ (werken) bij een callcenter in Caïro.","a":"werkt"},{"p":"Wij ___ (wonen) in Caïro, niet ver van de markt.","a":"wonen"},{"p":"___ (spreken) jij Nederlands met je team?","a":"Spreek"},{"p":"Mijn dochter ___ (zijn) zeven jaar.","a":"is"},{"p":"Jij ___ (heten) toch Lina?","a":"heet"},{"p":"De klanten ___ (bellen) elke ochtend om negen uur.","a":"bellen"}]},{"title":"De zin en de vraag","items":[{"p":"Vandaag ___ (werken) ik tot elf uur.","a":"werk"},{"p":"___ (komen) je morgen naar het overleg?","a":"Kom"},{"p":"Ik drink koffie. ___ (drinken) jij ook koffie?","a":"Drink"},{"p":"Om negen uur ___ (beginnen) de eerste gesprekken.","a":"beginnen"},{"p":"Waar ___ (wonen) jij?","a":"woon"},{"p":"Mijn teamleider ___ (heten) Sanne.","a":"heet"}]}]
   },
   "taalhulp": [
    {
-    "cat": "Kennismaken (p. 17–18)",
+    "cat": "Kennismaken",
     "lines": [
      "Hallo, ik ben ... / Mijn naam is ...",
      "Aangenaam kennis te maken!",
@@ -1090,7 +978,7 @@ const THEMAS = [
     ]
    },
    {
-    "cat": "Dagen, Dagdelen & Maanden (p. 19–20)",
+    "cat": "Dagen, Dagdelen & Maanden",
     "lines": [
      "maandag, dinsdag, woensdag, donderdag, vrijdag, zaterdag, zondag",
      "'s ochtends, 's middags, 's avonds, 's nachts",
@@ -1098,7 +986,7 @@ const THEMAS = [
     ]
    },
    {
-    "cat": "Een afspraak maken (p. 25)",
+    "cat": "Een afspraak maken",
     "lines": [
      "Zullen we iets afspreken?",
      "Wanneer heb je tijd?",
@@ -1109,7 +997,7 @@ const THEMAS = [
    }
   ],
   "writing": {
-   "title": "Oefening 12 (p. 23) — Museumkaart Bestelformulier & Zelfintroductie",
+   "title": "Museumkaart Bestelformulier & Zelfintroductie",
    "prompt": "Fill out your personal details (Achternaam, Voornaam, Adres, Postcode, Woonplaats, Geboortedatum, E-mail) and write 5 sentences introducing yourself in Dutch.",
    "model": "Hallo! Ik heet Sara en ik ben 29 jaar. Ik kom uit Egypte, maar ik woon nu in Utrecht. Ik werk als ontwerper. Zullen we donderdagmiddag om twee uur afspreken?"
   },
@@ -1127,38 +1015,11 @@ const THEMAS = [
   "title": "Feesten",
   "en": "Celebrations, Birthdays & Family",
   "bookKey": "book1",
-  "pages": "pp. 30–51",
+  "pages": "deel 2 van 10",
   "oefCount": 31,
   "hasTranscript": false,
   "texts": [{"title":"Een verjaardag op de afdeling","body":"Vrijdag is het feest op de afdeling. Een collega wordt veertig jaar. Het team koopt samen een taart en een cadeau. Mostafa verzamelt het geld: iedereen betaalt vijftig pond. Om vier uur stoppen de gesprekken even. De jarige komt binnen en iedereen klapt. Er is taart met koffie en thee. Na twintig minuten gaan de telefoons weer. De jarige zegt: \"Dank jullie wel, dit is een mooie middag.\" Mostafa stuurt later een foto naar de groep.","qs":[{"q":"Hoe oud wordt de collega?","opts":["Dertig","Veertig","Vijftig"],"ans":1},{"q":"Hoeveel betaalt iedereen?","opts":["Vijftien pond","Veertig pond","Vijftig pond"],"ans":2},{"q":"Hoe laat is het feest?","opts":["Om vier uur","Om tien uur","Om twaalf uur"],"ans":0},{"q":"Wat koopt het team?","opts":["Alleen een taart","Een taart en een cadeau","Bloemen en een boek"],"ans":1}]}],
-  "listening": [
-   {
-    "oef": "Oefening 3 (p. 32)",
-    "trackId": 10,
-    "desc": "Verjaardagsfeest van Simone (7 MCQs).",
-    "qs": [
-     {
-      "q": "Wat geeft Willem aan Simone?",
-      "opts": [
-       "Bloemen en een boek",
-       "Een fiets",
-       "Een taart"
-      ],
-      "ans": 0
-     }
-    ]
-   },
-   {
-    "oef": "Oefening 11 (p. 39)",
-    "trackId": 11,
-    "desc": "Willem vertelt over zijn familie (stamboom tabel)."
-   },
-   {
-    "oef": "Oefening 12 (p. 40)",
-    "trackId": 12,
-    "desc": "Mevrouw de Graaf vertelt over haar familie."
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":10,"desc":"Een verjaardagsfeest: wie komt er en wat neem je mee?","qs":[{"q":"Wat geeft de gast aan de jarige?","opts":["Bloemen en een boek","Een fiets","Een taart"],"ans":0}]},{"oef":"Luisteroefening 2","trackId":11,"desc":"Iemand vertelt over zijn familie","qs":[]},{"oef":"Luisteroefening 3","trackId":12,"desc":"Een stamboom uitleggen","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1174,41 +1035,11 @@ const THEMAS = [
      "b": "Plurals take -en (feesten), -s (tafels), or -'s (foto's). ALL plurals use \"de\"! Modals (zullen, willen, kunnen, mogen, moeten) put the 2nd verb (infinitive) at the END. Vormen van de modale verba: ik zal, wil, kan, mag, moet. Bij jij en u: kan of kunt, wil of wilt, zal of zult. Bij hij en zij: kan, wil, zal. Bij wij, jullie en zij: kunnen, willen, zullen, mogen, moeten."
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 4 & 5 (p. 34–35) — Possessief & Negatie (geen / niet)",
-     "items": [
-      {
-       "p": "Wij hebben een groot huis. ___ huis staat in Utrecht. (ons/onze)",
-       "a": "Ons"
-      },
-      {
-       "p": "Wij hebben twee katten. ___ katten zijn zwart. (ons/onze)",
-       "a": "Onze"
-      },
-      {
-       "p": "Ik drink ___ koffie. (geen/niet)",
-       "a": "geen"
-      },
-      {
-       "p": "Hij komt vandaag ___ . (geen/niet)",
-       "a": "niet"
-      },
-      {
-       "p": "Meervoud van \"foto\": twee ___",
-       "a": "foto's"
-      },
-      {
-       "p": "Inversie: Zaterdag ___ (gaan / wij) naar een feest.",
-       "a": "gaan wij"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"Bezittelijk voornaamwoord","items":[{"p":"Ik heb een eigen bureau. ___ bureau staat naast het raam. (mijn)","a":"Mijn"},{"p":"Wij hebben twee kinderen. ___ dochter is zeven jaar. (ons/onze)","a":"Ons"},{"p":"Wij hebben een flat. ___ flat is niet groot. (ons/onze)","a":"Onze"},{"p":"Jij hebt een nieuwe telefoon. Is dat ___ telefoon? (jouw)","a":"jouw"},{"p":"Hij heeft een auto. ___ auto is oud. (zijn)","a":"Zijn"},{"p":"Zij heeft een vraag. ___ vraag is moeilijk. (haar)","a":"Haar"}]},{"title":"Geen of niet","items":[{"p":"Ik drink ___ koffie na acht uur. (geen/niet)","a":"geen"},{"p":"Hij komt vandaag ___ naar kantoor. (geen/niet)","a":"niet"},{"p":"Dat is ___ probleem. (geen/niet)","a":"geen"},{"p":"Ik begrijp de vraag ___. (geen/niet)","a":"niet"},{"p":"Er is vandaag ___ overleg. (geen/niet)","a":"geen"},{"p":"Zij werkt ___ op zaterdag. (geen/niet)","a":"niet"}]}]
   },
   "taalhulp": [
    {
-    "cat": "Wensen & Sociale Reacties (p. 48)",
+    "cat": "Wensen & Sociale Reacties",
     "lines": [
      "Gefeliciteerd met je verjaardag!",
      "Veel plezier!",
@@ -1221,7 +1052,7 @@ const THEMAS = [
    }
   ],
   "writing": {
-   "title": "Uitnodiging schrijven (p. 49)",
+   "title": "Uitnodiging schrijven",
    "prompt": "Write a birthday or dinner invitation email to your friends including date, time, address, and RSVP.",
    "model": "Lieve vrienden, zaterdag 10 mei ben ik jarig! Ik wil dat graag vieren. Vanaf 19.30 uur zijn jullie welkom bij mij thuis. Laat even weten of je kunt komen!"
   },
@@ -1239,42 +1070,11 @@ const THEMAS = [
   "title": "Boodschappen doen en winkelen",
   "en": "Groceries, Shopping & Cafés",
   "bookKey": "book1",
-  "pages": "pp. 52–73",
+  "pages": "deel 3 van 10",
   "oefCount": 25,
   "hasTranscript": false,
   "texts": [{"title":"Boodschappen voor de week","body":"Op zaterdag gaat Mostafa naar de markt. Hij koopt brood, kaas, tomaten en twee kilo appels. De appels kosten twintig pond. Daarna gaat hij naar de supermarkt voor melk, rijst en koffie. Hij let op de aanbiedingen, want alles wordt duurder. Bij de kassa is het druk en hij wacht tien minuten. Thuis zet hij alles in de kast en in de koelkast. Zijn dochter vraagt: \"Heb je ook chocolade gekocht?\" Mostafa lacht: \"Nee, dat stond niet op de lijst.\"","qs":[{"q":"Waar koopt Mostafa brood en kaas?","opts":["In de supermarkt","Op de markt","Bij de bakker"],"ans":1},{"q":"Hoeveel kosten de appels?","opts":["Twee pond","Twaalf pond","Twintig pond"],"ans":2},{"q":"Waarom let hij op de aanbiedingen?","opts":["Alles wordt duurder","Hij heeft haast","Hij houdt van winkelen"],"ans":0},{"q":"Wat is hij vergeten?","opts":["Melk","Rijst","Chocolade"],"ans":2}]}],
-  "listening": [
-   {
-    "oef": "Oefening 2A (p. 53)",
-    "trackId": 14,
-    "desc": "Bij de bakker."
-   },
-   {
-    "oef": "Oefening 2B (p. 54)",
-    "trackId": 15,
-    "desc": "Bij de slager."
-   },
-   {
-    "oef": "Oefening 2C (p. 54)",
-    "trackId": 16,
-    "desc": "Bij de groenteboer."
-   },
-   {
-    "oef": "Oefening 10A/B (p. 62–63)",
-    "trackId": 17,
-    "desc": "Koopavond: In de kledingwinkel & schoenenzaak."
-   },
-   {
-    "oef": "Oefening 15 (p. 67)",
-    "trackId": 19,
-    "desc": "Vier personen over kleding en winkels."
-   },
-   {
-    "oef": "Oefening 18 (p. 68)",
-    "trackId": 20,
-    "desc": "Mila & Simone koffie drinken."
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":14,"desc":"Bij de bakker","qs":[]},{"oef":"Luisteroefening 2","trackId":15,"desc":"Bij de slager","qs":[]},{"oef":"Luisteroefening 3","trackId":16,"desc":"Bij de groenteboer","qs":[]},{"oef":"Luisteroefening 4","trackId":17,"desc":"In de kledingwinkel","qs":[]},{"oef":"Luisteroefening 5","trackId":19,"desc":"Vier mensen over kleding en winkelen","qs":[]},{"oef":"Luisteroefening 6","trackId":20,"desc":"Koffie drinken en praten over de dag","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1290,37 +1090,11 @@ const THEMAS = [
      "b": "Hoeveel appels heb je? Ik heb er drie. Weights: 1 ons = 100 gram | 1 pond = 500 gram | 1 kilo = 1000 gram."
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 5, 7 & 12 (p. 57–65) — Adjectief, Er & Pronomina",
-     "items": [
-      {
-       "p": "Ik koop een ___ (nieuw) huis. (het huis)",
-       "a": "nieuw"
-      },
-      {
-       "p": "Het ___ (nieuw) huis is mooi.",
-       "a": "nieuwe"
-      },
-      {
-       "p": "Hoeveel broden koopt u? Ik koop ___ twee.",
-       "a": "er"
-      },
-      {
-       "p": "De trui is mooi. Ik koop ___ . (hem/het/ze)",
-       "a": "hem"
-      },
-      {
-       "p": "Het T-shirt is leuk. Ik neem ___ . (hem/het/ze)",
-       "a": "het"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"Het bijvoeglijk naamwoord","items":[{"p":"Ik koop een ___ (nieuw) boek. (het boek)","a":"nieuw"},{"p":"Het ___ (nieuw) boek ligt op tafel.","a":"nieuwe"},{"p":"Dat is een ___ (groot) probleem. (het probleem)","a":"groot"},{"p":"Het ___ (groot) probleem is de taal.","a":"grote"},{"p":"Ik heb een ___ (mooi) fiets. (de fiets)","a":"mooie"},{"p":"De ___ (mooi) fiets staat buiten.","a":"mooie"}]},{"title":"Er en hoeveelheden","items":[{"p":"Ik koop twee broden. Ik koop ___ twee.","a":"er"},{"p":"Hoeveel koffie drink je? Ik drink ___ twee kopjes.","a":"er"},{"p":"Hij neemt vier appels. Hij neemt ___ vier.","a":"er"},{"p":"Wij hebben geen melk meer. Wij kopen ___ twee flessen.","a":"er"}]}]
   },
   "taalhulp": [
    {
-    "cat": "Boodschappen doen (p. 55–56)",
+    "cat": "Boodschappen doen",
     "lines": [
      "Wie is er aan de beurt?",
      "Ik wil graag een pond tomaten en twee ons jonge kaas.",
@@ -1329,7 +1103,7 @@ const THEMAS = [
     ]
    },
    {
-    "cat": "Kleding & Café (p. 66, 69)",
+    "cat": "Kleding & Café",
     "lines": [
      "Kan ik u helpen? — Nee dank u, ik kijk even rond.",
      "Mag ik deze jas passen? Welke maat is dit?",
@@ -1339,9 +1113,9 @@ const THEMAS = [
    }
   ],
   "writing": {
-   "title": "Oefening 22 (p. 71) — Klacht e-mail aan Albert.nl",
-   "prompt": "Write a polite complaint email to Albert.nl explaining that 2 items on your receipt were missing from the delivery.",
-   "model": "Geachte heer/mevrouw, gisteren heb ik boodschappen besteld bij Albert.nl. Helaas klopt de rekening niet: ik heb wel betaald voor de kaas en het brood, maar die zijn niet geleverd. Kunt u het bedrag terugstorten? Met vriendelijke groet,"
+   "title": "Klacht e-mail aan een webwinkel",
+   "prompt": "Write a polite complaint email to een webwinkel explaining that 2 items on your receipt were missing from the delivery.",
+   "model": "Geachte heer/mevrouw, gisteren heb ik boodschappen besteld bij een webwinkel. Helaas klopt de rekening niet: ik heb wel betaald voor de kaas en het brood, maar die zijn niet geleverd. Kunt u het bedrag terugstorten? Met vriendelijke groet,"
   },
   "milestones": [
    "Teksten gelezen",
@@ -1357,27 +1131,11 @@ const THEMAS = [
   "title": "Vervoer",
   "en": "Transport, Directions & Travel",
   "bookKey": "book1",
-  "pages": "pp. 74–93",
+  "pages": "deel 4 van 10",
   "oefCount": 16,
   "hasTranscript": false,
   "texts": [{"title":"Van Caïro naar de zaak","body":"Mostafa woont in Caïro en werkt in een gebouw buiten het centrum. Elke ochtend gaat hij met de bus. De rit duurt ongeveer veertig minuten, maar in de spits soms een uur. Vandaag is er een probleem: de brug is dicht en de bus staat stil. Mostafa stuurt een bericht naar zijn team: \"Ik ben er om negen uur.\" Hij komt tien minuten te laat. Zijn teamleider zegt: \"Geen probleem, we beginnen net.\" Mostafa drinkt snel een kop koffie en begint met de eerste gesprekken van de dag.","qs":[{"q":"Hoe gaat Mostafa naar zijn werk?","opts":["Met de trein","Met de bus","Met de fiets"],"ans":1},{"q":"Hoe lang duurt de rit meestal?","opts":["Ongeveer veertig minuten","Tien minuten","Twee uur"],"ans":0},{"q":"Waarom is de bus te laat?","opts":["De bus is kapot","De brug is dicht","Hij stond te laat op"],"ans":1},{"q":"Hoeveel te laat komt hij?","opts":["Een uur","Vijf minuten","Tien minuten"],"ans":2}]}],
-  "listening": [
-   {
-    "oef": "Oefening 2 (p. 75)",
-    "trackId": 24,
-    "desc": "Op weg naar Schiphol in de dubbeldekker (6 MCQs)."
-   },
-   {
-    "oef": "Oefening 6 (p. 81)",
-    "trackId": 25,
-    "desc": "Reistijd van Peter, Olga & Jaap."
-   },
-   {
-    "oef": "Oefening 10A/B/C (p. 84–85)",
-    "trackId": 26,
-    "desc": "Weekendje Maastricht (Vrijthof vs Onze Lieve Vrouweplein)."
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":24,"desc":"Op weg naar het vliegveld","qs":[]},{"oef":"Luisteroefening 2","trackId":25,"desc":"Drie mensen over hun reistijd","qs":[]},{"oef":"Luisteroefening 3","trackId":26,"desc":"Een weekend weg, deel 1","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1389,37 +1147,11 @@ const THEMAS = [
      "b": "hebben/zijn + ge + stam + t/d. If the stem (infinitive minus -en) ends in t, x, k, f, s, ch, p ('t ex-kofschip) → +t (gewerkt). Otherwise → +d (gewoond). z→sd (gereisd), v→fd (geleefd)."
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 3, 4 & 11 (p. 77–86) — Omdat/Want & Perfectum",
-     "items": [
-      {
-       "p": "Ik neem de trein, ___ het regent. (want/omdat - normal order)",
-       "a": "want"
-      },
-      {
-       "p": "Ik neem de trein, ___ het buiten regent. (want/omdat - verb at end)",
-       "a": "omdat"
-      },
-      {
-       "p": "Perfectum: Ik heb gisteren hard ___ (werken).",
-       "a": "gewerkt"
-      },
-      {
-       "p": "Perfectum: Wij hebben door Frankrijk ___ (reizen).",
-       "a": "gereisd"
-      },
-      {
-       "p": "Perfectum: Zij heeft een kaartje ___ (kopen).",
-       "a": "gekocht"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"Want of omdat","items":[{"p":"Ik neem de bus, ___ het regent. (gewone volgorde)","a":"want"},{"p":"Ik neem de bus, ___ het buiten regent. (werkwoord achteraan)","a":"omdat"},{"p":"Ik kom later, ___ ik bel eerst een klant terug.","a":"want"},{"p":"Ik kom later, ___ ik eerst een klant moet terugbellen.","a":"omdat"},{"p":"Zij gaat met de trein, ___ de bus te vol is.","a":"omdat"},{"p":"Zij gaat met de trein, ___ de bus is te vol.","a":"want"}]},{"title":"De voltooide tijd","items":[{"p":"Ik heb gisteren hard ___ (werken).","a":"gewerkt"},{"p":"Wij hebben vorige week een huis ___ (kopen).","a":"gekocht"},{"p":"Hij is om zeven uur ___ (vertrekken).","a":"vertrokken"},{"p":"Ik heb de klant al ___ (bellen).","a":"gebeld"},{"p":"Zij heeft de brief ___ (schrijven).","a":"geschreven"},{"p":"Wij hebben lang ___ (wachten).","a":"gewacht"}]}]
   },
   "taalhulp": [
    {
-    "cat": "Vervoermiddelen & Reistijd (p. 80)",
+    "cat": "Vervoermiddelen & Reistijd",
     "lines": [
      "met de fiets / op de fiets",
      "met de trein / tram / bus / metro / auto / boot / het vliegtuig",
@@ -1430,7 +1162,7 @@ const THEMAS = [
    }
   ],
   "writing": {
-   "title": "Oefening 9 (p. 83) — Reisplan Groningen e-mail",
+   "title": "Reisplan Groningen e-mail",
    "prompt": "Write an email describing a train trip to Groningen using NS.nl details (departure time, platform, transfers, arrival).",
    "model": "Hoi! Ik neem morgen de intercity van 09.15 uur vanaf spoor 4. Ik hoef niet over te stappen en de reis duurt twee uur. Om 11.15 uur kom ik aan in Groningen!"
   },
@@ -1448,32 +1180,11 @@ const THEMAS = [
   "title": "Vrije tijd",
   "en": "Free Time, Hobbies & Clock",
   "bookKey": "book2",
-  "pages": "pp. 94–115",
+  "pages": "deel 5 van 10",
   "oefCount": 29,
   "hasTranscript": false,
   "texts": [{"title":"Het weekend van Mostafa","body":"Op vrijdagavond werkt Mostafa tot elf uur. Daarna gaat hij naar huis en eet hij iets kleins. Op zaterdag slaapt hij uit. In de middag gaat hij met zijn dochter naar het park. Zij speelt en hij leest een boek in het Nederlands. Dat is nog moeilijk, maar hij begrijpt steeds meer. Op zondag bezoekt hij zijn moeder. Zij kookt en zij praten over de familie. 's avonds leert hij twee uur Nederlands: woorden, een tekst en tien minuten hardop spreken.","qs":[{"q":"Hoe laat stopt Mostafa op vrijdag?","opts":["Om negen uur","Om elf uur","Om zeven uur"],"ans":1},{"q":"Wat doet hij in het park?","opts":["Hij leest een boek","Hij speelt voetbal","Hij slaapt"],"ans":0},{"q":"Wie bezoekt hij op zondag?","opts":["Zijn broer","Zijn teamleider","Zijn moeder"],"ans":2},{"q":"Hoeveel uur leert hij zondagavond?","opts":["Een half uur","Twee uur","Een uur"],"ans":1}]}],
-  "listening": [
-   {
-    "oef": "Oefening 2 (p. 95)",
-    "trackId": 30,
-    "desc": "Willem & Linda in de kantine over hobby's."
-   },
-   {
-    "oef": "Oefening 9A/B (p. 103)",
-    "trackId": 31,
-    "desc": "Werkdag van Agnes & Studiedag van Jan."
-   },
-   {
-    "oef": "Oefening 11 (p. 104)",
-    "trackId": 33,
-    "desc": "Agnes belt Gerard om af te spreken."
-   },
-   {
-    "oef": "Oefening 17 (p. 108)",
-    "trackId": 34,
-    "desc": "Vrienden in de kantine van de tennisclub."
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":30,"desc":"In de kantine praten over hobby’s","qs":[]},{"oef":"Luisteroefening 2","trackId":31,"desc":"Een werkdag van begin tot eind","qs":[]},{"oef":"Luisteroefening 3","trackId":33,"desc":"Bellen om iets af te spreken","qs":[]},{"oef":"Luisteroefening 4","trackId":34,"desc":"Vrienden praten na het sporten","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1485,43 +1196,17 @@ const THEMAS = [
      "b": "Regular: +er / +st (groot → groter → grootst). Adjectives ending in -r get -der (duur → duurder). Irregular: goed → beter → best | veel → meer → meest | weinig → minder → minst | graag → liever → liefst."
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 5, 6, 22 & 23 (p. 99–112) — Zijn/Hebben & Vergelijking",
-     "items": [
-      {
-       "p": "Mila ___ (heeft/is) gisteren naar Amsterdam gegaan.",
-       "a": "is"
-      },
-      {
-       "p": "Ik heb de rekening al ___ (betalen).",
-       "a": "betaald"
-      },
-      {
-       "p": "Comparatief van \"duur\": Deze fiets is ___ dan die.",
-       "a": "duurder"
-      },
-      {
-       "p": "Comparatief van \"graag\": Ik zwem ___ dan ik hardloop.",
-       "a": "liever"
-      },
-      {
-       "p": "Superlatief van \"goed\": Dit is het ___ boek!",
-       "a": "beste"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"Hebben of zijn","items":[{"p":"Mostafa ___ (heeft/is) gisteren naar de markt gegaan.","a":"is"},{"p":"Ik heb de rekening al ___ (betalen).","a":"betaald"},{"p":"Wij ___ (hebben/zijn) om acht uur vertrokken.","a":"zijn"},{"p":"Zij ___ (heeft/is) de hele dag gewerkt.","a":"heeft"},{"p":"De trein ___ (heeft/is) tien minuten te laat aangekomen.","a":"is"}]},{"title":"Vergelijken","items":[{"p":"Deze fiets is ___ (duur) dan die.","a":"duurder"},{"p":"Mijn flat is ___ (groot) dan jouw flat.","a":"groter"},{"p":"December is de ___ (druk) maand van het jaar.","a":"drukste"},{"p":"Hij werkt ___ (veel) dan ik.","a":"meer"},{"p":"Dat is het ___ (goed) antwoord.","a":"beste"}]}]
   },
   "taalhulp": [
    {
-    "cat": "Frequentie (p. 96–97)",
+    "cat": "Frequentie",
     "lines": [
      "nooit (0%) → bijna nooit → soms → regelmatig → vaak → meestal → altijd (100%)"
     ]
    },
    {
-    "cat": "De klok deel 2 (p. 97–98)",
+    "cat": "De klok deel 2",
     "lines": [
      "10.00 tien uur | 10.05 vijf over tien | 10.15 kwart over tien",
      "10.20 tien voor half elf | 10.25 vijf voor half elf | 10.30 half elf",
@@ -1530,9 +1215,9 @@ const THEMAS = [
    }
   ],
   "writing": {
-   "title": "Oefening 19 (p. 108) — Antwoord op Willems film e-mail",
-   "prompt": "Reply to Willem choosing between Volver and Mar Adentro, suggesting a time and frequency of going to the cinema.",
-   "model": "Hoi Willem, leuk idee! Ik ga liever naar Volver omdat ik Spaanse films geweldig vind. Zullen we zaterdagavond om kwart voor acht bij de bioscoop afspreken?"
+   "title": "Antwoord op de film van een vriend",
+   "prompt": "Reply to Tom choosing between Volver and Mar Adentro, suggesting a time and frequency of going to the cinema.",
+   "model": "Hoi Tom, leuk idee! Ik ga liever naar Volver omdat ik Spaanse films geweldig vind. Zullen we zaterdagavond om kwart voor acht bij de bioscoop afspreken?"
   },
   "milestones": [
    "Teksten gelezen",
@@ -1548,28 +1233,11 @@ const THEMAS = [
   "title": "Wonen",
   "en": "Housing, Rooms & Neighborhood",
   "bookKey": "book2",
-  "pages": "pp. 116–137",
+  "pages": "deel 6 van 10",
   "oefCount": 24,
   "hasTranscript": false,
   "texts": [{"title":"Een flat in Caïro","body":"Mostafa woont met zijn vrouw en dochter in een flat op de vijfde verdieping. De flat heeft twee slaapkamers, een woonkamer, een keuken en een badkamer. Er is geen lift, dus zij lopen elke dag de trap op. De woonkamer is niet groot, maar er is veel licht. Vanaf het balkon zie je de straat en de markt. De huur is niet hoog, maar de straat is lawaaierig. 's nachts hoor je auto's en soms muziek. Mostafa zegt: \"Het is niet perfect, maar het is ons huis.\"","qs":[{"q":"Op welke verdieping woont hij?","opts":["De eerste","De vijfde","De tiende"],"ans":1},{"q":"Hoeveel slaapkamers heeft de flat?","opts":["Twee","Drie","Een"],"ans":0},{"q":"Waarom is het lawaaierig?","opts":["De buren maken ruzie","Er is een fabriek","De straat is lawaaierig"],"ans":2},{"q":"Wat zie je vanaf het balkon?","opts":["De zee","De straat en de markt","Een park"],"ans":1}]}],
-  "listening": [
-   {
-    "oef": "Oefening 2 (p. 117)",
-    "trackId": 39,
-    "desc": "Willem & Mila bij de makelaar (5 Qs)."
-   },
-   {
-    "oef": "Oefening 6 (p. 126)",
-    "trackId": 40,
-    "desc": "Beschrijving van een studeerkamer.",
-    "transcript": [
-     "In mijn studeerkamer staat een groot houten bureau direct onder het raam.",
-     "Op het bureau staat mijn computer en ernaast ligt een stapel boeken.",
-     "Links van het bureau staat een hoge boekenkast en aan de muur hangt een prikbord met foto's.",
-     "Op de vloer ligt een warm rood vloerkleed."
-    ]
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":39,"desc":"Bij de makelaar: een woning zoeken","qs":[]},{"oef":"Luisteroefening 2","trackId":40,"desc":"Een kamer beschrijven","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1581,33 +1249,7 @@ const THEMAS = [
      "b": "er = daar/hier (Woon je in Utrecht? Ja, ik woon er graag). Staan = upright (tafel, lamp) | Liggen = flat (boek, kleed) | Hangen = hanging (schilderij, jas)."
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 4, 12 & Positional Verbs (p. 121–127)",
-     "items": [
-      {
-       "p": "___ (Deze/Dit) huis is erg licht. (het huis)",
-       "a": "Dit"
-      },
-      {
-       "p": "___ (Die/Dat) bank zit heerlijk. (de bank)",
-       "a": "Die"
-      },
-      {
-       "p": "Aan de muur ___ (staat/ligt/hangt) een schilderij.",
-       "a": "hangt"
-      },
-      {
-       "p": "Op de vloer ___ (staat/ligt/hangt) een vloerkleed.",
-       "a": "ligt"
-      },
-      {
-       "p": "Woon je in Amsterdam? Ja, ik woon ___ al drie jaar.",
-       "a": "er"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"Deze, dit, die, dat","items":[{"p":"___ (Deze/Dit) huis is erg licht. (het huis)","a":"Dit"},{"p":"___ (Die/Dat) bank zit lekker. (de bank)","a":"Die"},{"p":"___ (Deze/Dit) kamer is van mij. (de kamer)","a":"Deze"},{"p":"___ (Die/Dat) raam is kapot. (het raam)","a":"Dat"},{"p":"___ (Deze/Dit) boeken zijn nieuw. (meervoud)","a":"Deze"}]},{"title":"Waar staat het?","items":[{"p":"Aan de muur ___ (staat/ligt/hangt) een schilderij.","a":"hangt"},{"p":"De sleutels ___ (staan/liggen/hangen) op tafel.","a":"liggen"},{"p":"De flat ___ (staat/ligt) op de vijfde verdieping.","a":"ligt"},{"p":"Het boek ___ (staat/ligt) in de kast.","a":"staat"},{"p":"De jas ___ (hangt/ligt) aan de kapstok.","a":"hangt"}]}]
   },
   "taalhulp": [
    {
@@ -1620,7 +1262,7 @@ const THEMAS = [
    }
   ],
   "writing": {
-   "title": "Oefening 9 (p. 127) — Marktplaats Advertentie",
+   "title": "Advertentie voor een woning",
    "prompt": "Write a Marktplaats ad to sell a sofa (bank) including color, dimensions, condition, and asking price.",
    "model": "Te koop: mooie donkerblauwe bank (3-zits). De bank is twee jaar oud en ziet er nog heel goed uit. Afmetingen: 210 x 90 cm. Vraagprijs: € 175. Af te halen in Utrecht."
   },
@@ -1638,43 +1280,11 @@ const THEMAS = [
   "title": "Gezondheid",
   "en": "Health, Body Parts & Doctor Visits",
   "bookKey": "book3",
-  "pages": "pp. 138–161",
+  "pages": "deel 7 van 10",
   "oefCount": 28,
   "hasTranscript": true,
   "texts": [{"title":"Naar de dokter","body":"Maandag wordt Mostafa wakker met hoofdpijn en koorts. Hij belt zijn teamleider: \"Ik ben ziek, ik kom vandaag niet.\" Daarna gaat hij naar de dokter. De dokter vraagt hoe lang hij al ziek is en of hij hoest. Mostafa zegt dat hij twee dagen niet goed geslapen heeft. De dokter luistert naar zijn longen en schrijft een recept. Mostafa haalt het medicijn bij de apotheek. Thuis drinkt hij veel water en slaapt hij drie uur. 's avonds voelt hij zich al iets beter.","qs":[{"q":"Wat heeft Mostafa?","opts":["Hoofdpijn en koorts","Buikpijn","Een gebroken arm"],"ans":0},{"q":"Wat vraagt de dokter?","opts":["Waar hij woont","Hoe lang hij al ziek is","Wat hij verdient"],"ans":1},{"q":"Waar haalt hij het medicijn?","opts":["Bij de apotheek","Bij de supermarkt","In het ziekenhuis"],"ans":0},{"q":"Hoe voelt hij zich 's avonds?","opts":["Slechter","Hetzelfde","Iets beter"],"ans":2}]}],
-  "listening": [
-   {
-    "oef": "Oefening 2 (p. 139)",
-    "trackId": 41,
-    "desc": "Willem's gekneusde linkerenkel & huisarts (6 MCQs).",
-    "transcript": [
-     "Mila: Willem! Wat is er gebeurd? Je loopt helemaal mank!",
-     "Willem: Ik ben bij het voetballen door mijn linkerenkel gegaan. Het doet ontzettend veel pijn.",
-     "Assistente: Huisartsenpraktijk, goedemorgen. Komt u om half elf maar even langs.",
-     "Huisarts: Gaat u maar zitten. Laat uw enkel eens zien. Hij is flink dik, maar gelukkig niet gebroken — wel gekneusd. Houd uw voet hoog en koel hem goed."
-    ],
-    "qs": [
-     {
-      "q": "Wat is er aan de hand met Willems enkel?",
-      "opts": [
-       "Gebroken",
-       "Gekneusd",
-       "Niets"
-      ],
-      "ans": 1
-     }
-    ]
-   },
-   {
-    "oef": "Oefening 17 (p. 152)",
-    "trackId": 42,
-    "desc": "Vivianne Koenders — familiepraktijk in Emmen (5 MCQs).",
-    "transcript": [
-     "Vivianne Koenders werkt al jaren als huisarts in een familiepraktijk in Emmen.",
-     "Ze vindt het persoonlijk contact met patiënten het mooiste aan haar vak. Preventie en gezond leven worden steeds belangrijker."
-    ]
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":41,"desc":"Bij de huisarts met een verstuikte enkel","qs":[{"q":"Wat is er aan de hand met de enkel?","opts":["Gebroken","Gekneusd","Niets"],"ans":1}]},{"oef":"Luisteroefening 2","trackId":42,"desc":"Een huisartsenpraktijk stelt zich voor","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1686,33 +1296,11 @@ const THEMAS = [
      "b": "Indirect speech: De dokter zegt dat ik rust moet nemen (verb at end). Separable verbs (opbellen, innemen): Presens → Ik neem de pil in. Perfectum → Ik heb de pil ingenomen."
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 5, 19 & 20 (p. 142, 154) — Indirecte rede & Separabele verba",
-     "items": [
-      {
-       "p": "De dokter zegt dat u veel water ___ (moet drinken).",
-       "a": "moet drinken"
-      },
-      {
-       "p": "Separabel presens (opbellen): Ik ___ de huisarts ___. (use / between)",
-       "a": "bel / op"
-      },
-      {
-       "p": "Separabel perfectum (innemen): Hebt u de medicijnen ___?",
-       "a": "ingenomen"
-      },
-      {
-       "p": "Separabel perfectum (afspreken): Wij hebben om tien uur ___.",
-       "a": "afgesproken"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"De dokter zegt dat ...","items":[{"p":"De dokter zegt dat u veel water ___ (moeten drinken).","a":"moet drinken"},{"p":"De dokter zegt dat ik een paar dagen ___ (moeten rusten).","a":"moet rusten"},{"p":"Zij zegt dat zij morgen ___ (komen).","a":"komt"},{"p":"Hij zegt dat hij niet ___ (kunnen komen).","a":"kan komen"}]},{"title":"Scheidbare werkwoorden","items":[{"p":"Ik ___ (opbellen) de huisarts vandaag.","a":"bel op"},{"p":"Hij ___ (opbellen) zijn teamleider.","a":"belt op"},{"p":"Wij ___ (afspreken) een nieuwe tijd.","a":"spreken af"},{"p":"Zij ___ (inschrijven) zich voor de cursus.","a":"schrijft in"},{"p":"Ik heb de huisarts ___. (opbellen, voltooide tijd)","a":"opgebeld"},{"p":"Wij hebben een nieuwe tijd ___. (afspreken, voltooide tijd)","a":"afgesproken"}]}]
   },
   "taalhulp": [
    {
-    "cat": "Bij de dokter (p. 150)",
+    "cat": "Bij de dokter",
     "lines": [
      "Wat zijn uw klachten?",
      "Ik heb pijn aan mijn enkel / keel / rug.",
@@ -1740,53 +1328,11 @@ const THEMAS = [
   "title": "Uiterlijk en karakter",
   "en": "Appearance, Character & Holidays",
   "bookKey": "book3",
-  "pages": "pp. 162–185",
+  "pages": "deel 8 van 10",
   "oefCount": 27,
   "hasTranscript": true,
   "texts": [{"title":"Mijn collega Dina","body":"Dina is tweeëndertig jaar en zij werkt al vier jaar bij het team. Zij is niet zo lang en zij heeft lang, donker haar. Meestal draagt zij een bril, behalve als zij contactlenzen heeft. Zij is rustig en geduldig, ook als een klant boos wordt. Als er een nieuwe agent is, helpt zij altijd. Zij lacht veel en zij maakt grapjes in de pauze. Maar als het druk is, is zij serieus. Mostafa zegt: \"Met Dina naast je is een moeilijke dag nooit alleen.\"","qs":[{"q":"Hoe lang werkt Dina bij het team?","opts":["Twee jaar","Vier jaar","Tien jaar"],"ans":1},{"q":"Wat draagt zij meestal?","opts":["Een bril","Een hoed","Een jas"],"ans":0},{"q":"Hoe is zij als het druk is?","opts":["Grappig","Boos","Serieus"],"ans":2},{"q":"Wat doet zij voor nieuwe agenten?","opts":["Zij controleert hen","Zij helpt hen","Zij betaalt hen"],"ans":1}]}],
-  "listening": [
-   {
-    "oef": "Oefening 2 (p. 163)",
-    "trackId": 44,
-    "desc": "Vakantieplannen: Peru vs. Griekenland (8 Qs).",
-    "transcript": [
-     "Willem: Ik wil deze zomer graag een rondreis door Peru maken! Bergen, cultuur, avontuur!",
-     "Mila: Peru? Dat is me veel te druk en te ver. Ik ga veel liever naar Griekenland om rustig op het strand te liggen."
-    ]
-   },
-   {
-    "oef": "Oefening 7 (p. 169)",
-    "trackId": 45,
-    "desc": "Marleen van Doorn woont in Moskou (6 MCQs).",
-    "transcript": [
-     "Marleen van Doorn verhuisde voor haar werk naar Moskou. In het begin moest ze wennen aan de koude winters, maar ze voelt zich er nu helemaal thuis."
-    ]
-   },
-   {
-    "oef": "Oefening 14 (p. 175)",
-    "trackId": 46,
-    "desc": "Drie koppels: Carla/Tim, Doris/Julius, Karin/Joshua.",
-    "transcript": [
-     "Drie koppels vertellen hoe ze elkaar hebben ontmoet en wat ze leuk vinden aan elkaars uiterlijk en karakter."
-    ]
-   },
-   {
-    "oef": "Oefening 17 (p. 180)",
-    "trackId": 47,
-    "desc": "Persoonsbeschrijvingen: Alice & Henk.",
-    "transcript": [
-     "Alice heeft lang blond haar en is heel spontaan. Henk draagt een bril, heeft een baard en is rustig en betrouwbaar."
-    ]
-   },
-   {
-    "oef": "Oefening 21 (p. 182)",
-    "trackId": 48,
-    "desc": "Radio Bart van der Ploeg & Emma over Roderick.",
-    "transcript": [
-     "Bart van der Ploeg interviewt Emma op de radio over haar eerste ontmoeting met Roderick."
-    ]
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":44,"desc":"Twee vakantieplannen vergelijken","qs":[]},{"oef":"Luisteroefening 2","trackId":45,"desc":"Iemand vertelt over wonen in het buitenland","qs":[]},{"oef":"Luisteroefening 3","trackId":46,"desc":"Drie stellen vertellen over elkaar","qs":[]},{"oef":"Luisteroefening 4","trackId":47,"desc":"Twee mensen beschrijven","qs":[]},{"oef":"Luisteroefening 5","trackId":48,"desc":"Een radioprogramma: iemand beschrijven","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1798,29 +1344,7 @@ const THEMAS = [
      "b": "Reflexive pronouns: me, je, zich, ons, je, zich (Ik voel me goed. Hij vergist zich.). Er + indefinite subject: Er zit een man op de bank."
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 5, 10 & 22 (p. 167–183) — Imperfectum & Reflexief",
-     "items": [
-      {
-       "p": "Imperfectum: Gisteren ___ (werken) ik tot zes uur.",
-       "a": "werkte"
-      },
-      {
-       "p": "Imperfectum: Vroeger ___ (wonen) wij in Delft.",
-       "a": "woonden"
-      },
-      {
-       "p": "Reflexief: Hij voelt ___ (me/zich/ons) vandaag niet lekker.",
-       "a": "zich"
-      },
-      {
-       "p": "Reflexief: Wij verheugen ___ (me/zich/ons) op de vakantie!",
-       "a": "ons"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"De verleden tijd","items":[{"p":"Gisteren ___ (werken) ik tot zes uur.","a":"werkte"},{"p":"Vroeger ___ (wonen) wij in een klein dorp.","a":"woonden"},{"p":"Vorig jaar ___ (zijn) ik nog agent.","a":"was"},{"p":"Toen ik klein was, ___ (hebben) wij geen auto.","a":"hadden"},{"p":"Zij ___ (komen) gisteren te laat.","a":"kwam"},{"p":"Wij ___ (gaan) elke dag met de bus.","a":"gingen"}]},{"title":"Wederkerende werkwoorden","items":[{"p":"Hij voelt ___ (me/zich/ons) vandaag niet lekker.","a":"zich"},{"p":"Ik heb ___ (me/zich) verslapen.","a":"me"},{"p":"Zij wast ___ (zich/haar) elke ochtend.","a":"zich"},{"p":"Wij vervelen ___ (ons/zich) nooit.","a":"ons"}]}]
   },
   "taalhulp": [
    {
@@ -1833,7 +1357,7 @@ const THEMAS = [
    }
   ],
   "writing": {
-   "title": "Oefening 26 (p. 184) — Profiel voor een datingsite / vriendschapssite",
+   "title": "Profiel voor een datingsite / vriendschapssite",
    "prompt": "Describe your appearance, 3 character traits, hobbies, and what kind of friend/partner you are looking for.",
    "model": "Hoi! Ik ben 30 jaar, heb bruin haar en draag een bril. Mijn vrienden zeggen dat ik spontaan, eerlijk en sportief ben. Ik houd van reizen en koken."
   },
@@ -1851,38 +1375,11 @@ const THEMAS = [
   "title": "Opleiding en werk",
   "en": "Education, Courses & Work",
   "bookKey": "book3",
-  "pages": "pp. 186–203",
+  "pages": "deel 9 van 10",
   "oefCount": 20,
   "hasTranscript": true,
   "texts": [{"title":"Solliciteren bij het Nederlandse team","body":"Mostafa werkt twee jaar als supervisor. Vorige maand zag hij een vacature: teamleider van het Nederlandse team. Hij schreef een motivatiebrief en stuurde zijn cv. Een week later had hij een gesprek met de manager. Zij vroegen waarom hij deze functie wilde. Mostafa zei: \"Ik wil met een Nederlands team werken en ik wil mijn Nederlands verbeteren.\" Zij vroegen ook hoe hij met boze klanten omgaat. Hij vertelde over een moeilijk gesprek van vorige week. Twee dagen later kreeg hij een bericht: hij begint in maart.","qs":[{"q":"Welke functie wil Mostafa?","opts":["Agent","Teamleider","Manager"],"ans":1},{"q":"Wat stuurde hij mee?","opts":["Een motivatiebrief en zijn cv","Alleen een cv","Een appje"],"ans":0},{"q":"Waarom wil hij de functie?","opts":["Hij wil meer geld","Hij wil dichter bij huis werken","Hij wil met een Nederlands team werken"],"ans":2},{"q":"Wanneer begint hij?","opts":["In januari","In maart","Volgende week"],"ans":1}]}],
-  "listening": [
-   {
-    "oef": "Oefening 2 (p. 187)",
-    "trackId": 49,
-    "desc": "Willem belt Taleninstituut Europa (4 MCQs).",
-    "transcript": [
-     "Liesbeth: Taleninstituut Europa, goedemorgen, met Liesbeth.",
-     "Willem: Goedemorgen, u spreekt met Willem van Dijk. Ik bel om informatie te vragen over een cursus Spaans voor beginners.",
-     "Liesbeth: Een momentje, ik verbind u even door met mijn collega."
-    ]
-   },
-   {
-    "oef": "Oefening 10 (p. 196)",
-    "trackId": 50,
-    "desc": "Maarten studeert bedrijfseconomie in Rotterdam (5 MCQs).",
-    "transcript": [
-     "Maarten studeert bedrijfseconomie aan de Erasmus Universiteit in Rotterdam. Naast zijn studie heeft hij een bijbaan om zijn kamer te betalen."
-    ]
-   },
-   {
-    "oef": "Oefening 13 (p. 199)",
-    "trackId": 51,
-    "desc": "Ellen — projectmanager reclamebureau (6 Qs).",
-    "transcript": [
-     "Ellen werkt 36 uur per week als projectmanager bij een reclamebureau. Ze vindt de afwisseling en het teamwerk het leukst."
-    ]
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":49,"desc":"Bellen naar een taleninstituut","qs":[]},{"oef":"Luisteroefening 2","trackId":50,"desc":"Een student vertelt over zijn opleiding","qs":[]},{"oef":"Luisteroefening 3","trackId":51,"desc":"Iemand vertelt over haar werk","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1890,29 +1387,11 @@ const THEMAS = [
      "b": "Used for purpose (Ik bel om een afspraak te maken), after adjectives (Het is leuk om Nederlands te leren), and after nouns (Ik heb tijd om te studeren). Separable verbs split around \"te\": om mij in te schrijven, om af te spreken!"
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 4 (p. 189) — om ... te + infinitief",
-     "items": [
-      {
-       "p": "Ik volg deze cursus ___ beter Nederlands ___ leren. (use /)",
-       "a": "om / te"
-      },
-      {
-       "p": "Separabel (inschrijven): Ik bel om mij ___ ___ ___.",
-       "a": "in te schrijven"
-      },
-      {
-       "p": "Separabel (afspreken): Het is fijn om weer ___ ___ ___.",
-       "a": "af te spreken"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"Om ... te","items":[{"p":"Ik volg deze cursus ___ beter Nederlands te leren.","a":"om"},{"p":"Ik volg deze cursus om beter Nederlands ___ leren.","a":"te"},{"p":"Het is moeilijk om alles te ___ (onthouden).","a":"onthouden"},{"p":"Zij studeert elke dag om het examen te ___ (halen).","a":"halen"},{"p":"Ik bel ___ een nieuwe afspraak te maken.","a":"om"},{"p":"Het is fijn om weer samen te ___ (werken).","a":"werken"}]}]
   },
   "taalhulp": [
    {
-    "cat": "Telefoneren (p. 188)",
+    "cat": "Telefoneren",
     "lines": [
      "Goedemorgen, u spreekt met ...",
      "Met wie spreek ik?",
@@ -1923,9 +1402,9 @@ const THEMAS = [
    }
   ],
   "writing": {
-   "title": "Oefening 12 (p. 198) — Supermarkt RITA Sollicitatieformulier",
+   "title": "een supermarkt Sollicitatieformulier",
    "prompt": "Complete a short job application motivation explaining your education, experience, and availability.",
-   "model": "Geachte mevrouw/meneer, ik solliciteer graag naar de functie van medewerker bij Supermarkt RITA. Ik heb twee jaar ervaring in de horeca en ik ben drie dagen per week beschikbaar."
+   "model": "Geachte mevrouw/meneer, ik solliciteer graag naar de functie van medewerker bij een supermarkt. Ik heb twee jaar ervaring in de horeca en ik ben drie dagen per week beschikbaar."
   },
   "milestones": [
    "Teksten gelezen",
@@ -1941,28 +1420,11 @@ const THEMAS = [
   "title": "Verleden, heden, toekomst",
   "en": "Past, Present & Future",
   "bookKey": "book3",
-  "pages": "pp. 204–220",
+  "pages": "deel 10 van 10",
   "oefCount": 18,
   "hasTranscript": true,
   "texts": [{"title":"Vijf jaar bij hetzelfde bedrijf","body":"Vijf jaar geleden begon Mostafa als agent. In het begin was alles nieuw: de systemen, de regels en de klanten. Na een jaar werd hij senior en kreeg hij meer verantwoordelijkheid. Twee jaar later werd hij supervisor. Nu begeleidt hij vierentwintig mensen. Vorig jaar deed hij voor het eerst alleen een kwaliteitscontrole. Dat was spannend, maar het ging goed. Volgend jaar wil hij teamleider worden en zijn Nederlands examen doen. Hij zegt: \"Als ik terugkijk, zie ik dat ik elke twee jaar een stap heb gezet.\"","qs":[{"q":"Waar begon Mostafa vijf jaar geleden?","opts":["Als agent","Als supervisor","Als manager"],"ans":0},{"q":"Wat deed hij vorig jaar voor het eerst alleen?","opts":["Een sollicitatiegesprek","Een kwaliteitscontrole","Een training"],"ans":1},{"q":"Hoeveel mensen begeleidt hij nu?","opts":["Tien","Vierentwintig","Veertig"],"ans":1},{"q":"Wat wil hij volgend jaar?","opts":["Verhuizen","Teamleider worden en examen doen","Stoppen met werken"],"ans":1}]}],
-  "listening": [
-   {
-    "oef": "Oefening 2 (p. 205)",
-    "trackId": 53,
-    "desc": "Mila vertelt over haar verleden, heden & toekomst (6 MCQs).",
-    "transcript": [
-     "Mila: Vroeger woonde ik in Madrid en studeerde ik architectuur. Nu woon ik in Utrecht met Willem en spreek ik al goed Nederlands. Volgend jaar ga ik een eigen bureau starten!"
-    ]
-   },
-   {
-    "oef": "Oefening 6 (p. 210)",
-    "trackId": 54,
-    "desc": "Dimitris Simopoulou — 25 jaar Restaurant Athene (3 MCQs).",
-    "transcript": [
-     "Dimitris kwam 25 jaar geleden vanuit Griekenland naar Nederland en opende Restaurant Athene. Zijn kinderen zullen het restaurant in de toekomst overnemen."
-    ]
-   }
-  ],
+  "listening": [{"oef":"Luisteroefening 1","trackId":53,"desc":"Vertellen over vroeger, nu en later","qs":[]},{"oef":"Luisteroefening 2","trackId":54,"desc":"Een restauranthouder over 25 jaar werk","qs":[]}],
   "grammar": {
    "rules": [
     {
@@ -1974,29 +1436,7 @@ const THEMAS = [
      "b": "Perfectum = completed action with result now. Imperfectum = storytelling, habits in the past (vroeger), background descriptions."
     }
    ],
-   "exercises": [
-    {
-     "title": "Oefening 9 & 10 (p. 212) — Tijdwoorden & Toekomst",
-     "items": [
-      {
-       "p": "Vroeger ___ (wonen) ik in een klein dorp. (Imperfectum)",
-       "a": "woonde"
-      },
-      {
-       "p": "Volgend jaar ___ (gaan) ik het A2-examen doen.",
-       "a": "ga"
-      },
-      {
-       "p": "Belofte: Ik ___ (zullen) je morgen bellen!",
-       "a": "zal"
-      },
-      {
-       "p": "Is \"overmorgen\" Verleden, Heden of Toekomst?",
-       "a": "Toekomst"
-      }
-     ]
-    }
-   ]
+   "exercises": [{"title":"De toekomst","items":[{"p":"Volgend jaar ___ (gaan) ik het A2-examen doen.","a":"ga"},{"p":"Ik ___ (zullen) je morgen bellen.","a":"zal"},{"p":"Wij ___ (gaan) in maart verhuizen.","a":"gaan"},{"p":"Het ___ (zullen) morgen regenen.","a":"zal"},{"p":"Volgende week ___ (beginnen) de nieuwe cursus.","a":"begint"}]},{"title":"Toen of nu","items":[{"p":"Vroeger ___ (wonen) ik in een klein dorp. (verleden tijd)","a":"woonde"},{"p":"Vorig jaar ___ (doen) ik voor het eerst alleen een controle.","a":"deed"},{"p":"Ik ___ (werken) twee jaar als supervisor. (voltooide tijd)","a":"heb gewerkt"},{"p":"Gisteren ___ (zijn) ik ziek.","a":"was"},{"p":"Dit jaar ___ (hebben) wij een nieuw team.","a":"hebben"}]}]
   },
   "taalhulp": [
    {
@@ -2009,7 +1449,7 @@ const THEMAS = [
    }
   ],
   "writing": {
-   "title": "Oefening 16 (p. 215) — Weekendje Waddeneiland e-mail",
+   "title": "Weekendje Waddeneiland e-mail",
    "prompt": "Write an email proposing a weekend trip to one of the Waddeneilanden using gaan, zullen, and future time expressions.",
    "model": "Hoi! Zullen we volgende maand een weekendje naar Texel gaan? We gaan fietsen door de duinen en op het strand wandelen. Het zal vast heel gezellig worden!"
   },
@@ -2561,7 +2001,7 @@ const VOCAB = {
 ]
 };
 /* ============================================================
-   De Opmaat — app core
+   Spreektaal — app core
    ============================================================ */
 const VOCAB_AR = {
 1: ["اسم","الاسم الأول","اسم العائلة","عنوان","شارع","الرمز البريدي","محل الإقامة","رقم الهاتف","البريد الإلكتروني","العمر","تاريخ الميلاد","المهنة","الجنسية","لغة","بلد","مدينة","موعد","مفكرة المواعيد","أسبوع","شهر","سنة","يوم","صباح","بعد الظهر","مساء","ليل","ساعة","دقيقة","ربع ساعة","سؤال","جواب","مدرّس","دارس في دورة","قاعة الدرس","درس","محادثة","قلم","دفتر","قاموس","كرسي","طاولة","سبورة","يتعرّف على شخص","يتفق على موعد","يُسمّى","يتهجّى","يفهم المسموع","يكرّر","يلتقي","يدعو","يتّصل هاتفياً","كيف حالك؟","تشرّفنا بمعرفتك","من أين أنت؟","إلى اللقاء","في أي ساعة؟","لا مشكلة"],
@@ -3081,7 +2521,7 @@ VIEW_RENDER.naam = function () {
   return '<div class="stack">' +
     (editing ? '<button class="btn btn-sm btn-line" data-act="name-cancel">Terug</button>' : '') +
     '<div class="card pad stack-sm" style="margin-top:6px">' +
-      '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">De Opmaat</div>' +
+      '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Spreektaal</div>' +
       '<h1 style="margin:2px 0 0">Hoe heet je?</h1>' +
       '<p class="tiny muted" style="margin-top:2px">Type your first name. It stays on this device and is only used in the greeting.</p>' +
       '<input type="text" id="naamIn" autocomplete="off" autocapitalize="words" placeholder="Je voornaam" maxlength="30" value="' + esc(state.name || '') + '" style="margin-top:10px">' +
@@ -3095,7 +2535,7 @@ VIEW_RENDER.naam = function () {
 
 /* ================= TODAY ================= */
 const OEF_LABELS = {
-  '1': ['Lezen: Mila & Willem (p.11)','Luisteren: Mila & Anne in de trein (p.12)','Grammatica: presens-tabel (p.13)','Grammatica: presens, 10 zinnen (p.14)','Grammatica: kies het werkwoord (p.15)','Luisteren: persoonsgegevens (p.20)','Spreken: spellen & getallen (p.21)','Schrijven: 18 korte vragen (p.21)','Spreken: interview met een cursist (p.22)','Grammatica: vraagzinnen (p.22)','Lezen: de Museumkaart (p.23)','Schrijven: Museumkaart-formulier (p.23)','Lezen: Cursusinstituut Utrecht (p.24)','Luisteren: Willem & Theo maken een afspraak (p.25)','Spreken: een afspraak maken (p.26)','Woorden: locaties & activiteiten (p.26)','Grammatica: woordvolgorde (p.27)','Woorden: voorwerpen in het lokaal (p.27)','Luisteren: voorwerpen in het lokaal (p.28)','Spreken: in het klaslokaal (p.28)','Woorden: odd-one-out (p.29)']
+  '1': ["Lezen · kennismaken","Luisteren · in de trein","Grammatica · presens","Grammatica · presens in zinnen","Grammatica · kies het werkwoord","Luisteren · persoonsgegevens","Spreken · spellen en getallen","Schrijven · korte vragen","Spreken · een interview","Grammatica · vraagzinnen","Lezen · een formulier","Schrijven · een formulier invullen","Lezen · een folder","Luisteren · een afspraak maken","Spreken · een afspraak maken","Woorden · locaties en activiteiten","Grammatica · woordvolgorde","Woorden · voorwerpen in het lokaal","Luisteren · voorwerpen in het lokaal","Spreken · in het lokaal","Woorden · welk woord hoort er niet bij?"]
 };
 function trackForOef(thema, n) {
   const th = OEF_TRACK[String(Number(thema))];
@@ -3151,7 +2591,7 @@ const BOOK_EX = {
         { q: 'jij ___ (werken)', a: ['werkt'], why: 'With jij the verb takes stem + t: jij werkt.' },
         { q: 'u ___ (heten)', a: ['heet'], why: 'The stem of heten is heet. It already ends in t, so no extra t: u heet.' },
         { q: 'Karim ___ (komen)', a: ['komt'], why: 'With a name (hij) the verb takes stem + t: Karim komt.' },
-        { q: 'Mila ___ (spreken)', a: ['spreekt'], why: 'With a name (zij) the verb takes stem + t: Mila spreekt.' },
+        { q: 'Sara ___ (spreken)', a: ['spreekt'], why: 'With a name (zij) the verb takes stem + t: Sara spreekt.' },
         { q: 'wij ___ (werken)', a: ['werken'], why: 'With wij the verb is the whole infinitive: wij werken.' },
         { q: 'jullie ___ (wonen)', a: ['wonen'], why: 'With jullie the verb is the whole infinitive: jullie wonen.' },
         { q: 'de agenten ___ (hebben)', a: ['hebben'], why: 'A plural subject takes the plural form: de agenten hebben.' }
@@ -3253,13 +2693,13 @@ const BOOK_EX = {
     11: { k: 'read', lbl: 'lezen', n: 11, title: 'Lezen: een kaartje voor het museum', page: 'p. 23',
       ar: 'اقرأ النص ثم أجب عن الأسئلة الخمسة. لا تعُد إلى النص في كل سؤال.',
       en: 'Read the text, then answer the five questions. Do not go back to the text for every question.',
-      text: 'Op zondag gaat Mila naar het museum. Het museum is open van tien uur tot vijf uur. Mila koopt een kaartje bij de kassa. Een kaartje kost twaalf euro. Mila heeft ook een museumkaart, dus zij betaalt niets. In het museum ziet zij oude schepen en grote schilderijen. Om twaalf uur drinkt zij koffie in het museumcafé. Daarna luistert zij naar een gids. De gids vertelt over de geschiedenis van de stad. Om vier uur gaat Mila naar huis. Zij is moe, maar zij is heel blij.',
+      text: 'Op zondag gaat Sara naar het museum. Het museum is open van tien uur tot vijf uur. Sara koopt een kaartje bij de kassa. Een kaartje kost twaalf euro. Sara heeft ook een museumkaart, dus zij betaalt niets. In het museum ziet zij oude schepen en grote schilderijen. Om twaalf uur drinkt zij koffie in het museumcafé. Daarna luistert zij naar een gids. De gids vertelt over de geschiedenis van de stad. Om vier uur gaat Sara naar huis. Zij is moe, maar zij is heel blij.',
       items: [
-        { q: 'Wanneer gaat Mila naar het museum?', opts: ['Op zaterdag', 'Op zondag', 'Op maandag'], ans: 1 },
+        { q: 'Wanneer gaat Sara naar het museum?', opts: ['Op zaterdag', 'Op zondag', 'Op maandag'], ans: 1 },
         { q: 'Hoe laat gaat het museum open?', opts: ['Om negen uur', 'Om tien uur', 'Om twaalf uur'], ans: 1 },
         { q: 'Hoeveel kost een kaartje?', opts: ['Tien euro', 'Twaalf euro', 'Twintig euro'], ans: 1 },
-        { q: 'Waarom betaalt Mila niets?', opts: ['Het museum is gratis', 'Zij heeft een museumkaart', 'Zij werkt in het museum'], ans: 1 },
-        { q: 'Wat doet Mila om twaalf uur?', opts: ['Zij gaat naar huis', 'Zij drinkt koffie', 'Zij koopt een kaartje'], ans: 1 }
+        { q: 'Waarom betaalt Sara niets?', opts: ['Het museum is gratis', 'Zij heeft een museumkaart', 'Zij werkt in het museum'], ans: 1 },
+        { q: 'Wat doet Sara om twaalf uur?', opts: ['Zij gaat naar huis', 'Zij drinkt koffie', 'Zij koopt een kaartje'], ans: 1 }
       ] }
   }
 };
@@ -3819,7 +3259,7 @@ VIEW_RENDER.verbs = function () {
   if (verbMode === 'quiz') {
     const v = IRREGULAR_VERBS[vQuiz % IRREGULAR_VERBS.length];
     return '<div class="stack">' +
-      '<div class="row-between"><div><h1>Werkwoorden</h1><p class="small muted">Onregelmatige werkwoorden, pp. 266–268</p></div>' +
+      '<div class="row-between"><div><h1>Werkwoorden</h1><p class="small muted">Onregelmatige werkwoorden, met hun vormen</p></div>' +
       '<button class="btn btn-sm btn-line" data-act="verb-mode" data-m="table">Tabel</button></div>' +
       '<div class="card drill-stage">' +
         '<span class="tiny bold muted">#' + v.id + ' van ' + IRREGULAR_VERBS.length + '</span>' +
@@ -3880,7 +3320,7 @@ VIEW_RENDER.grammar = function () {
       fillExercise({ title: 'Oefenen — ' + m.oefs, items: m.items }, 'gh' + m.id);
   }
   return '<div class="stack">' +
-    '<div><h1>Grammatica</h1><p class="small muted">Naslag uit het Grammatica-handboek (pp. 221–265).</p></div>' +
+    '<div><h1>Grammatica</h1><p class="small muted">Naslag: de grammatica op één plek.</p></div>' +
     '<div class="tabs">' + tabs.map(t => '<button class="tab ' + (gTab === t[0] ? 'on' : '') + '" data-act="g-tab" data-t="' + t[0] + '">' + esc(t[1]) + '</button>').join('') + '</div>' +
     body +
   '</div>';
@@ -4909,7 +4349,7 @@ function saveWord() {
 function openSplit(key) {
   openModal('Boek en werkbladen', '' +
     '<div class="stack-sm">' +
-      '<p class="small">De PDF-bestanden van het boek, de grammatica, de transcripten en je werkbladen staan in je eigen Drive-map van De opmaat. Deze app linkt er niet naartoe en toont ze niet.</p>' +
+      '<p class="small">De PDF-bestanden van het boek, de grammatica, de transcripten en je werkbladen staan in je eigen Drive-map. Deze app linkt er niet naartoe en toont ze niet.</p>' +
       '<p class="tiny muted">Het boek zelf blijft de bron. Deze app helpt je het te gebruiken.</p>' +
     '</div>');
 }
@@ -4988,7 +4428,7 @@ function exportJSON() {
   const blob = new Blob([data], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'de-opmaat-voortgang-' + today() + '.json';
+  a.download = 'spreektaal-voortgang-' + today() + '.json';
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -5001,7 +4441,7 @@ function importFile(file) {
     let obj;
     try { obj = JSON.parse(ev.target.result); } catch (e) { toast('Dit is geen geldig JSON-bestand'); return; }
     if (!obj || typeof obj !== 'object' || !obj.vocab || typeof obj.vocab !== 'object') {
-      toast('Dit lijkt geen De Opmaat-back-up'); return;
+      toast('Dit lijkt geen Spreektaal-back-up'); return;
     }
     const merged = Object.assign({}, DEFAULT_STATE, obj);
     ['listened','shadowed','confidence','notes','vocab','oef','practice','werk','klank','drafts','days','verbsDone'].forEach(k => {
@@ -5186,14 +4626,14 @@ function syncRead(raw) {
     return { err: 'Deze code is niet geldig. Controleer of je hem helemaal hebt geplakt.' };
   }
   if (!obj || typeof obj !== 'object' || !obj.st || typeof obj.st !== 'object') {
-    return { err: 'Deze code bevat geen De Opmaat-voortgang.' };
+    return { err: 'Deze code bevat geen Spreektaal-voortgang.' };
   }
   const app = Number(obj.app) || 0;
   if (app > APP_VER) {
     return { err: 'Deze code komt uit een nieuwere versie van de app. Werk de app eerst bij en plak de code daarna opnieuw.' };
   }
   if (!obj.st.vocab || typeof obj.st.vocab !== 'object') {
-    return { err: 'Deze code bevat geen De Opmaat-voortgang.' };
+    return { err: 'Deze code bevat geen Spreektaal-voortgang.' };
   }
   return { ok: true, obj: obj };
 }
@@ -10592,12 +10032,12 @@ try { render(); } catch (e) {}
 /* ============================================================
    DE CURSUS — A2 in vijfentwintig stappen
    ------------------------------------------------------------
-   De volgorde volgt de methode van De Opmaat: eerst de presens
+   De volgorde loopt van de eerste regel tot de laatste: eerst de presens
    en de zin, dan bezit en ontkenning, dan het lidwoord en het
    bijvoeglijk naamwoord, dan hoofd- en bijzin, dan de tijden,
    dan de imperatief, dan om ... te, en pas op het eind de
    toekomst en het verwijswoord. Elk stap verwijst naar het
-   hoofdstuk waar die grammatica in het boek aan de beurt is.
+   thema waar die grammatica aan de beurt is.
 
    Niets uit het boek overgenomen: de uitleg, de zinnen en de
    voorbeelden zijn eigen werk, geschreven voor zijn werk en
@@ -11094,7 +10534,7 @@ const FREE = [
    v6 — DE CURSUS
    ------------------------------------------------------------
    De app is nu de cursus: vijfentwintig grammaticale stappen in
-   de volgorde van De Opmaat, twaalf leesteksten van A1 naar A2,
+   de volgorde van de cursus, twaalf leesteksten van A1 naar A2,
    twaalf schrijfopdrachten met een model, en een can-do-lijst
    die per A2-descriptor zegt of de app het dekt of niet.
 
@@ -11103,8 +10543,8 @@ const FREE = [
    omheen als het skelet.
    ============================================================ */
 
-/* De Opmaat is A1 én A2. De grens tussen die twee delen ligt bij thema 6:
-   thema 1-5 (blz. 10-115) is het A1-deel, thema 6-10 (blz. 116-222) het A2-deel.
+/* De cursus loopt van A1 naar A2. De grens tussen die twee delen ligt bij
+   thema 6: thema 1-5 is het A1-deel, thema 6-10 het A2-deel.
    Elke stap erft het niveau van het thema waar hij in staat. */
 try { STEPS.forEach(function (s) { s.lvl = s.book <= 5 ? 'A1' : 'A2'; }); } catch (e) {}
 
@@ -11255,8 +10695,8 @@ VIEW_RENDER.cursus = function () {
   else if (tab === 'schrijven') body = v6writeList();
   else body = v6candoBody();
   return '<div class="stack">' +
-    '<div><h1>Cursus</h1><p class="small muted">A1 en A2 in vijfentwintig stappen, met lezen, schrijven en de can-do-lijst. De volgorde volgt de methode van De Opmaat; de teksten en oefeningen zijn eigen werk.</p>' +
-      '<p class="tiny muted">De Opmaat is één boek voor A1 en A2 samen. Stap 1 tot en met 16 is het A1-deel (thema 1 tot 5, blz. 10 tot 115); stap 17 tot en met 25 is het A2-deel (thema 6 tot 10, blz. 116 tot 222). De grens ligt bij thema 6: daar gaat het boek van de tegenwoordige tijd naar de aanwijzende voornaamwoorden, en daarna naar de verleden tijd.</p>' +
+    '<div><h1>Cursus</h1><p class="small muted">A1 en A2 in vijfentwintig stappen, met lezen, schrijven en de can-do-lijst. De volgorde loopt van de eerste regel tot de laatste; de teksten en oefeningen zijn eigen werk.</p>' +
+      '<p class="tiny muted">De cursus loopt van A1 naar A2. Stap 1 tot en met 16 is het A1-deel (thema 1 tot 5); stap 17 tot en met 25 is het A2-deel (thema 6 tot 10). De grens ligt bij thema 6: daar ga je van de tegenwoordige tijd naar de aanwijzende voornaamwoorden, en daarna naar de verleden tijd.</p>' +
       '<p class="tiny muted">De stappen zijn je hoofdroute: één regel per keer, met de oefening meteen eraan vast. Onder "Sessies" staat dezelfde stof nog eens per thema, met extra oefening. Die hoef je er niet bij te doen.</p></div>' +
     v6progress() +
     '<div class="row" style="gap:6px;flex-wrap:wrap">' +
@@ -11287,7 +10727,7 @@ function v6stepList() {
         '<span class="bold small">' + v3esc(s.nl) + '</span></div>' +
         '<span class="tiny muted">' + (r ? r.right + '/' + r.total : '') + '</span></div>' +
       '<div class="tiny muted" style="margin-top:4px">' + v3esc(s.can) + '</div>' +
-      '<div class="tiny muted">De Opmaat · thema ' + s.book + ' · ' + s.lvl + '</div>' +
+      '<div class="tiny muted">thema ' + s.book + ' · ' + s.lvl + '</div>' +
     '</button>';
   });
   return '<div class="card pad-sm stack-sm">' +
@@ -11342,7 +10782,7 @@ function csRender() {
 
   return '<div class="stack">' + head +
     '<div class="card pad stack-sm">' +
-      '<div class="tiny bold muted">' + v3esc(s.nl) + ' · ' + s.lvl + ' · De Opmaat thema ' + s.book + '</div>' +
+      '<div class="tiny bold muted">' + v3esc(s.nl) + ' · ' + s.lvl + ' · thema ' + s.book + '</div>' +
       s.uitleg.map(function (u) { return '<div class="small" style="line-height:1.6">· ' + v3esc(u) + '</div>'; }).join('') +
       (s.ar ? '<div class="tiny muted" dir="rtl" style="text-align:right">' + v3esc(s.ar) + '</div>' : '') +
     '</div>' +
@@ -11494,7 +10934,7 @@ function v6candoBody() {
       GAPS.map(function (g) { return '<div style="margin-top:8px"><div class="small bold">' + v3esc(g.title) + '</div><div class="tiny muted">' + v3esc(g.body) + '</div></div>'; }).join('') +
     '</div>' +
     '<div class="card pad-sm"><div class="tiny bold">Waar dit vandaan komt</div>' +
-      '<div class="tiny muted">De A2-omschrijvingen: het ERK self-assessment grid van de Raad van Europa (europass). De grammaticalijst: proefa.nt2taalmenu.nl en Numo, Lesstof grammatica NT2 A1-A2. De volgorde van de stappen: de hoofdstukindeling van De Opmaat, zoals die al in de thema-data van deze app stond.</div></div>' +
+      '<div class="tiny muted">De A2-omschrijvingen: het ERK self-assessment grid van de Raad van Europa (europass). De grammaticalijst: proefa.nt2taalmenu.nl en Numo, Lesstof grammatica NT2 A1-A2. De volgorde van de stappen: de thema-indeling die al in deze app stond.</div></div>' +
     '<div class="card pad stack-sm"><div class="bold">Wat het gratis dicht</div>' +
       FREE.map(function (f) { return '<div style="margin-top:8px"><div class="small bold">' + v3esc(f.title) + '</div><div class="tiny muted">' + v3esc(f.body) + '</div><div class="tiny muted"><b>Waar:</b> ' + v3esc(f.how) + '</div></div>'; }).join('') +
     '</div>';
@@ -12040,6 +11480,209 @@ document.addEventListener('keydown', function (e) {
   const b = document.querySelector('[data-act="ox-check"]');
   if (b) b.click();
 });
+
+/* ===== v11look.js ===== */
+
+/* ============================================================
+   v11 — licht/donker, illustraties per thema, lege toestand
+   ============================================================ */
+
+const V11 = { theme: 'light' };
+
+function v11apply() {
+  try { document.documentElement.setAttribute('data-theme', V11.theme); } catch (e) {}
+  const b = document.querySelector('[data-act="v11-theme"]');
+  if (b) b.innerHTML = v11icon();
+}
+function v11icon() {
+  return V11.theme === 'dark'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>';
+}
+function v11toggle() {
+  V11.theme = V11.theme === 'dark' ? 'light' : 'dark';
+  try { state.theme = V11.theme; save(true); } catch (e) {}
+  v11apply();
+}
+function v11boot() {
+  try { if (state && state.theme === 'dark') V11.theme = 'dark'; } catch (e) {}
+  v11apply();
+}
+function v11btn() {
+  const tb = document.querySelector('.topbar');
+  if (!tb || tb.querySelector('[data-act="v11-theme"]')) return;
+  const b = document.createElement('button');
+  b.className = 'icon-btn theme-btn';
+  b.setAttribute('data-act', 'v11-theme');
+  b.setAttribute('aria-label', 'Licht of donker');
+  b.innerHTML = v11icon();
+  const search = tb.querySelector('[data-act="open-search"]');
+  if (search && search.parentNode === tb) tb.insertBefore(b, search); else tb.appendChild(b);
+}
+
+/* ---------- illustratie per thema (inline SVG, eigen tekenwerk) ---------- */
+function v11art(id) {
+  const open = '<svg class="art-svg" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  const art = {
+    1: '<circle cx="24" cy="26" r="6"/><path d="M14 46c0-6 4.5-10 10-10s10 4 10 10"/><path d="M40 18h14v10H46l-6 5v-5h0"/>',
+    2: '<path d="M18 14c0 5 3 8 7 8s7-3 7-8"/><path d="M25 22v6"/><rect x="14" y="34" width="36" height="16" rx="3"/><path d="M14 40h36"/><path d="M26 34v-4M38 34v-4"/>',
+    3: '<path d="M12 24h40l-4 24H16Z"/><path d="M22 24c0-5 3-9 6-9s6 4 6 9"/><path d="M26 34v6M38 34v6"/>',
+    4: '<rect x="10" y="20" width="44" height="24" rx="4"/><path d="M10 32h44"/><circle cx="20" cy="48" r="3.5"/><circle cx="44" cy="48" r="3.5"/><path d="M18 20v-4h12v4"/>',
+    5: '<circle cx="32" cy="32" r="18"/><path d="M32 22l9 6.5-3.5 10.5h-11L23 28.5Z"/>',
+    6: '<path d="M12 30 32 14l20 16"/><path d="M18 28v22h28V28"/><path d="M27 50V36h10v14"/>',
+    7: '<path d="M32 50s-16-9.5-16-20a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 10.5-16 20-16 20Z"/><path d="M32 26v10M27 31h10"/>',
+    8: '<circle cx="32" cy="24" r="8"/><path d="M18 50c0-8 6-14 14-14s14 6 14 14"/><path d="M46 18l2 4 4 .6-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.6Z"/>',
+    9: '<path d="M12 24h18v18H12Z"/><path d="M12 24l9-6 9 6"/><rect x="34" y="30" width="18" height="12" rx="2"/><path d="M40 30v-3h6v3"/>',
+    10: '<circle cx="32" cy="34" r="16"/><path d="M32 24v10l7 5"/><path d="M22 12h20"/>'
+  };
+  return open + (art[id] || art[1]) + '</svg>';
+}
+
+/* de illustratie in de themakaart */
+const v11thema = VIEW_RENDER.thema;
+VIEW_RENDER.thema = function () {
+  let html = v11thema();
+  const t = THEMAS.find(function (x) { return x.id === themaId; });
+  if (t && html.indexOf('theme-art') >= 0 && html.indexOf('art-svg') < 0) {
+    html = html.replace(/(<div class="theme-art art-\d+"[^>]*>)/, '$1' + v11art(t.id));
+  }
+  return html;
+};
+
+/* een tekening bij een lege toestand */
+function v11empty() {
+  return '<svg class="v11-empty" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<circle cx="32" cy="32" r="18" stroke="var(--teal)"/><path d="M23 33l6 6 12-13" stroke="var(--green)"/></svg>';
+}
+const v11review = VIEW_RENDER.review;
+VIEW_RENDER.review = function () {
+  let html = v11review();
+  if (html.indexOf('Niets te herhalen') >= 0 && html.indexOf('v11-empty') < 0) {
+    html = html.replace('Niets te herhalen', v11empty() + 'Niets te herhalen');
+  }
+  return html;
+};
+
+/* knop in de topbar na elke chrome-tekening */
+const v11paint = paintChrome;
+paintChrome = function () {
+  v11paint();
+  v11btn();
+};
+
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-act="v11-theme"]');
+  if (!el) return;
+  e.preventDefault();
+  v11toggle();
+});
+
+v11boot();
+try { v11btn(); } catch (e) {}
 </script>
+<style id="v11look">
+/* ============================================================
+   v11 — BEELDTAAL
+   Palet, typografie, kaartvorm en illustraties, overgenomen van
+   het ontwerp dat Mostafa leuk vond: Delft-blauw, tulp-oranje en
+   kanaal-teal op een lichte leien achtergrond, witte kaarten met
+   zachte randen, grote ronde hoeken, en een licht/donker-schakelaar.
+   Alles met de CSS die er al is: geen internet, geen letters van
+   buiten, geen plaatjes van buiten. De illustraties zijn inline SVG.
+   ============================================================ */
+
+:root{
+  --paper:#f8fafc; --card:#ffffff; --ink:#0f172a; --ink2:#334155; --muted:#64748b;
+  --tulip:#f97316; --delft:#2563eb; --green:#0d9488; --amber:#ea580c; --blue:#1d4ed8;
+  --teal:#14b8a6;
+  --line:#e2e8f0; --line2:#cbd5e1; --soft:#f1f5f9; --soft2:#f8fafc;
+  --r:18px; --rs:12px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sh:0 12px 24px -8px rgba(15,23,42,.14);
+}
+html[data-theme="dark"]{
+  --paper:#090e1a; --card:#111827; --ink:#f1f5f9; --ink2:#cbd5e1; --muted:#94a3b8;
+  --line:#1e293b; --line2:#334155; --soft:#0f172a; --soft2:#0b1220;
+  --sh:0 12px 24px -8px rgba(0,0,0,.6);
+}
+
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.big-answer,.brand-txt b{font-family:var(--sans);letter-spacing:-.02em}
+h1{font-size:1.6rem;line-height:1.2}
+h2{font-size:1.28rem}
+h3{font-size:1.02rem}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+html[data-theme="dark"] .card{box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.topbar,.sidebar,.dock,.modal-box{background:var(--card);border-color:var(--line);color:var(--ink)}
+.nav-item{color:var(--ink2)}
+.icon-btn,.mini-btn{color:var(--ink2)}
+html[data-theme="dark"] .mini-btn{background:var(--soft);border-color:var(--line);color:var(--ink2)}
+html[data-theme="dark"] .mini-btn.on{background:var(--green);color:#fff}
+
+input,textarea,select,.fill-inp{background:var(--soft);color:var(--ink);border-color:var(--line2)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+
+.progress{height:8px;border-radius:99px;background:var(--soft)}
+.progress>i{background:linear-gradient(90deg,var(--tulip),var(--teal))}
+.progress.green>i{background:linear-gradient(90deg,var(--teal),#0f766e)}
+.progress.grad>i{background:linear-gradient(90deg,var(--tulip),var(--delft),var(--teal))}
+
+.btn{border-radius:14px;font-weight:700}
+.btn-primary{background:var(--tulip);border-color:var(--tulip)}
+.btn-navy{background:var(--delft);border-color:var(--delft)}
+
+/* lichte vlakken die in de donkere modus anders moeten */
+html[data-theme="dark"] [style*="#F0FDF4"],html[data-theme="dark"] [style*="#F7FDF9"]{background:#0d2a22!important}
+html[data-theme="dark"] [style*="#FEF2F2"]{background:#2a1114!important}
+html[data-theme="dark"] [style*="rgba(232,93,34,.08)"]{background:rgba(249,115,22,.16)!important}
+
+/* themakaarten: illustratie rechtsonder */
+.theme-art{position:relative;overflow:hidden}
+.theme-art .art-svg{position:absolute;right:8px;bottom:-8px;width:110px;height:110px;opacity:.22;pointer-events:none}
+html[data-theme="dark"] .theme-art .art-svg{opacity:.3}
+
+/* lege toestand */
+.v11-empty{display:block;margin:2px auto 10px;width:76px;height:76px;opacity:.9}
+
+/* de schakelaar in de topbar */
+.theme-btn svg{width:19px;height:19px}
+
+/* ---------- donkere modus: de vlakken die hard wit waren ---------- */
+html[data-theme="dark"] .btn-line,
+html[data-theme="dark"] .tabs,
+html[data-theme="dark"] .kpi,
+html[data-theme="dark"] .theme-card,
+html[data-theme="dark"] .vocab-card,
+html[data-theme="dark"] .mini-btn,
+html[data-theme="dark"] .rowcard,
+html[data-theme="dark"] .verb,
+html[data-theme="dark"] .modal-box,
+html[data-theme="dark"] .modal-head,
+html[data-theme="dark"] .counter,
+html[data-theme="dark"] .sesscard,
+html[data-theme="dark"] .stp-how,
+html[data-theme="dark"] .budget .b,
+html[data-theme="dark"] .steprow,
+html[data-theme="dark"] .player,
+html[data-theme="dark"] .ab button,
+html[data-theme="dark"] .tline .lb button,
+html[data-theme="dark"] .wcard,
+html[data-theme="dark"] input[type=text],
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .tab{
+  background:var(--card);color:var(--ink);border-color:var(--line)
+}
+html[data-theme="dark"] .btn-line{background:transparent}
+html[data-theme="dark"] .tabs{background:var(--card)}
+html[data-theme="dark"] .btn-red{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.35)}
+html[data-theme="dark"] .btn-navy{background:var(--delft);color:#fff}
+html[data-theme="dark"] [style*="background:#fff"]{background:var(--card)!important;border-color:var(--line)!important}
+html[data-theme="dark"] .brand-mark{background:var(--tulip);color:#fff}
+html[data-theme="dark"] .tab.on{background:var(--tulip);color:#fff;border-color:var(--tulip)}
+html[data-theme="dark"] .tab{border-color:transparent}
+
+</style>
 </body>
 </html>
