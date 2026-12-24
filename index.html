@@ -2215,7 +2215,7 @@ function overallPct() {
   const v = IRREGULAR_VERBS.filter(x => state.verbsDone[x.id]).length;
   const oef = Object.keys(state.oef).filter(k => state.oef[k]).length;
   const sol = solidCount();
-  const denom = AUDIO_TRACKS.length + IRREGULAR_VERBS.length + 239 + words().length;
+  const denom = AUDIO_TRACKS.length + IRREGULAR_VERBS.length + THEMAS.reduce(function (a, t) { return a + t.oefCount; }, 0) + words().length;
   return Math.min(100, Math.round(((l + v + oef + sol) / denom) * 100));
 }
 function totalMinutes() { return state.logs.reduce((a, b) => a + (Number(b.mins) || 0), 0); }
@@ -5181,7 +5181,7 @@ VIEW_RENDER.today = function () {
       '<div class="counter"><div class="k">Luistertracks</div><div class="v">' + covListen() + '</div>' +
         '<div class="s">van ' + AUDIO_TRACKS.length + '</div>' + bar(Math.round(covListen() / AUDIO_TRACKS.length * 100), 'grad') + '</div>' +
     '</div>' +
-    '<div class="tiny muted" style="margin-top:-6px">Boekoefeningen afgevinkt: ' + covBook() + ' van 239.</div>' +
+    '<div class="tiny muted" style="margin-top:-6px">Boekoefeningen afgevinkt: ' + covBook() + ' van ' + THEMAS.reduce(function (a, t) { return a + t.oefCount; }, 0) + '.</div>' +
 
     planLine() +
 
@@ -11983,7 +11983,7 @@ html[data-theme="dark"] .tab.on{background:var(--tulip);color:#fff;border-color:
 html[data-theme="dark"] .tab{border-color:transparent}
 
 </style>
-<script>
+<script>/* v14 */
 /* ============================================================
    v14 — DE DAG
    ------------------------------------------------------------
@@ -13681,8 +13681,7 @@ html[data-theme="dark"] .tab{border-color:transparent}
   try { render(); } catch (e) {}
 })();
 
-</script>
-<script>
+</script><script>/* v15 */
 /* ============================================================
    v15 — DE PROEFTOETS
    ------------------------------------------------------------
@@ -14316,8 +14315,7 @@ html[data-theme="dark"] .tab{border-color:transparent}
   try { render(); } catch (e) {}
 })();
 
-</script>
-<script>
+</script><script>/* v16 */
 /* ============================================================
    Spreektaal laag v16 — oefeningen bij de rijen van het boek
    Thema 2 (Feesten) en thema 3 (Boodschappen doen en winkelen).
@@ -15123,6 +15121,1162 @@ html[data-theme="dark"] .tab{border-color:transparent}
   try { render(); } catch (e) {}
 
 })();
+
+</script><script>/* v17 */
+/* ============================================================
+   Spreektaal laag v17a — thema 4 (Vervoer)
+   Namen bij alle 22 rijen van het boek, eigen oefeningen bij de
+   rijen die je alleen kunt doen, en vragen bij elk audiofragment.
+   Niets uit het boek is overgenomen.
+   ============================================================ */
+(function () {
+
+  /* het boek heeft 22 oefeningen bij dit thema; de app telde er 16 */
+  (function () {
+    const th = THEMAS.filter(t => t.id === 4)[0];
+    if (th && th.oefCount < 22) th.oefCount = 22;
+  })();
+
+  OEF_LABELS['4'] = [
+    'Woorden · woordweb vervoer',
+    'Luisteren · op weg naar Schiphol',
+    'Grammatica · omdat of want',
+    'Grammatica · omdat of als',
+    'Spreken · vraag en antwoord met omdat',
+    'Luisteren · drie mensen over hun reis',
+    'Spreken · antwoord op de vragen',
+    'Luisteren · een liedje over de trein',
+    'Internet · de website van de NS',
+    'Luisteren · een weekendje Maastricht',
+    'Grammatica · de perfectum met hebben of zijn',
+    'Lezen · een e-mail over Maastricht',
+    'Grammatica · het participium invullen',
+    'Grammatica · bijvoeglijke naamwoorden in de tekst',
+    'Woorden · tegenovergestelden',
+    'Grammatica · de vorm en het tegenovergestelde',
+    'Lezen en spreken · een bijzonder vervoermiddel',
+    'Spreken · praten over auto en vervoer',
+    'Lezen · files',
+    'Lezen · een tekst over reizen',
+    'Lezen · een foto met tekst',
+    'Lezen · welke titel past het best?'
+  ];
+
+  BOOK_EX['4'] = {
+
+    1: { k: 'pick', lbl: 'woorden', n: 1, title: 'Woorden: rond het woord vervoer', page: 'p. 75',
+      ar: 'اختر الكلمة الصحيحة في كل جملة. كل الكلمات عن السفر والمواصلات.',
+      en: 'Choose the right word in each sentence. All words are about travel and transport.',
+      rule: 'de trein · de bus · de tram · de metro · de taxi · de boot · het vliegtuig · de fiets · het spoor · het perron · overstappen',
+      items: [
+        { q: 'Wij gaan met de ___ naar Utrecht: hij rijdt elk half uur.', opts: ['trein', 'boot', 'fiets'], ans: 0, why: 'de trein rijdt op het spoor.' },
+        { q: 'Op welk ___ vertrekt de trein naar Den Haag?', opts: ['spoor', 'plein', 'perron'], ans: 0, why: 'een trein vertrekt van een spoor.' },
+        { q: 'Op Schiphol neem ik het ___ naar Londen.', opts: ['vliegtuig', 'tram', 'schip'], ans: 0, why: 'from an airport you fly.' },
+        { q: 'In Amsterdam pak ik de ___ van Centraal naar de Dam.', opts: ['tram', 'boot', 'trein'], ans: 0, why: 'a tram runs in the city.' },
+        { q: 'In Amersfoort moet ik ___ op de trein naar Berlijn.', opts: ['overstappen', 'instappen', 'uitstappen'], ans: 0, why: 'overstappen = change trains.' },
+        { q: 'De ___ naar Texel vaart elk uur.', opts: ['boot', 'bus', 'trein'], ans: 0, why: 'a boat sails to the island.' }
+      ] },
+
+    2: { k: 'listen', lbl: 'luisteren', n: 2, title: 'Luisteren: op weg naar Schiphol', page: 'p. 75',
+      ar: 'استمع إلى المقطع. أجب من غير النص، ثم استمع مرة ثانية.',
+      en: 'Listen to the fragment. Answer without the transcript, then listen again.',
+      items: [
+        { q: 'Waar gaan Willem en Mila naartoe?', opts: ['Naar het station om familie op te halen', 'Naar het strand', 'Naar de bioscoop'], ans: 0 },
+        { q: 'Van welk spoor vertrekt hun trein eerst?', opts: ['Spoor 3B', 'Spoor 8A', 'Spoor 10'], ans: 0 },
+        { q: 'Waarom moeten zij naar een ander spoor?', opts: ['De trein heeft vertraging', 'De trein is vol', 'Zij hebben een verkeerd kaartje'], ans: 0 },
+        { q: 'Hoeveel vertraging heeft de trein?', opts: ['Tien minuten', 'Een kwartier', 'Een uur'], ans: 0 },
+        { q: 'Wie komen er naar Nederland?', opts: ['De vader en zus van Mila', 'De broer van Willem', 'Twee vrienden'], ans: 0 },
+        { q: 'Waarom gaan zij beneden zitten?', opts: ['Boven zit het vaak vol', 'Beneden is het warmer', 'Boven is het te duur'], ans: 0 },
+        { q: 'Wat wil de conducteur zien?', opts: ['Het plaatsbewijs', 'De paspoorten', 'De koffers'], ans: 0 }
+      ] },
+
+    3: { k: 'pick', lbl: 'grammatica', n: 3, title: 'Grammatica: omdat of want', page: 'p. 78',
+      ar: 'اختر: omdat أو want.',
+      en: 'Choose omdat or want.',
+      rule: 'want + gewone woordvolgorde (onderwerp, werkwoord) · omdat + werkwoord achteraan',
+      items: [
+        { q: 'Ik kom niet, ___ ik ben ziek.', opts: ['want', 'omdat'], ans: 0, why: 'na want volgt de gewone volgorde: ik ben.' },
+        { q: 'Ik kom niet, ___ ik ziek ben.', opts: ['want', 'omdat'], ans: 1, why: 'na omdat gaat het werkwoord naar het eind: ziek ben.' },
+        { q: 'Wij nemen de taxi, ___ het regent hard.', opts: ['want', 'omdat'], ans: 0, why: 'gewone volgorde na want.' },
+        { q: 'Wij nemen de taxi, ___ het hard regent.', opts: ['want', 'omdat'], ans: 1, why: 'werkwoord achteraan na omdat.' },
+        { q: 'Zij is blij, ___ zij gaat op vakantie.', opts: ['want', 'omdat'], ans: 0, why: 'want + onderwerp + werkwoord.' },
+        { q: 'Zij is blij, ___ zij op vakantie gaat.', opts: ['want', 'omdat'], ans: 1, why: 'omdat + ... + werkwoord.' },
+        { q: 'Ik neem de fiets, ___ de bus is te laat.', opts: ['want', 'omdat'], ans: 0, why: 'de bus is te laat: gewone volgorde.' },
+        { q: 'Ik neem de fiets, ___ de bus te laat is.', opts: ['want', 'omdat'], ans: 1, why: 'te laat is: werkwoord achteraan.' }
+      ] },
+
+    4: { k: 'pick', lbl: 'grammatica', n: 4, title: 'Grammatica: omdat of als', page: 'p. 78',
+      ar: 'اختر: omdat (سبب) أو als (شرط أو كل مرة).',
+      en: 'Choose omdat (reason) or als (condition, every time).',
+      rule: 'omdat = de reden · als = iedere keer dat, of een voorwaarde',
+      items: [
+        { q: 'Ik ga met de trein ___ het regent.', opts: ['als', 'omdat'], ans: 1, why: 'het regent is de reden: omdat.' },
+        { q: '___ ik te laat ben, neem ik een taxi.', opts: ['Als', 'Omdat'], ans: 0, why: 'een voorwaarde: als ik te laat ben.' },
+        { q: 'Wij gaan naar het strand ___ het mooi weer is.', opts: ['als', 'omdat'], ans: 0, why: 'every time the weather is nice: als.' },
+        { q: 'Hij is moe ___ hij de hele dag heeft gewerkt.', opts: ['omdat', 'als'], ans: 0, why: 'a reason: omdat.' },
+        { q: '___ je op tijd vertrekt, mis je de trein niet.', opts: ['Als', 'Omdat'], ans: 0, why: 'a condition: als.' },
+        { q: 'Ik bel je ___ ik in Utrecht ben.', opts: ['als', 'omdat'], ans: 0, why: 'when I am there: als.' }
+      ] },
+
+    6: { k: 'listen', lbl: 'luisteren', n: 6, title: 'Luisteren: drie mensen over hun reis', page: 'p. 79',
+      ar: 'استمع إلى ثلاثة أشخاص. أجب عن الأسئلة.',
+      en: 'Listen to three people. Answer the questions.',
+      items: [
+        { q: 'Hoe gaat de eerste spreker naar het station?', opts: ['Met de taxi', 'Met de bus', 'Met de fiets'], ans: 0 },
+        { q: 'Hoe lang zit hij in de trein naar Berlijn?', opts: ['Zes uur', 'Twee uur', 'Een half uur'], ans: 0 },
+        { q: 'Waar moet hij overstappen?', opts: ['In Amersfoort', 'In Utrecht', 'In Groningen'], ans: 0 },
+        { q: 'Hoe gaat de tweede spreker naar Groningen?', opts: ['Met de trein', 'Met de bus', 'Met de auto'], ans: 0 },
+        { q: 'Hoe lang duurt de boot naar het eiland?', opts: ['Drie kwartier', 'Een half uur', 'Tien minuten'], ans: 0 },
+        { q: 'Hoe gaat de derde spreker naar Schiphol?', opts: ['Met de auto', 'Met de trein', 'Met de taxi'], ans: 0 },
+        { q: 'Hoe lang duurt de vlucht naar Engeland?', opts: ['Een uur', 'Twee uur', 'Anderhalf uur'], ans: 0 }
+      ] },
+
+    10: { k: 'listen', lbl: 'luisteren', n: 10, title: 'Luisteren: een weekendje Maastricht', page: 'p. 80',
+      ar: 'استمع إلى المقاطع الثلاثة: شراء التذاكر، والحديث في القطار، والطريق إلى المركز.',
+      en: 'Listen to the three fragments: buying tickets, the talk in the train, and the way to the centre.',
+      items: [
+        { q: 'Hoeveel kost een weekendretour met korting?', opts: ['€25', '€42', '€15'], ans: 0 },
+        { q: 'Hoe betalen zij de kaartjes?', opts: ['Met de pinpas', 'Contant', 'Met een creditcard'], ans: 0 },
+        { q: 'Van welk spoor vertrekt de trein?', opts: ['Spoor 2a', 'Spoor 3B', 'Spoor 8A'], ans: 0 },
+        { q: 'Waar komt de man vandaan?', opts: ['Uit Maastricht', 'Uit Amsterdam', 'Uit Luik'], ans: 0 },
+        { q: 'Naar welk plein moet je voor cafés en terrassen?', opts: ['Het Vrijthof', 'De Markt', 'Het Stationsplein'], ans: 0 },
+        { q: 'Waar is de bekende boekwinkel?', opts: ['In een oude kerk bij het Vrijthof', 'In een oud station', 'In het museum'], ans: 0 },
+        { q: 'Hoe komen zij het snelst in het centrum?', opts: ['Tien minuten lopen', 'Met de taxi', 'Met de trein'], ans: 0 }
+      ] },
+
+    11: { k: 'type', lbl: 'grammatica', n: 11, title: 'Grammatica: de perfectum met hebben of zijn', page: 'p. 83',
+      ar: 'اكتب hebben أو zijn بالصيغة الصحيحة فقط.',
+      en: 'Type only the right form of hebben or zijn.',
+      rule: 'hebben bij de meeste werkwoorden · zijn bij beweging en verandering: gaan, komen, vertrekken, aankomen, blijven, worden, beginnen',
+      items: [
+        { q: 'Wij ___ naar Maastricht gegaan.', a: ['zijn'], why: 'gaan is a movement verb: zijn.' },
+        { q: 'Ik ___ de kaartjes gekocht.', a: ['heb'], why: 'kopen takes hebben.' },
+        { q: 'Zij ___ om acht uur vertrokken.', a: ['is'], why: 'vertrekken takes zijn.' },
+        { q: 'Hij ___ in Utrecht gebleven.', a: ['is'], why: 'blijven takes zijn.' },
+        { q: 'Wij ___ de film gezien.', a: ['hebben'], why: 'zien takes hebben.' },
+        { q: 'De trein ___ tien minuten te laat aangekomen.', a: ['is'], why: 'aankomen takes zijn.' },
+        { q: 'Jij ___ te laat begonnen.', a: ['bent'], why: 'beginnen takes zijn.' },
+        { q: 'Zij ___ de hele dag gewerkt.', a: ['heeft'], why: 'werken takes hebben.' }
+      ] },
+
+    12: { k: 'read', lbl: 'lezen', n: 12, title: 'Lezen: een e-mail over Maastricht', page: 'p. 84',
+      ar: 'اقرأ البريد الإلكتروني، ثم أجب عن الأسئلة.',
+      en: 'Read the email, then answer the questions.',
+      text: 'Van: Mila\nAan: Karin\nOnderwerp: Maastricht was geweldig!\n\nHoi Karin,\n\nIk ben weer thuis. Wat was het een fijn weekend! Wij zijn vrijdag om vijf uur vertrokken en om half acht waren wij in Maastricht. De trein was niet druk, dus wij hadden een rustige reis.\n\nWij hebben een kamer in een klein hotel bij het Vrijthof. Zaterdag hebben wij de hele dag gewandeld. Maastricht is een oude stad met smalle straten en veel kerken. Simone heeft in een boekwinkel in een oude kerk een boek gekocht.\n\nHet weer was niet zo goed: het heeft de hele zondag geregend. Daarom zijn wij in een museum geweest, het Bonnefantenmuseum. Dat is een groot gebouw aan de rivier.\n\nZondagavond zijn wij teruggekomen. De trein had twintig minuten vertraging, maar dat vond ik niet erg.\n\nGroetjes,\nMila',
+      items: [
+        { q: 'Waar is Mila geweest?', opts: ['In Maastricht', 'In Amsterdam', 'In Groningen'], ans: 0 },
+        { q: 'Hoe lang deden zij over de reis?', opts: ['Ongeveer tweeënhalf uur', 'Een uur', 'Vijf uur'], ans: 0 },
+        { q: 'Waar is het hotel?', opts: ['Bij het Vrijthof', 'Bij het station', 'Aan de rivier'], ans: 0 },
+        { q: 'Wat heeft Simone gekocht?', opts: ['Een boek', 'Een kaart', 'Een jas'], ans: 0 },
+        { q: 'Waarom zijn zij naar het museum gegaan?', opts: ['Het regende de hele dag', 'Het museum was gratis', 'Zij hadden geen geld meer'], ans: 0 },
+        { q: 'Had de trein terug vertraging?', opts: ['Ja, twintig minuten', 'Nee, hij was op tijd', 'Ja, een uur'], ans: 0 }
+      ] },
+
+    13: { k: 'type', lbl: 'grammatica', n: 13, title: 'Grammatica: het participium invullen', page: 'p. 84',
+      ar: 'اكتب الفعل في صيغة الماضي التام (participium) فقط. مثال: werken ← gewerkt.',
+      en: 'Type only the past participle. Example: werken → gewerkt.',
+      rule: 'regelmatig: ge + stam + t of ge + stam + d (\'t ex-kofschip) · onregelmatig: eigen vorm (gezien, gegaan, gekocht)',
+      items: [
+        { q: 'Wij hebben gisteren in de trein ___ (praten).', a: ['gepraat'], why: 'praten: stam praat ends in t → gepraat.' },
+        { q: 'Zij is naar huis ___ (lopen).', a: ['gelopen'], why: 'lopen is irregular: gelopen.' },
+        { q: 'Ik heb twee kaartjes ___ (kopen).', a: ['gekocht'], why: 'kopen: kocht → gekocht.' },
+        { q: 'Wij zijn om acht uur ___ (vertrekken).', a: ['vertrokken'], why: 'vertrekken is irregular: vertrokken (no ge- because of ver-).' },
+        { q: 'Hij heeft de film al ___ (zien).', a: ['gezien'], why: 'zien is irregular: gezien.' },
+        { q: 'Wij hebben de hele dag ___ (wandelen).', a: ['gewandeld'], why: 'wandelen: stam wandel ends in l → gewandeld.' },
+        { q: 'Zij is thuis ___ (blijven).', a: ['gebleven'], why: 'blijven is irregular: gebleven.' },
+        { q: 'De trein is tien minuten te laat ___ (aankomen).', a: ['aangekomen'], why: 'aankomen is separable: aan + gekomen.' }
+      ] },
+
+    14: { k: 'pick', lbl: 'grammatica', n: 14, title: 'Grammatica: bijvoeglijke naamwoorden', page: 'p. 84',
+      ar: 'اختر الصيغة الصحيحة للصفة.',
+      en: 'Choose the right form of the adjective.',
+      rule: 'de/het/mijn + -e · een + de-woord: -e · een + het-woord: geen -e · meervoud: -e',
+      items: [
+        { q: 'Wij hebben een ___ reis gehad (rustig).', opts: ['rustige', 'rustig'], ans: 0, why: 'de reis: een rustige reis.' },
+        { q: 'Het was een ___ weekend (fijn).', opts: ['fijn', 'fijne'], ans: 0, why: 'het weekend after een: no -e.' },
+        { q: 'Wij zaten in een ___ hotel (klein).', opts: ['klein', 'kleine'], ans: 0, why: 'het hotel after een: no -e.' },
+        { q: 'Wij liepen door ___ straten (smal).', opts: ['smalle', 'smal'], ans: 0, why: 'plural: smalle.' },
+        { q: 'Het is een ___ stad (oud).', opts: ['oude', 'oud'], ans: 0, why: 'de stad: een oude stad.' },
+        { q: 'De trein had een ___ vertraging (vervelend).', opts: ['vervelende', 'vervelend'], ans: 0, why: 'de vertraging: een vervelende vertraging.' }
+      ] },
+
+    15: { k: 'pick', lbl: 'woorden', n: 15, title: 'Woorden: tegenovergestelden', page: 'p. 84',
+      ar: 'اختر الكلمة التي تعني العكس.',
+      en: 'Choose the word with the opposite meaning.',
+      items: [
+        { q: 'Wat is het tegenovergestelde van "duur"?', opts: ['goedkoop', 'snel', 'groot'], ans: 0, why: 'duur ↔ goedkoop.' },
+        { q: 'Wat is het tegenovergestelde van "snel"?', opts: ['langzaam', 'laat', 'kort'], ans: 0, why: 'snel ↔ langzaam.' },
+        { q: 'Wat is het tegenovergestelde van "vertrekken"?', opts: ['aankomen', 'wachten', 'overstappen'], ans: 0, why: 'vertrekken ↔ aankomen.' },
+        { q: 'Wat is het tegenovergestelde van "druk"?', opts: ['rustig', 'vol', 'moe'], ans: 0, why: 'druk ↔ rustig.' },
+        { q: 'Wat is het tegenovergestelde van "open"?', opts: ['dicht', 'leeg', 'klein'], ans: 0, why: 'open ↔ dicht.' },
+        { q: 'Wat is het tegenovergestelde van "kort"?', opts: ['lang', 'breed', 'hoog'], ans: 0, why: 'kort ↔ lang.' }
+      ] },
+
+    16: { k: 'type', lbl: 'grammatica', n: 16, title: 'Grammatica: de vorm en het tegenovergestelde', page: 'p. 84',
+      ar: 'اكتب الكلمة الصحيحة فقط: الصفة بالصيغة المناسبة أو عكسها.',
+      en: 'Type only the right word: the adjective in the right form, or its opposite.',
+      items: [
+        { q: 'De trein is ___ (snel) dan de bus.', a: ['sneller'], why: 'comparative of snel: sneller.' },
+        { q: 'Dat is het ___ (duur) kaartje van allemaal.', a: ['duurste'], why: 'superlative: duurste.' },
+        { q: 'Deze reis is ___ (goedkoop) dan die reis.', a: ['goedkoper'], why: 'comparative: goedkoper.' },
+        { q: 'Het is een ___ (lang) reis naar Berlijn.', a: ['lange'], why: 'de reis: lange.' },
+        { q: 'Wij nemen de ___ (kort) weg.', a: ['kortste'], why: 'superlative: kortste.' },
+        { q: 'Het is een ___ (mooi) stad.', a: ['mooie'], why: 'de stad: mooie.' }
+      ] },
+
+    19: { k: 'read', lbl: 'lezen', n: 19, title: 'Lezen: files', page: 'p. 87',
+      ar: 'اقرأ النص عن الزحام على الطرق، ثم أجب.',
+      en: 'Read the text about traffic jams, then answer.',
+      text: 'Files in Nederland\n\nNederland heeft veel auto\'s en weinig wegen. Daarom staan er vaak files, vooral op maandagmorgen en vrijdagmiddag. De grootste file van het jaar is altijd in de herfst, als het regent en de zon laag staat.\n\nVeel mensen lossen het zo op: zij gaan met de trein of de fiets naar het werk. Anderen werken thuis. Sinds 2020 doen veel bedrijven dat: één of twee dagen per week thuis werken.\n\nRijkswaterstaat geeft elke dag informatie over files op de radio en op internet. Op de snelweg staan borden met de actuele reistijd. Wie slim is, kijkt voor vertrek even op de app.',
+      items: [
+        { q: 'Waarom staan er veel files in Nederland?', opts: ['Er zijn veel auto\'s en weinig wegen', 'Er zijn te veel treinen', 'De wegen zijn te breed'], ans: 0 },
+        { q: 'Wanneer zijn er de meeste files?', opts: ['Op maandagmorgen en vrijdagmiddag', 'Op zaterdagavond', 'In de nacht'], ans: 0 },
+        { q: 'Wat doen veel mensen om files te vermijden?', opts: ['Zij gaan met de trein of de fiets', 'Zij kopen een grotere auto', 'Zij rijden harder'], ans: 0 },
+        { q: 'Wat doen veel bedrijven sinds 2020?', opts: ['Zij laten mensen thuis werken', 'Zij beginnen later', 'Zij betalen de taxi'], ans: 0 },
+        { q: 'Waar vind je informatie over files?', opts: ['Op de radio, op borden en in een app', 'Alleen in de krant', 'Bij de politie'], ans: 0 }
+      ] },
+
+    20: { k: 'read', lbl: 'lezen', n: 20, title: 'Lezen: een tekst over reizen', page: 'p. 88',
+      ar: 'اقرأ النص، ثم أجب عن الأسئلة.',
+      en: 'Read the text, then answer the questions.',
+      text: 'Man met een vast plekje in de trein\n\nElke werkdag zit meneer Bakker op dezelfde plek in de trein van Arnhem naar Utrecht. Hij zit altijd in de stiltecoupé, bij het raam, en hij leest. "Ik ken de conducteur, ik ken de mensen om mij heen. Wij zeggen goedemorgen en dan is het stil. Dat is fijn."\n\nMeneer Bakker werkt al twintig jaar bij een bank in Utrecht. Zijn reis duurt vijfendertig minuten. "Met de auto ben ik langer onderweg en ik moet betalen voor parkeren. De trein is goedkoper en ik kan lezen."\n\nSoms is de trein te laat. "Dan bel ik mijn baas. Niemand doet moeilijk. Dat is het verschil met de auto: in de file zit je alleen, in de trein zit je met mensen."',
+      items: [
+        { q: 'Waar zit meneer Bakker altijd?', opts: ['In de stiltecoupé bij het raam', 'Bij de deur', 'In het balkon'], ans: 0 },
+        { q: 'Hoe lang duurt zijn reis?', opts: ['Vijfendertig minuten', 'Een uur', 'Vijftien minuten'], ans: 0 },
+        { q: 'Waarom neemt hij de trein en niet de auto?', opts: ['De trein is goedkoper en hij kan lezen', 'Hij heeft geen auto', 'De auto is te oud'], ans: 0 },
+        { q: 'Hoe lang werkt hij bij de bank?', opts: ['Twintig jaar', 'Tien jaar', 'Vijf jaar'], ans: 0 },
+        { q: 'Wat doet hij als de trein te laat is?', opts: ['Hij belt zijn baas', 'Hij gaat met de taxi', 'Hij gaat naar huis'], ans: 0 }
+      ] },
+
+    22: { k: 'read', lbl: 'lezen', n: 22, title: 'Lezen: welke titel past het best?', page: 'p. 93',
+      ar: 'اقرأ النص، ثم اختر أفضل عنوان.',
+      en: 'Read the text, then choose the best title.',
+      text: 'In de trein van Utrecht naar Zwolle zat donderdag een man met een heel bijzonder dier: een papegaai. De conducteur zag het dier en vroeg of het mee mocht. "Hij is heel rustig," zei de man. "Hij zegt alleen goedemorgen."\n\nDe andere reizigers vonden het eerst vreemd, maar daarna begonnen zij te lachen. Een meisje van zes vroeg of de papegaai ook Nederlands kon. "Een beetje," zei de man. "Hij zegt goedemorgen en tot ziens."\n\nIn Zwolle stapten zij uit. De papegaai zei: "Tot ziens!" en de hele coupé klapte.',
+      items: [
+        { q: 'Welke titel past het best?', opts: ['Papegaai in de trein', 'Een meisje van zes', 'De conducteur van Zwolle'], ans: 0 },
+        { q: 'Wat voor dier was er in de trein?', opts: ['Een papegaai', 'Een hond', 'Een kat'], ans: 0 },
+        { q: 'Wat zei de papegaai?', opts: ['Goedemorgen en tot ziens', 'Alleen zijn naam', 'Niets'], ans: 0 },
+        { q: 'Hoe reageerden de reizigers?', opts: ['Zij lachten en klapten', 'Zij waren boos', 'Zij gingen naar een andere coupé'], ans: 0 },
+        { q: 'Waar stapten zij uit?', opts: ['In Zwolle', 'In Utrecht', 'In Amersfoort'], ans: 0 }
+      ] }
+  };
+
+  /* ---------------- thema 4: luistervragen bij de audio ---------------- */
+  (function () {
+    const th = THEMAS.filter(t => t.id === 4)[0];
+    if (!th) return;
+    const set = function (trackId, qs, desc) {
+      const l = (th.listening || []).filter(x => x.trackId === trackId)[0];
+      if (l && !(l.qs || []).length) l.qs = qs;
+      if (!l && desc) th.listening.push({ oef: 'Luisteroefening', trackId: trackId, desc: desc, qs: qs });
+    };
+    set(24, [
+      { q: 'Van welk spoor vertrekt hun trein eerst?', opts: ['Spoor 3B', 'Spoor 8A', 'Spoor 10'], ans: 0 },
+      { q: 'Waarom gaan zij naar een ander spoor?', opts: ['De trein heeft vertraging', 'De trein is vol', 'Zij zijn te laat'], ans: 0 }
+    ]);
+    set(25, [
+      { q: 'Hoe gaat de eerste spreker naar het station?', opts: ['Met de taxi', 'Met de bus', 'Met de fiets'], ans: 0 },
+      { q: 'Hoe lang duurt de boot naar het eiland?', opts: ['Drie kwartier', 'Een half uur', 'Tien minuten'], ans: 0 }
+    ]);
+    set(26, [
+      { q: 'Hoeveel kost een weekendretour met korting?', opts: ['€25', '€42', '€15'], ans: 0 },
+      { q: 'Hoe betalen zij?', opts: ['Met de pinpas', 'Contant', 'Met een creditcard'], ans: 0 }
+    ]);
+    set(27, [
+      { q: 'Waar komt de man in de trein vandaan?', opts: ['Uit Maastricht', 'Uit Amsterdam', 'Uit Luik'], ans: 0 },
+      { q: 'Naar welk plein moet je voor cafés en terrassen?', opts: ['Het Vrijthof', 'De Markt', 'Het stationsplein'], ans: 0 }
+    ], 'Een weekend weg, deel 2: tips van een Maastrichtenaar');
+    set(28, [
+      { q: 'Hoe kom je het snelst in het centrum?', opts: ['Tien minuten lopen', 'Met de taxi', 'Met de trein'], ans: 0 },
+      { q: 'Welke bus stopt op de Markt?', opts: ['Lijn 1 en 2', 'Lijn 4', 'Lijn 10'], ans: 0 }
+    ], 'Een weekend weg, deel 3: de weg naar het centrum');
+    th.listening.forEach(function (l, i) { l.oef = 'Luisteroefening ' + (i + 1); });
+  })();
+
+})();
+/* ============================================================
+   Spreektaal laag v17b — thema 5 (Vrije tijd)
+   Namen bij alle 29 rijen van het boek, eigen oefeningen bij de
+   rijen die je alleen kunt doen, en vragen bij elk audiofragment.
+   Niets uit het boek is overgenomen.
+   ============================================================ */
+(function () {
+
+  OEF_LABELS['5'] = [
+    'Woorden · woordweb vrije tijd',
+    'Luisteren · in de kantine over hobby\'s',
+    'Spreken · vragen over vrije tijd',
+    'Woorden · hoe vaak? (taalhulp)',
+    'Grammatica · hebben of zijn',
+    'Grammatica · de perfectum invullen',
+    'Spreken · vragen aan elkaar',
+    'Spreken · praten over je hobby',
+    'Luisteren · een werkdag van begin tot eind',
+    'Spreken · jouw werkdag of studiedag',
+    'Luisteren · bellen om iets af te spreken',
+    'Spreken · een afspraak maken',
+    'Luisteren · een liedje',
+    'Spreken · wat doe je in je vrije tijd?',
+    'Spreken · vraag vier medecursisten',
+    'Spreken · praat over de antwoorden',
+    'Luisteren · in de kantine van de tennisclub',
+    'Lezen · een e-mail over films',
+    'Schrijven · een reactie op de e-mail',
+    'Lezen · wat is er te doen dit weekend?',
+    'Spreken · spreek een weekend af',
+    'Grammatica · de comparatief',
+    'Grammatica · de superlatief',
+    'Spreken · vergelijk de opties',
+    'Spreken · een weekend naar Barcelona',
+    'Spreken · vragen bespreken',
+    'Lezen en spreken · een tabel vergelijken',
+    'Lezen · een tekst met vragen',
+    'Lezen, schrijven en spreken · museumbezoek'
+  ];
+
+  BOOK_EX['5'] = {
+
+    1: { k: 'pick', lbl: 'woorden', n: 1, title: 'Woorden: rond het woord vrije tijd', page: 'p. 96',
+      ar: 'اختر الكلمة الصحيحة في كل جملة. كل الكلمات عن وقت الفراغ.',
+      en: 'Choose the right word in each sentence. All words are about free time.',
+      rule: 'de hobby · het lid · de club · de wedstrijd · de bioscoop · het concert · het theater · de krant',
+      items: [
+        { q: 'Mijn ___ is fotograferen. Ik doe het elke week.', opts: ['hobby', 'baan', 'les'], ans: 0, why: 'een hobby is iets wat je graag doet in je vrije tijd.' },
+        { q: 'Wij zijn ___ van een tennisclub.', opts: ['lid', 'gast', 'baas'], ans: 0, why: 'lid van een club = member.' },
+        { q: 'Zaterdag is er een ___ voetbal in het stadion.', opts: ['wedstrijd', 'film', 'les'], ans: 0, why: 'een wedstrijd = a match.' },
+        { q: 'Wij gaan vanavond naar de ___ : een nieuwe film.', opts: ['bioscoop', 'krant', 'club'], ans: 0, why: 'naar de bioscoop = to the cinema.' },
+        { q: 'Zij speelt piano in een ___ met vier mensen.', opts: ['band', 'club', 'team'], ans: 0, why: 'muziek met een groep = een band.' },
+        { q: 'Ik lees elke ochtend de ___ bij het ontbijt.', opts: ['krant', 'hobby', 'wedstrijd'], ans: 0, why: 'de krant = the newspaper.' }
+      ] },
+
+    2: { k: 'listen', lbl: 'luisteren', n: 2, title: 'Luisteren: in de kantine over hobby\'s', page: 'p. 96',
+      ar: 'استمع إلى المقطع من قسم الصوت. أجب من غير النص، ثم استمع مرة ثانية.',
+      en: 'Play the fragment in the audio section of this theme. Answer without the text, then listen again.',
+      items: [
+        { q: 'Wat eet de eerste spreker?', opts: ['Een broodje kaas, soep en twee kroketten', 'Alleen een salade', 'Een bord pasta'], ans: 0 },
+        { q: 'Waarom neemt de tweede spreker geen kroketten?', opts: ['Die zijn slecht voor de lijn', 'Zij is vegetarisch', 'Zij heeft geen geld'], ans: 0 },
+        { q: 'Hoe vaak tennist de eerste spreker?', opts: ['Één keer per week', 'Elke dag', 'Twee keer per maand'], ans: 0 },
+        { q: 'Van welke club is hij fan?', opts: ['PSV', 'Ajax', 'Feyenoord'], ans: 0 },
+        { q: 'Waar komt hij eigenlijk vandaan?', opts: ['Uit Eindhoven', 'Uit Amsterdam', 'Uit Utrecht'], ans: 0 },
+        { q: 'Wat deed de tweede spreker in haar studententijd?', opts: ['Zij hockeyde drie keer per week', 'Zij voetbalde', 'Zij tenniste elke dag'], ans: 0 },
+        { q: 'Wat doet zij nu nog één keer per week?', opts: ['Hockeyen', 'Zwemmen', 'Fitnessen'], ans: 0 },
+        { q: 'Welke muziek vindt de eerste spreker mooi?', opts: ['Popmuziek en jazz', 'Salsa', 'Klassieke muziek alleen'], ans: 0 }
+      ] },
+
+    4: { k: 'pick', lbl: 'woorden', n: 4, title: 'Woorden: hoe vaak?', page: 'p. 97',
+      ar: 'اختر الكلمة الصحيحة عن التكرار.',
+      en: 'Choose the right word about frequency.',
+      rule: 'nooit (0%) · bijna nooit · soms · regelmatig · vaak · meestal · altijd (100%)',
+      items: [
+        { q: 'Ik sport ___: zeven dagen per week.', opts: ['altijd', 'nooit', 'soms'], ans: 0, why: 'every day = altijd.' },
+        { q: 'Hij komt ___ op tijd: elke dag te laat.', opts: ['nooit', 'vaak', 'meestal'], ans: 0, why: 'never on time = nooit.' },
+        { q: 'Wij gaan ___ naar de bioscoop: twee of drie keer per jaar.', opts: ['soms', 'altijd', 'nooit'], ans: 0, why: 'a few times a year = soms.' },
+        { q: 'Zij drinkt ___ koffie: bijna elke ochtend.', opts: ['vaak', 'nooit', 'bijna nooit'], ans: 0, why: 'almost every morning = vaak.' },
+        { q: 'Ik lees ___ de krant: van maandag tot zaterdag, niet op zondag.', opts: ['meestal', 'nooit', 'soms'], ans: 0, why: 'almost always, but not always = meestal.' },
+        { q: 'Hij eet ___ vlees: hij is vegetariër.', opts: ['nooit', 'vaak', 'altijd'], ans: 0, why: 'a vegetarian never eats meat.' }
+      ] },
+
+    5: { k: 'type', lbl: 'grammatica', n: 5, title: 'Grammatica: hebben of zijn', page: 'p. 99',
+      ar: 'اكتب hebben أو zijn بالصيغة الصحيحة فقط.',
+      en: 'Type only the right form of hebben or zijn.',
+      rule: 'zijn bij beweging met een richting (gaan, komen, vertrekken, aankomen) en bij verandering (worden, beginnen, stoppen, blijven) · hebben bij de andere werkwoorden',
+      items: [
+        { q: 'Wij ___ gisteren naar de film gegaan.', a: ['zijn'], why: 'gaan takes zijn.' },
+        { q: 'Ik ___ de hele middag gelezen.', a: ['heb'], why: 'lezen takes hebben.' },
+        { q: 'Zij ___ om tien uur thuisgekomen.', a: ['is'], why: 'komen takes zijn.' },
+        { q: 'Wij ___ drie uur gesport.', a: ['hebben'], why: 'sporten takes hebben.' },
+        { q: 'Hij ___ in Amsterdam gebleven.', a: ['is'], why: 'blijven takes zijn.' },
+        { q: 'Zij ___ vorig jaar met tennissen begonnen.', a: ['is'], why: 'beginnen takes zijn.' },
+        { q: 'Ik ___ mijn vrienden opgebeld.', a: ['heb'], why: 'opbellen takes hebben.' },
+        { q: 'Wij ___ om acht uur vertrokken.', a: ['zijn'], why: 'vertrekken takes zijn.' }
+      ] },
+
+    6: { k: 'type', lbl: 'grammatica', n: 6, title: 'Grammatica: de perfectum invullen', page: 'p. 99',
+      ar: 'اكتب الفعل في الماضي التام (participium) فقط.',
+      en: 'Type only the past participle.',
+      rule: 'geen ge- bij be-, ge-, er-, her-, ont-, ver- (betaald, verteld, vergeten) · wel ge- bij de andere werkwoorden (gewerkt, gekookt)',
+      items: [
+        { q: 'Ik heb de rekening al ___ (betalen).', a: ['betaald'], why: 'betalen has no ge-: betaald.' },
+        { q: 'Zij heeft mij alles ___ (vertellen).', a: ['verteld'], why: 'vertellen has no ge-: verteld.' },
+        { q: 'Wij hebben vanavond ___ (koken).', a: ['gekookt'], why: 'koken: gekookt.' },
+        { q: 'Hij is zijn sleutel ___ (vergeten).', a: ['vergeten'], why: 'vergeten has no ge-.' },
+        { q: 'Zij hebben de hele dag ___ (voetballen).', a: ['gevoetbald'], why: 'voetballen: gevoetbald.' },
+        { q: 'Ik heb twee uur ___ (sporten).', a: ['gesport'], why: 'sporten: gesport (stam sport ends in t).' },
+        { q: 'Wij zijn naar huis ___ (fietsen).', a: ['gefietst'], why: 'fietsen: gefietst.' },
+        { q: 'Hij heeft de film al ___ (zien).', a: ['gezien'], why: 'zien is irregular: gezien.' }
+      ] },
+
+    9: { k: 'listen', lbl: 'luisteren', n: 9, title: 'Luisteren: een werkdag van begin tot eind', page: 'p. 100',
+      ar: 'استمع إلى المقطع. أجب عن الأسئلة، ثم استمع مرة ثانية مع النص.',
+      en: 'Listen to the fragment. Answer the questions, then listen again with the transcript.',
+      items: [
+        { q: 'Hoe laat staat Agnes op?', opts: ['Om zeven uur', 'Om acht uur', 'Om half zeven'], ans: 0 },
+        { q: 'Wat drinkt zij bij het ontbijt?', opts: ['Thee', 'Koffie', 'Melk'], ans: 0 },
+        { q: 'Hoe gaat zij naar haar werk?', opts: ['Met de fiets, samen met een collega', 'Met de bus', 'Met de auto'], ans: 0 },
+        { q: 'Wat is haar werk?', opts: ['Zij is administratief medewerker', 'Zij is docent', 'Zij is kok'], ans: 0 },
+        { q: 'Wat vindt zij niet leuk aan haar werk?', opts: ['Notuleren bij vergaderingen', 'De post rondbrengen', 'Met studenten praten'], ans: 0 },
+        { q: 'Wat doen zij en haar collega\'s na de lunch?', opts: ['Zij wandelen in het park', 'Zij gaan naar huis', 'Zij drinken koffie'], ans: 0 },
+        { q: 'Wie doet na het eten de afwas?', opts: ['Haar vriend', 'Agnes', 'Zij doen het samen'], ans: 0 },
+        { q: 'Hoe laat kijken zij naar het journaal?', opts: ['Om acht uur', 'Om zeven uur', 'Om negen uur'], ans: 0 }
+      ] },
+
+    11: { k: 'listen', lbl: 'luisteren', n: 11, title: 'Luisteren: bellen om iets af te spreken', page: 'p. 101',
+      ar: 'استمع إلى المكالمة. أجب عن الأسئلة.',
+      en: 'Listen to the phone call. Answer the questions.',
+      items: [
+        { q: 'Wie belt wie?', opts: ['Agnes belt Gerard', 'Gerard belt Agnes', 'Zij bellen samen iemand anders'], ans: 0 },
+        { q: 'Wat wil Agnes?', opts: ['Iets afspreken om bij te praten', 'Geld lenen', 'Een afspraak bij de dokter'], ans: 0 },
+        { q: 'Kan zij vrijdag om zes uur?', opts: ['Nee, dan kan zij niet', 'Ja, dat is goed', 'Zij weet het nog niet'], ans: 0 },
+        { q: 'Wanneer kunnen zij wel afspreken?', opts: ['Zaterdagmiddag om drie uur', 'Zaterdagavond om acht uur', 'Zondagochtend'], ans: 0 },
+        { q: 'Waar spreken zij af?', opts: ['Bij café Boumans', 'Op het station', 'Bij Agnes thuis'], ans: 0 }
+      ] },
+
+    17: { k: 'listen', lbl: 'luisteren', n: 17, title: 'Luisteren: in de kantine van de tennisclub', page: 'p. 104',
+      ar: 'استمع إلى المقطع. أجب عن الأسئلة.',
+      en: 'Listen to the fragment. Answer the questions.',
+      items: [
+        { q: 'Waar praten zij over?', opts: ['Over plannen voor het weekend', 'Over hun werk', 'Over een vakantie in Spanje'], ans: 0 },
+        { q: 'Wat willen zij misschien gaan doen?', opts: ['Naar de bioscoop', 'Naar het strand', 'Naar een feest'], ans: 0 },
+        { q: 'Wat voor film wil hij niet?', opts: ['Een romantische film zonder inhoud', 'Een Spaanse film', 'Een oude film'], ans: 0 },
+        { q: 'Wie zoekt informatie over de film op internet?', opts: ['De man die belt', 'De vrouw', 'Zij doen het samen'], ans: 0 },
+        { q: 'Waar eten zij voor de film?', opts: ['Bij hen thuis', 'In het filmhuis', 'In een restaurant'], ans: 0 },
+        { q: 'Wanneer speelt De Dijk in Amsterdam?', opts: ['Over drie weken, op vrijdagavond', 'Volgende week woensdag', 'Over een maand'], ans: 0 },
+        { q: 'Wie reserveert de kaartjes?', opts: ['Pieter', 'De vrouw', 'Niemand'], ans: 0 }
+      ] },
+
+    18: { k: 'read', lbl: 'lezen', n: 18, title: 'Lezen: een e-mail over films', page: 'p. 104',
+      ar: 'اقرأ البريد الإلكتروني، ثم أجب عن الأسئلة.',
+      en: 'Read the email, then answer the questions.',
+      text: 'Van: Pieter\nAan: Anne en Joost\nOnderwerp: Film zaterdag?\n\nHoi Anne en Joost,\n\nZoals jullie weten draait er in het filmhuis een Spaanse film: "Volver". Ik heb de film vorig jaar in Madrid gezien en ik vond hem heel goed. Het is geen snelle film, maar het verhaal heeft veel inhoud.\n\nZaterdag draait hij om acht uur. Wij kunnen om zes uur bij mij eten: ik maak pasta. Daarna fietsen wij samen naar het filmhuis, dat is tien minuten.\n\nLaat je mij voor vrijdag weten of je meegaat? Dan koop ik de kaartjes. Zij kosten €9,50 per persoon.\n\nGroetjes,\nPieter',
+      items: [
+        { q: 'Welke film stelt Pieter voor?', opts: ['Volver', 'Een Nederlandse film', 'Een film over voetbal'], ans: 0 },
+        { q: 'Waar heeft hij de film al gezien?', opts: ['In Madrid', 'In Amsterdam', 'Op televisie'], ans: 0 },
+        { q: 'Hoe laat begint de film?', opts: ['Om acht uur', 'Om zes uur', 'Om tien uur'], ans: 0 },
+        { q: 'Wat eten zij voor de film?', opts: ['Pasta bij Pieter', 'Een pizza in de stad', 'Zij eten niets'], ans: 0 },
+        { q: 'Hoe gaan zij naar het filmhuis?', opts: ['Met de fiets', 'Met de bus', 'Met de auto'], ans: 0 },
+        { q: 'Hoeveel kost een kaartje?', opts: ['€9,50', '€19,50', '€6'], ans: 0 }
+      ] },
+
+    20: { k: 'read', lbl: 'lezen', n: 20, title: 'Lezen: wat is er te doen dit weekend?', page: 'p. 105',
+      ar: 'اقرأ برنامج نهاية الأسبوع، ثم أجب عن الأسئلة.',
+      en: 'Read the weekend programme, then answer the questions.',
+      text: 'UIT IN DE STAD — weekend 12 en 13 april\n\nZATERDAG\n10.00 uur: markt op het plein (tot 17.00 uur)\n14.00 uur: rondleiding in het museum, €5\n20.00 uur: concert in de schouwburg, kaarten €18\n20.30 uur: film in het filmhuis, €9,50\n\nZONDAG\n11.00 uur: wandeling door de oude stad, gratis, start bij de kerk\n13.00 uur: lunchconcert in de bibliotheek, gratis\n15.00 uur: voetbal, stadion, kaarten €12\n\nDe bibliotheek is zondag open van 12.00 tot 17.00 uur. Het museum is op maandag gesloten.',
+      items: [
+        { q: 'Wanneer is de markt?', opts: ['Op zaterdag van 10.00 tot 17.00 uur', 'Op zondag om 11.00 uur', 'Elke dag'], ans: 0 },
+        { q: 'Hoeveel kost de rondleiding in het museum?', opts: ['€5', '€18', 'Niets'], ans: 0 },
+        { q: 'Wat kun je zondag gratis doen?', opts: ['Een wandeling en een lunchconcert', 'Naar de film', 'Naar het voetbal'], ans: 0 },
+        { q: 'Hoe laat begint de film op zaterdag?', opts: ['Om 20.30 uur', 'Om 20.00 uur', 'Om 14.00 uur'], ans: 0 },
+        { q: 'Hoe laat gaat de bibliotheek zondag open?', opts: ['Om 12.00 uur', 'Om 10.00 uur', 'Om 11.00 uur'], ans: 0 },
+        { q: 'Wanneer is het museum dicht?', opts: ['Op maandag', 'Op zondag', 'Op zaterdag'], ans: 0 }
+      ] },
+
+    22: { k: 'type', lbl: 'grammatica', n: 22, title: 'Grammatica: de comparatief', page: 'p. 107',
+      ar: 'اكتب صيغة المقارنة فقط. مثال: groot ← groter.',
+      en: 'Type only the comparative. Example: groot → groter.',
+      rule: '+er (groot → groter) · bij -r: +der (duur → duurder) · onregelmatig: goed → beter, veel → meer, graag → liever',
+      items: [
+        { q: 'Deze film is ___ (goed) dan die film.', a: ['beter'], why: 'goed → beter.' },
+        { q: 'Zij sport ___ (veel) dan ik.', a: ['meer'], why: 'veel → meer.' },
+        { q: 'De trein is ___ (duur) dan de bus.', a: ['duurder'], why: 'duur → duurder (extra d).' },
+        { q: 'Mijn kamer is ___ (groot) dan jouw kamer.', a: ['groter'], why: 'groot → groter.' },
+        { q: 'Ik lees ___ (graag) dan ik televisie kijk.', a: ['liever'], why: 'graag → liever.' },
+        { q: 'Het concert is ___ (leuk) dan de film.', a: ['leuker'], why: 'leuk → leuker.' },
+        { q: 'Hij is ___ (jong) dan zijn broer.', a: ['jonger'], why: 'jong → jonger.' }
+      ] },
+
+    23: { k: 'type', lbl: 'grammatica', n: 23, title: 'Grammatica: de superlatief', page: 'p. 107',
+      ar: 'اكتب صيغة التفضيل فقط. مثال: groot ← grootst / de grootste.',
+      en: 'Type only the superlative. Example: groot → grootst.',
+      rule: '+st (groot → grootst, duur → duurst) · onregelmatig: goed → best, veel → meest, graag → liefst',
+      items: [
+        { q: 'Dat is het ___ (goed) antwoord.', a: ['beste'], why: 'goed → best / beste.' },
+        { q: 'Zij leest het ___ (veel) van allemaal.', a: ['meest'], why: 'veel → meest.' },
+        { q: 'Dit is de ___ (druk) maand van het jaar.', a: ['drukste'], why: 'druk → drukste.' },
+        { q: 'Dat is de ___ (mooi) film van het jaar.', a: ['mooiste'], why: 'mooi → mooiste.' },
+        { q: 'Hij woont in het ___ (oud) huis van de straat.', a: ['oudste'], why: 'oud → oudste.' },
+        { q: 'Ik ga het ___ (graag) naar het theater.', a: ['liefst'], why: 'graag → liefst.' }
+      ] },
+
+    27: { k: 'read', lbl: 'lezen', n: 27, title: 'Lezen: een tabel vergelijken', page: 'p. 108',
+      ar: 'اقرأ الجدول، ثم أجب عن الأسئلة.',
+      en: 'Read the table, then answer the questions.',
+      text: 'VRIJE TIJD VAN DRIE MENSEN\n\nSanne (28, verpleegkundige)\nsport: hardlopen, 3x per week\nmuziek: piano, 1x per week les\nweekend: markt en koken\n\nYoussef (35, programmeur)\nsport: voetbal, 1x per week (zaterdag)\nmuziek: gitaar, speelt in een band\nweekend: concert of film\n\nMarieke (41, docent)\nsport: yoga, elke ochtend 20 minuten\nmuziek: luistert graag naar klassiek\nweekend: lezen en tuinieren',
+      items: [
+        { q: 'Wie sport het vaakst?', opts: ['Marieke', 'Sanne', 'Youssef'], ans: 0 },
+        { q: 'Wie speelt in een band?', opts: ['Youssef', 'Sanne', 'Marieke'], ans: 0 },
+        { q: 'Wie heeft één keer per week muziekles?', opts: ['Sanne', 'Marieke', 'Youssef'], ans: 0 },
+        { q: 'Wie gaat in het weekend graag naar een concert?', opts: ['Youssef', 'Sanne', 'Marieke'], ans: 0 },
+        { q: 'Wie werkt in een ziekenhuis?', opts: ['Sanne', 'Marieke', 'Youssef'], ans: 0 },
+        { q: 'Wie is het oudst?', opts: ['Marieke', 'Youssef', 'Sanne'], ans: 0 }
+      ] },
+
+    28: { k: 'read', lbl: 'lezen', n: 28, title: 'Lezen: een tekst met vragen', page: 'p. 109',
+      ar: 'اقرأ النص، ثم أجب عن الأسئلة.',
+      en: 'Read the text, then answer the questions.',
+      text: 'Nooit meer saai op zondag\n\nVroeger was zondag voor veel mensen een saaie dag: de winkels waren dicht en er was niets te doen. Dat is veranderd. In veel steden zijn de winkels nu ook op zondag open, van twaalf tot vijf uur.\n\nOok sportclubs doen mee. Zij organiseren op zondagochtend een "proefles": je kunt een uur meedoen met tennis, yoga of voetbal en het kost niets. "Veel mensen weten niet wat zij leuk vinden," zegt trainer Elif Yilmaz. "Zij denken: sport is niets voor mij. Maar na één les denken zij anders."\n\nWie liever binnen blijft, kan naar de bibliotheek. Daar zijn op zondag lezingen, een film voor kinderen en een taalcafé: twee uur Nederlands praten met vrijwilligers. Dat taalcafé is het drukst van de hele week.',
+      items: [
+        { q: 'Waarom was zondag vroeger saai?', opts: ['De winkels waren dicht en er was niets te doen', 'Er was geen televisie', 'De mensen moesten werken'], ans: 0 },
+        { q: 'Hoe laat zijn de winkels op zondag open?', opts: ['Van twaalf tot vijf uur', 'Van negen tot zes uur', 'De hele dag'], ans: 0 },
+        { q: 'Wat kun je op zondagochtend bij de sportclub doen?', opts: ['Een gratis proefles', 'Een wedstrijd spelen', 'Een kaartje kopen'], ans: 0 },
+        { q: 'Wat zegt de trainer over de mensen?', opts: ['Zij weten niet wat zij leuk vinden', 'Zij sporten te weinig', 'Zij betalen niet'], ans: 0 },
+        { q: 'Wat is er op zondag in de bibliotheek?', opts: ['Lezingen, een film en een taalcafé', 'Alleen boeken', 'Een concert'], ans: 0 },
+        { q: 'Wat is het drukst in de bibliotheek?', opts: ['Het taalcafé', 'De lezingen', 'De film voor kinderen'], ans: 0 }
+      ] }
+  };
+
+  /* ---------------- thema 5: luistervragen bij de audio ---------------- */
+  (function () {
+    const th = THEMAS.filter(t => t.id === 5)[0];
+    if (!th || !th.listening) return;
+    const set = function (trackId, qs, desc, oef) {
+      const l = th.listening.filter(x => x.trackId === trackId)[0];
+      if (l) { if (!(l.qs || []).length) l.qs = qs; return; }
+      if (!desc) return;
+      const entry = { oef: oef || 'Luisteroefening', trackId: trackId, desc: desc, qs: qs };
+      const at = th.listening.findIndex(x => x.trackId > trackId);
+      if (at >= 0) th.listening.splice(at, 0, entry);
+      else th.listening.push(entry);
+    };
+    set(30, [
+      { q: 'Hoe vaak tennist de eerste spreker?', opts: ['Één keer per week', 'Elke dag', 'Twee keer per maand'], ans: 0 },
+      { q: 'Van welke club is hij fan?', opts: ['PSV', 'Ajax', 'Feyenoord'], ans: 0 }
+    ]);
+    set(31, [
+      { q: 'Hoe laat staat Agnes op?', opts: ['Om zeven uur', 'Om acht uur', 'Om half zeven'], ans: 0 },
+      { q: 'Wat vindt zij niet leuk aan haar werk?', opts: ['Notuleren bij vergaderingen', 'De post rondbrengen', 'Met studenten praten'], ans: 0 }
+    ]);
+    set(32, [
+      { q: 'Hoe gaat de student naar college?', opts: ['Met de bus', 'Met de fiets', 'Met de trein'], ans: 0 },
+      { q: 'Wat vindt hij saai?', opts: ['De grammatica', 'Het Spaans', 'De geschiedenis'], ans: 0 },
+      { q: 'Hoeveel studenten zitten er in de zaal voor geschiedenis?', opts: ['Ongeveer honderd', 'Ongeveer twintig', 'Ongeveer tien'], ans: 0 },
+      { q: 'Hoe laat gaat hij bijna nooit naar bed?', opts: ['Voor één uur \'s nachts', 'Voor twaalf uur', 'Voor elf uur'], ans: 0 }
+    ], 'Een studiedag van begin tot eind', 'Luisteroefening 3');
+    set(33, [
+      { q: 'Wanneer spreken Agnes en Gerard af?', opts: ['Zaterdagmiddag om drie uur', 'Vrijdag om zes uur', 'Zondagochtend'], ans: 0 },
+      { q: 'Waar spreken zij af?', opts: ['Bij café Boumans', 'Op het station', 'Bij Agnes thuis'], ans: 0 }
+    ]);
+    set(34, [
+      { q: 'Wat voor film wil hij niet?', opts: ['Een romantische film zonder inhoud', 'Een Spaanse film', 'Een oude film'], ans: 0 },
+      { q: 'Wanneer speelt De Dijk in Amsterdam?', opts: ['Over drie weken, op vrijdagavond', 'Volgende week woensdag', 'Over een maand'], ans: 0 },
+      { q: 'Wie reserveert de kaartjes?', opts: ['Pieter', 'De vrouw', 'Niemand'], ans: 0 }
+    ]);
+    th.listening.forEach(function (l, i) { l.oef = 'Luisteroefening ' + (i + 1); });
+  })();
+
+})();
+
+try { render(); } catch (e) {}
+
+</script><script>/* v18 */
+/* ============================================================
+   Spreektaal laag v18a — thema 6 (Wonen)
+   Namen bij alle 24 rijen van het boek, eigen oefeningen bij de
+   rijen die je alleen kunt doen, en vragen bij het audiofragment.
+   Niets uit het boek is overgenomen.
+   ============================================================ */
+(function () {
+
+  OEF_LABELS['6'] = [
+    'Woorden · woordweb wonen',
+    'Luisteren · bij de makelaar',
+    'Lezen · een woning zoeken',
+    'Grammatica · deze, die, dit, dat',
+    'Grammatica · verwijswoorden in een tekst',
+    'Luisteren · een kamer beschrijven',
+    'Grammatica · persoonlijke voornaamwoorden',
+    'Grammatica · staan, liggen of hangen',
+    'Internet en schrijven · een advertentie voor je bank',
+    'Spreken · vragen over wonen',
+    'Luisteren · het huis van een klasgenoot',
+    'Grammatica · er en daar invullen',
+    'Schrijven · zinnen afmaken met daar, hier en er',
+    'Lezen · bij mij thuis (de tekst)',
+    'Lezen · vragen bij de tekst',
+    'Spreken · ben je een klusser?',
+    'Spreken · vragen over klussen in huis',
+    'Lezen · de enquête: welke klus doe je zelf?',
+    'Spreken · jouw top vijf ergernissen',
+    'Lezen · de enquête: de top vijf ergernissen',
+    'Lezen · vergelijk de cijfers',
+    'Lezen · welke woning past bij wie?',
+    'Lezen en schrijven · de vragenlijst van de gemeente',
+    'Lezen · een tekst met vragen'
+  ];
+
+  BOOK_EX['6'] = {
+
+    1: { k: 'pick', lbl: 'woorden', n: 1, title: 'Woorden: rond het woord wonen', page: 'p. 119',
+      ar: 'اختر الكلمة الصحيحة في كل جملة. كل الكلمات عن البيت والسكن.',
+      en: 'Choose the right word in each sentence. All words are about the house.',
+      rule: 'het huis · de woning · de kamer · de verdieping · de huur · de tuin · de buurt · de makelaar',
+      items: [
+        { q: 'Wij zoeken een ___ met drie slaapkamers.', opts: ['woning', 'huur', 'buurt'], ans: 0, why: 'een woning = een huis om in te wonen.' },
+        { q: 'Wij wonen op de derde ___ , zonder lift.', opts: ['verdieping', 'kamer', 'tuin'], ans: 0, why: 'de verdieping = de etage.' },
+        { q: 'De ___ is te hoog. Wij betalen te veel.', opts: ['huur', 'woning', 'buurt'], ans: 0, why: 'de huur = wat je elke maand betaalt.' },
+        { q: 'Het is een rustige ___ met veel kinderen.', opts: ['buurt', 'huur', 'kamer'], ans: 0, why: 'de buurt = de omgeving van je huis.' },
+        { q: 'Wij hebben een kleine ___ achter het huis.', opts: ['tuin', 'huur', 'etage'], ans: 0, why: 'de tuin = de grond achter of naast het huis.' },
+        { q: 'De ___ laat ons het huis zien.', opts: ['makelaar', 'buurman', 'huurder'], ans: 0, why: 'de makelaar verkoopt en verhuurt huizen.' }
+      ] },
+
+    2: { k: 'listen', lbl: 'luisteren', n: 2, title: 'Luisteren: bij de makelaar', page: 'p. 120',
+      ar: 'استمع إلى المقطع من قسم الصوت. أجب من غير النص، ثم استمع مرة ثانية.',
+      en: 'Play the fragment in the audio section of this theme. Answer without the text, then listen again.',
+      items: [
+        { q: 'Hoe lang woont Mila op een etage in het centrum?', opts: ['Zes jaar', 'Twee jaar', 'Tien jaar'], ans: 0 },
+        { q: 'Waarom zoeken zij een andere woning?', opts: ['De etage is te klein en de huur te hoog', 'Zij willen in een dorp wonen', 'Het huis is verkocht'], ans: 0 },
+        { q: 'Hoeveel slaapkamers willen zij minimaal?', opts: ['Twee', 'Drie', 'Een'], ans: 0 },
+        { q: 'Wat willen zij niet doen in een nieuw huis?', opts: ['Klussen', 'Koken', 'Tuinieren'], ans: 0 },
+        { q: 'Welk deel van de stad willen zij niet?', opts: ['Het noorden', 'Het centrum', 'Het zuiden'], ans: 0 },
+        { q: 'Hoe hoog is hun hypotheek maximaal?', opts: ['€250.000', '€200.000', '€300.000'], ans: 0 },
+        { q: 'Waarom zijn de huizen even buiten het centrum gunstiger?', opts: ['De prijzen zijn iets gedaald', 'Er wonen minder mensen', 'Er is geen vraag'], ans: 0 },
+        { q: 'Wat neemt het stel mee naar huis?', opts: ['Een brochure met het aanbod', 'De sleutels', 'Een contract'], ans: 0 }
+      ] },
+
+    3: { k: 'read', lbl: 'lezen', n: 3, title: 'Lezen: een woning zoeken', page: 'p. 122',
+      ar: 'اقرأ الإعلانات، ثم أجب عن الأسئلة.',
+      en: 'Read the adverts, then answer the questions.',
+      text: 'TE KOOP IN UTRECHT\n\nA. Flat aan de Kanaalstraat, 55 m², één slaapkamer, balkon op het zuiden, derde verdieping zonder lift. Vraagprijs €235.000. Goed onderhouden, geen klussen nodig.\n\nB. Een gezinswoning in Lunetten, 110 m², vier kamers, grote tuin op het westen. Vraagprijs €310.000. Het huis is uit 1968: de keuken en de badkamer moeten worden vernieuwd.\n\nC. Kamer in een studentenhuis in het centrum, 18 m², gedeelde keuken en badkamer, 25 minuten fietsen naar het station. Huur €480 per maand, zonder servicekosten.\n\nD. Benedenwoning met tuin in Zuilen, 80 m², drie kamers, rustige straat met veel kinderen. Vraagprijs €268.000. Direct te betrekken.',
+      items: [
+        { q: 'Welke woning is geschikt als je geen lift wilt en niet wil klussen?', opts: ['A', 'B', 'C'], ans: 0 },
+        { q: 'In welke woning moet je nog klussen?', opts: ['B', 'A', 'D'], ans: 0 },
+        { q: 'Welke woning is te huur?', opts: ['C', 'A', 'B'], ans: 0 },
+        { q: 'Welke woning heeft de meeste slaapkamers?', opts: ['B', 'D', 'A'], ans: 0 },
+        { q: 'Welke woning is het duurst?', opts: ['B', 'A', 'D'], ans: 0 },
+        { q: 'In welke woning wonen ook kinderen in de straat?', opts: ['D', 'A', 'C'], ans: 0 }
+      ] },
+
+    4: { k: 'pick', lbl: 'grammatica', n: 4, title: 'Grammatica: deze, die, dit, dat', page: 'p. 124',
+      ar: 'اختر الكلمة الصحيحة: deze, die, dit أو dat.',
+      en: 'Choose deze, die, dit or dat.',
+      rule: 'dichtbij: deze (de/meervoud) · dit (het) · ver weg: die (de/meervoud) · dat (het)',
+      items: [
+        { q: '___ huis hier is van mijn ouders. (het, dichtbij)', opts: ['dit', 'dat', 'deze'], ans: 0, why: 'het-woord dichtbij: dit huis.' },
+        { q: '___ kast daar is oud. (de, ver weg)', opts: ['die', 'deze', 'dit'], ans: 0, why: 'de-woord ver weg: die kast.' },
+        { q: '___ woning hier is te klein. (de, dichtbij)', opts: ['deze', 'die', 'dat'], ans: 0, why: 'de-woord dichtbij: deze woning.' },
+        { q: '___ gebouw daar is het station. (het, ver weg)', opts: ['dat', 'dit', 'die'], ans: 0, why: 'het-woord ver weg: dat gebouw.' },
+        { q: '___ huizen hier zijn nieuw. (meervoud, dichtbij)', opts: ['deze', 'die', 'dat'], ans: 0, why: 'meervoud dichtbij: deze huizen.' },
+        { q: '___ kamers daar zijn groot. (meervoud, ver weg)', opts: ['die', 'deze', 'dit'], ans: 0, why: 'meervoud ver weg: die kamers.' }
+      ] },
+
+    5: { k: 'type', lbl: 'grammatica', n: 5, title: 'Grammatica: verwijswoorden in een tekst', page: 'p. 126',
+      ar: 'اكتب ضمير الإشارة الصحيح فقط (dit/dat/deze/die).',
+      en: 'Type only the right pointing word (dit/dat/deze/die).',
+      rule: 'kijk naar het zelfstandig naamwoord waar het woord naar verwijst: de/meervoud of het, en dichtbij of ver weg',
+      items: [
+        { q: 'Wij zoeken een huis met een tuin. ___ huis hier heeft geen tuin.', a: ['dit'], why: 'het huis, dichtbij: dit.' },
+        { q: 'Zie je die flat? ___ flat is te duur voor ons.', a: ['die'], why: 'de flat, ver weg: die.' },
+        { q: 'Ik vind ___ kamer hier mooi. (de kamer)', a: ['deze'], why: 'de kamer, dichtbij: deze.' },
+        { q: '___ gebouw daar is een school. (het gebouw)', a: ['dat'], why: 'het gebouw, ver weg: dat.' },
+        { q: 'Wij nemen ___ trap hier. (de trap)', a: ['deze'], why: 'de trap, dichtbij: deze.' },
+        { q: '___ buren daar zijn erg aardig. (meervoud)', a: ['die'], why: 'meervoud, ver weg: die.' }
+      ] },
+
+    6: { k: 'listen', lbl: 'luisteren', n: 6, title: 'Luisteren: een kamer beschrijven', page: 'p. 126',
+      ar: 'استمع إلى الوصف، ثم أجب. في ملف الكتاب الصوتي لهذا التمرين لا يوجد ملف (الرابط لا يعمل)، لذلك يقرأ التطبيق الحوار بنفسه.',
+      en: 'Listen to the description, then answer. The book folder has no audio file for this exercise, so the app reads the dialogue itself.',
+      lines: [
+        'Kijk, dit is onze woonkamer. Hij is niet zo groot, maar er is veel licht.',
+        'De bank staat voor het raam, met de salontafel ervoor. De televisie hangt aan de muur.',
+        'Links van de bank staat een kast. Daar zitten de boeken en de spelletjes in.',
+        'Op de vloer ligt een groot kleed. Het is rood met blauwe strepen.',
+        'Aan de muur hangt een schilderij van mijn oma. Het is oud, maar ik vind het mooi.',
+        'In de hoek staat een lamp. Die doet het niet meer, dus wij moeten een nieuwe kopen.',
+        'De keuken is klein: een aanrecht, een fornuis en een koelkast. De tafel staat in de kamer, niet in de keuken.'
+      ],
+      items: [
+        { q: 'Is de woonkamer groot?', opts: ['Nee, maar er is veel licht', 'Ja, heel groot', 'Nee, en het is er donker'], ans: 0 },
+        { q: 'Waar staat de bank?', opts: ['Voor het raam', 'In de keuken', 'Aan de muur'], ans: 0 },
+        { q: 'Waar hangt de televisie?', opts: ['Aan de muur', 'Op de kast', 'Voor het raam'], ans: 0 },
+        { q: 'Wat zit er in de kast?', opts: ['Boeken en spelletjes', 'Kleren', 'Borden'], ans: 0 },
+        { q: 'Hoe ziet het kleed eruit?', opts: ['Rood met blauwe strepen', 'Groen', 'Blauw met rode bloemen'], ans: 0 },
+        { q: 'Wat is er kapot?', opts: ['De lamp', 'De televisie', 'De kast'], ans: 0 },
+        { q: 'Waar staat de tafel?', opts: ['In de kamer, niet in de keuken', 'In de keuken', 'In de tuin'], ans: 0 }
+      ] },
+
+    7: { k: 'pick', lbl: 'grammatica', n: 7, title: 'Grammatica: persoonlijke voornaamwoorden', page: 'p. 127',
+      ar: 'اختر ضمير الفاعل أو المفعول الصحيح.',
+      en: 'Choose the right subject or object pronoun.',
+      rule: 'onderwerp: ik, jij, hij, zij, wij, jullie, zij · voorwerp: mij, jou, hem, haar, ons, jullie, hen · na een voorzetsel: aan mij, met hem',
+      items: [
+        { q: '___ woont in het centrum. (ik)', opts: ['ik', 'mij', 'mijn'], ans: 0, why: 'subject: ik.' },
+        { q: 'De makelaar belt ___ morgen. (ik)', opts: ['mij', 'ik', 'mijn'], ans: 0, why: 'object: mij.' },
+        { q: 'Wij gaan met ___ naar het huis. (hij)', opts: ['hem', 'hij', 'zijn'], ans: 0, why: 'after a preposition: hem.' },
+        { q: '___ heeft een grote tuin. (zij, enkelvoud)', opts: ['zij', 'haar', 'hun'], ans: 0, why: 'subject: zij.' },
+        { q: 'Ik geef ___ de sleutel. (jullie)', opts: ['jullie', 'jij', 'jou'], ans: 0, why: 'object: jullie.' },
+        { q: 'De buren vragen ___ om te helpen. (wij)', opts: ['ons', 'wij', 'onze'], ans: 0, why: 'object: ons.' }
+      ] },
+
+    8: { k: 'pick', lbl: 'grammatica', n: 8, title: 'Grammatica: staan, liggen of hangen', page: 'p. 127',
+      ar: 'اختر الفعل الصحيح: staan, liggen أو hangen.',
+      en: 'Choose staan, liggen or hangen.',
+      rule: 'staan = rechtop (de kast, de lamp) · liggen = plat (het boek, het kleed) · hangen = aan de muur of aan een haak (het schilderij, de jas)',
+      items: [
+        { q: 'Het schilderij ___ aan de muur.', opts: ['hangt', 'staat', 'ligt'], ans: 0, why: 'aan de muur = hangen.' },
+        { q: 'De kast ___ in de hoek.', opts: ['staat', 'ligt', 'hangt'], ans: 0, why: 'een kast staat rechtop.' },
+        { q: 'Het kleed ___ op de vloer.', opts: ['ligt', 'staat', 'hangt'], ans: 0, why: 'plat op de vloer = liggen.' },
+        { q: 'De lamp ___ op tafel.', opts: ['staat', 'ligt', 'hangt'], ans: 0, why: 'rechtop op tafel = staan.' },
+        { q: 'Mijn jas ___ aan de kapstok.', opts: ['hangt', 'staat', 'ligt'], ans: 0, why: 'aan de kapstok = hangen.' },
+        { q: 'De krant ___ op de salontafel.', opts: ['ligt', 'staat', 'hangt'], ans: 0, why: 'plat = liggen.' }
+      ] },
+
+    12: { k: 'type', lbl: 'grammatica', n: 12, title: 'Grammatica: er en daar invullen', page: 'p. 129',
+      ar: 'اكتب er أو daar فقط.',
+      en: 'Type only er or daar.',
+      rule: 'er wijst naar een plaats of een aantal: Woon je in Utrecht? Ja, ik woon er. · daar = die plaats, met nadruk',
+      items: [
+        { q: 'Woon je in Utrecht? Ja, ik woon ___ al vijf jaar.', a: ['er'], why: 'er verwijst naar Utrecht.' },
+        { q: 'Is er een supermarkt in de buurt? Ja, ___ is er een, om de hoek.', a: ['er'], why: 'er is een = there is one.' },
+        { q: 'Kijk, dat is mijn oude school. ___ heb ik zes jaar gezeten.', a: ['daar'], why: 'daar = die school, met nadruk.' },
+        { q: 'Wij hebben een tuin. Wij zitten ___ graag.', a: ['er'], why: 'er = in de tuin.' },
+        { q: 'Ken je die wijk? Ja, ik heb ___ gewoond.', a: ['er'], why: 'er = in die wijk.' },
+        { q: 'Dit is mijn kamer. ___ slaap ik, en ___ werk ik ook.', a: ['hier'], why: 'hier = deze kamer, met nadruk.' }
+      ] },
+
+    13: { k: 'type', lbl: 'schrijven', n: 13, title: 'Schrijven: zinnen afmaken met daar, hier en er', page: 'p. 130',
+      ar: 'أكمل الجملة بكلمة واحدة فقط: daar, hier أو er.',
+      en: 'Complete the sentence with one word: daar, hier or er.',
+      items: [
+        { q: 'Ik ga een paar dagen naar Parijs. ___ wil ik een museum bezoeken.', a: ['daar'], why: 'daar = in Parijs.' },
+        { q: 'Gisteren zijn we naar de bioscoop geweest. Wij hebben ___ een goede film gezien.', a: ['er'], why: 'er = in de bioscoop.' },
+        { q: 'Kijk, dit is mijn favoriete café. ___ drink ik elke vrijdag koffie.', a: ['hier'], why: 'hier = dit café.' },
+        { q: 'Dat is mijn oude school. Ik heb ___ twaalf jaar gezeten.', a: ['daar'], why: 'daar = die school.' },
+        { q: 'In Amsterdam is een dierentuin. ___ gaan wij volgende maand naartoe.', a: ['daar'], why: 'daar = die dierentuin.' },
+        { q: 'Wij hebben een balkon. Wij eten ___ graag in de zomer.', a: ['er'], why: 'er = op het balkon.' }
+      ] },
+
+    14: { k: 'read', lbl: 'lezen', n: 14, title: 'Lezen: bij mij thuis', page: 'p. 130',
+      ar: 'اقرأ النص، ثم أجب عن الأسئلة.',
+      en: 'Read the text, then answer the questions.',
+      text: 'BIJ MIJ THUIS\n\nSanne de Wit (37) woont met haar man Peter (41) en hun twee dochters in een huis uit de jaren vijftig in een dorp bij Breda. Het huis is 125 m².\n\n"Wij wonen hier nu vijf jaar. Ik was zwanger van onze jongste dochter en wij wilden graag groter wonen. Ik reed altijd langs dit huis en ik vond het al leuk. Toen het te koop stond, hebben wij snel gereageerd."\n\nAan het huis hebben zij weinig veranderd. "De meeste kamers waren in goede staat. Alleen de keuken vonden wij niet mooi. Die hebben wij veranderd. Wij hebben ook alle muren geverfd en in de woonkamer een houten vloer gelegd. Familie en vrienden hebben ons geholpen."\n\nZij houden van de stijl van de jaren vijftig. "Onze lampen zijn ook uit die tijd. Veel meubels hebben wij in een antiekwinkel gekocht, zoals de kast, de salontafel en een bureau."\n\nDe meisjes slapen samen in een kamer. "Hun kamer is roze. Zij hebben veel kleine dingen die zij verzamelen, dus zij hebben allebei hun eigen kastje."\n\nHaar tip: "Zoek op rommelmarkten naar spullen. En geef elke kamer een eigen sfeer: gebruik voor elke kamer een andere kleur."',
+      items: [
+        { q: 'Waar woont Sanne?', opts: ['In een huis uit de jaren vijftig bij Breda', 'In een flat in Amsterdam', 'In een nieuw huis in Utrecht'], ans: 0 },
+        { q: 'Waarom zijn zij naar een groter huis verhuisd?', opts: ['Zij kregen een tweede kind', 'Zij gingen dichter bij het werk wonen', 'Het oude huis was te duur'], ans: 0 },
+        { q: 'Wat hebben zij in de woonkamer gedaan?', opts: ['Een houten vloer gelegd', 'Een nieuwe keuken gekocht', 'Een muur weggehaald'], ans: 0 },
+        { q: 'Waar komen veel meubels vandaan?', opts: ['Uit een antiekwinkel', 'Uit een warenhuis', 'Van familie'], ans: 0 },
+        { q: 'Welke kleur heeft de kamer van de meisjes?', opts: ['Roze', 'Blauw', 'Groen'], ans: 0 },
+        { q: 'Wat is haar tip voor een mooi huis?', opts: ['Zoek op rommelmarkten en gebruik kleur per kamer', 'Koop alles nieuw', 'Verf alle kamers wit'], ans: 0 }
+      ] },
+
+    15: { k: 'pick', lbl: 'lezen', n: 15, title: 'Lezen: vragen bij de tekst', page: 'p. 131',
+      ar: 'أجب عن الأسئلة التفصيلية عن النص نفسه (نص التمرين 14).',
+      en: 'Answer these detail questions about the same text as exercise 14.',
+      text: 'BIJ MIJ THUIS (kort)\n\nSanne (37) en Peter (41) wonen met hun twee dochters in een huis van 125 m² uit de jaren vijftig, in een dorp bij Breda. Zij wonen er vijf jaar. Sanne was zwanger van de jongste en wilde groter wonen. Zij kenden het huis al: zij reed er altijd langs.\n\nZij hebben weinig veranderd. De keuken was niet mooi, die hebben zij vernieuwd. Alle muren zijn geverfd en in de woonkamer ligt een houten vloer. Familie en vrienden hielpen. De lampen en veel meubels zijn uit de jaren vijftig; die komen uit een antiekwinkel.\n\nDe dochters slapen samen in een roze kamer. Zij hebben allebei een eigen kastje voor hun verzameling. Sanne zegt: zoek op rommelmarkten en geef elke kamer een eigen kleur.',
+      items: [
+        { q: 'Hoe oud is het huis?', opts: ['Uit de jaren vijftig', 'Uit 2005', 'Het is nieuw'], ans: 0 },
+        { q: 'Hoe groot is het huis?', opts: ['125 m²', '105 m²', '150 m²'], ans: 0 },
+        { q: 'Hoeveel jaar wonen zij er?', opts: ['Vijf', 'Tien', 'Twee'], ans: 0 },
+        { q: 'Wie hebben er geholpen met het huis?', opts: ['Familie en vrienden', 'De makelaar', 'De buren'], ans: 0 },
+        { q: 'Waarom hebben de meisjes allebei een eigen kastje?', opts: ['Zij verzamelen kleine dingen', 'Zij hebben veel kleren', 'De kamer is te groot'], ans: 0 }
+      ] },
+
+    18: { k: 'pick', lbl: 'lezen', n: 18, title: 'Lezen: de enquête: welke klus doe je zelf?', page: 'p. 133',
+      ar: 'اقرأ نتائج الاستطلاع، ثم أجب عن الأسئلة.',
+      en: 'Read the survey results, then answer the questions.',
+      text: 'ENQUÊTE: WELKE KLUS DOE JE ZELF THUIS?\n\n93% schilderen\n91% het plafond witten\n89% een lamp ophangen\n76% laminaat leggen\n63% een lekkende kraan repareren\n47% een slot vervangen\n43% een raamkozijn repareren\n41% het dak isoleren\n33% een tapijt leggen',
+      items: [
+        { q: 'Welke klus doen de meeste mensen zelf?', opts: ['Schilderen', 'Het dak isoleren', 'Een tapijt leggen'], ans: 0 },
+        { q: 'Welke klus doen de minste mensen zelf?', opts: ['Een tapijt leggen', 'Schilderen', 'Een lamp ophangen'], ans: 0 },
+        { q: 'Hoeveel procent hangt zelf een lamp op?', opts: ['89%', '93%', '76%'], ans: 0 },
+        { q: 'Wat is moeilijker volgens de cijfers: laminaat leggen of een kraan repareren?', opts: ['Een kraan repareren', 'Laminaat leggen', 'Zij zijn gelijk'], ans: 0 },
+        { q: 'Hoeveel procent vervangt zelf een slot?', opts: ['47%', '43%', '33%'], ans: 0 }
+      ] },
+
+    20: { k: 'read', lbl: 'lezen', n: 20, title: 'Lezen: de top vijf ergernissen', page: 'p. 134',
+      ar: 'اقرأ قائمة أكثر ما يزعج الناس خارج البيت.',
+      en: 'Read the list of what annoys people most outside their home.',
+      text: 'ENQUÊTE: TOP 5 ERGERNISSEN BUITENSHUIS\n\n1 honden- en kattenpoep 27%\n2 verkeersoverlast (harde auto\'s en parkeerproblemen) 22%\n3 buren 13%\n4 geluidsoverlast 7%\n5 honden die loslopen 5%\n\nDe rest van de mensen (26%) noemde iets anders, zoals afval op straat of fietsen op de stoep.',
+      items: [
+        { q: 'Wat staat op nummer 1?', opts: ['Honden- en kattenpoep', 'Verkeersoverlast', 'Buren'], ans: 0 },
+        { q: 'Hoeveel procent noemt de buren?', opts: ['13%', '27%', '22%'], ans: 0 },
+        { q: 'Hoeveel procent noemt iets anders?', opts: ['26%', '7%', '5%'], ans: 0 },
+        { q: 'Wat valt op aan de cijfers?', opts: ['De eerste twee zijn veel hoger dan de rest', 'Alle cijfers zijn bijna gelijk', 'Niemand noemt verkeer'], ans: 0 }
+      ] },
+
+    21: { k: 'pick', lbl: 'lezen', n: 21, title: 'Lezen: vergelijk de cijfers', page: 'p. 134',
+      ar: 'قارن بين الأرقام واختر الجواب الصحيح.',
+      en: 'Compare the numbers and choose the right answer.',
+      rule: 'vergelijk: meer dan, minder dan, twee keer zoveel als, bijna evenveel',
+      items: [
+        { q: 'Honden- en kattenpoep (27%) tegenover buren (13%): hoeveel keer zoveel?', opts: ['Ongeveer twee keer zoveel', 'Drie keer zoveel', 'Evenveel'], ans: 0, why: '27 is ongeveer twee keer 13.' },
+        { q: 'Verkeersoverlast (22%) is ___ dan geluidsoverlast (7%).', opts: ['drie keer zo groot', 'kleiner', 'even groot'], ans: 0, why: '22 tegenover 7: ongeveer drie keer.' },
+        { q: 'Buren (13%) en geluid (7%) samen: hoeveel procent?', opts: ['20%', '13%', '27%'], ans: 0, why: '13 + 7 = 20.' },
+        { q: 'Wat is groter: 5% of 7%?', opts: ['7%', '5%', 'Zij zijn gelijk'], ans: 0, why: '7 > 5.' },
+        { q: 'De eerste drie samen: hoeveel procent?', opts: ['62%', '52%', '72%'], ans: 0, why: '27 + 22 + 13 = 62.' }
+      ] },
+
+    22: { k: 'pick', lbl: 'lezen', n: 22, title: 'Lezen: welke woning past bij wie?', page: 'p. 135',
+      ar: 'اقرأ الحالات الثلاث واختر البيت المناسب.',
+      en: 'Read the three situations and choose the right home.',
+      text: 'WONING A: een kleine flat in het centrum, 50 m², één slaapkamer, geen tuin, wel een dakterras. Veel originele details uit 1930.\n\nWONING B: een eengezinswoning buiten het centrum, 130 m², vier slaapkamers, grote tuin, rustige straat. Het huis is uit 2008 en alles is nieuw.\n\nWONING C: een benedenwoning, 85 m², twee slaapkamers, kleine tuin met veel werk, huis uit 1950. De keuken en de badkamer zijn oud.',
+      items: [
+        { q: 'Jeroen en Moniek houden van de stad en zoeken een originele woning. Welke?', opts: ['A', 'B', 'C'], ans: 0 },
+        { q: 'Michiel en Lisa hebben drie kinderen en Michiel werkt thuis. Welke?', opts: ['B', 'A', 'C'], ans: 0 },
+        { q: 'Karel en Angelique hebben een baby en willen niet klussen of tuinieren. Welke?', opts: ['B', 'C', 'A'], ans: 0 },
+        { q: 'Wie moet nog klussen?', opts: ['De bewoners van C', 'De bewoners van A', 'Niemand'], ans: 0 },
+        { q: 'Welke woning heeft geen tuin?', opts: ['A', 'B', 'C'], ans: 0 }
+      ] },
+
+    24: { k: 'read', lbl: 'lezen', n: 24, title: 'Lezen: een tekst met vragen', page: 'p. 137',
+      ar: 'اقرأ النص، ثم أجب عن الأسئلة.',
+      en: 'Read the text, then answer the questions.',
+      text: 'GELD IN EEN OUDE KACHEL\n\nEen man uit het oosten van het land heeft in zijn nieuwe huis iets bijzonders gevonden: in een oude kachel zat een doos met geld. Het gaat om 150.000 mark, oud Duits geld. Dat is ongeveer 76.000 euro.\n\nDe man wist niet dat de kachel zo waardevol was. "Wij wilden de kachel wegdoen, want hij werkte niet meer. Toen ik hem optilde, viel er een doos uit."\n\nDe vorige bewoner van het huis is twee jaar geleden overleden. Zijn familie wist van niets. "Mijn vader heeft altijd gezegd dat hij geen spaargeld had," zegt de dochter.\n\nWat nu? Volgens de notaris is het geld van de man die het huis heeft gekocht. "Het lag in het huis en niemand kan bewijzen dat het van hem is," zegt hij. De man wil het geld aan de familie geven. "Zij hebben meer recht op het geld dan ik."',
+      items: [
+        { q: 'Wat heeft de man gevonden?', opts: ['150.000 mark in een oude kachel', 'Een auto in de tuin', 'Een schilderij op zolder'], ans: 0 },
+        { q: 'Waarom wilde hij de kachel wegdoen?', opts: ['De kachel werkte niet meer', 'De kachel was te groot', 'De kachel was te duur'], ans: 0 },
+        { q: 'Wist de familie van de vorige bewoner van het geld?', opts: ['Nee, zij wist van niets', 'Ja, zij zochten het al', 'Zij hadden het zelf verstopt'], ans: 0 },
+        { q: 'Wat zegt de notaris?', opts: ['Het geld is van de nieuwe bewoner', 'Het geld is van de familie', 'Het geld is van de gemeente'], ans: 0 },
+        { q: 'Wat wil de man met het geld doen?', opts: ['Het aan de familie geven', 'Het zelf houden', 'Het naar de bank brengen'], ans: 0 }
+      ] }
+  };
+
+  /* ---------------- thema 6: luistervragen bij de audio ---------------- */
+  (function () {
+    /* track 40 ("Een kamer beschrijven") heeft geen bestand meer in de
+       Drive-map van het boek: downloaden geeft 404. Wij laten geen dode
+       link bij de oefening zien en zeggen in de titel wat er aan de hand is. */
+    try {
+      if (OEF_TRACK['6']) delete OEF_TRACK['6'][6];
+      AUDIO_TRACKS.forEach(function (t) {
+        if (t.id === 40) t.title = 'Een kamer beschrijven (het bestand ontbreekt in de Drive-map van het boek)';
+      });
+    } catch (e) {}
+
+    const th = THEMAS.filter(t => t.id === 6)[0];
+    if (!th || !th.listening) return;
+
+    /* het tweede fragment van het boek (track 40, "Een kamer beschrijven")
+       heeft geen bestand meer in de Drive-map van het boek: de download
+       geeft 404. Een link die niet werkt is erger dan geen link, dus die
+       rij staat niet meer in de luisterlijst; de opdracht zit in oefening 6
+       als gesprek dat de app zelf voorleest. */
+    const dead = th.listening.filter(l => l.trackId === 40);
+    if (dead.length) th.listening = th.listening.filter(l => l.trackId !== 40);
+
+    const set = function (trackId, qs) {
+      const l = th.listening.filter(x => x.trackId === trackId)[0];
+      if (l && !(l.qs || []).length) l.qs = qs;
+    };
+    set(39, [
+      { q: 'Waarom zoeken Mila en Willem een andere woning?', opts: ['De etage is te klein en de huur te hoog', 'Zij willen in een dorp wonen', 'Het huis is verkocht'], ans: 0 },
+      { q: 'Hoeveel slaapkamers willen zij minimaal?', opts: ['Twee', 'Drie', 'Een'], ans: 0 },
+      { q: 'Hoe hoog is hun hypotheek maximaal?', opts: ['€250.000', '€200.000', '€300.000'], ans: 0 }
+    ]);
+    th.listening.forEach(function (l, i) { l.oef = 'Luisteroefening ' + (i + 1); });
+  })();
+
+})();
+/* ============================================================
+   Spreektaal laag v18b — thema 7 (Gezondheid)
+   Namen bij alle 28 rijen van het boek, eigen oefeningen bij de
+   rijen die je alleen kunt doen, en vragen bij beide fragmenten.
+   Niets uit het boek is overgenomen.
+   ============================================================ */
+(function () {
+
+  OEF_LABELS['7'] = [
+    'Woorden · woordweb gezondheid',
+    'Luisteren · naar de huisarts met een enkel',
+    'Grammatica · instructie geven: moeten of de imperatief',
+    'Lezen · het huisartsencentrum',
+    'Grammatica · de indirecte rede (zegt dat ...)',
+    'Spreken · interview met een klasgenoot',
+    'Schrijven · zinnen afmaken',
+    'Vocabulaire · wat eet en drink je op een dag?',
+    'Lezen · voeding: de tekst en de tabel',
+    'Vocabulaire · lichaamsdelen',
+    'Vocabulaire · waar heb je pijn?',
+    'Vocabulaire en grammatica · het meervoud van lichaamsdelen',
+    'Spreken · bij de dokter (rollenspel)',
+    'Spreken · op bezoek bij een zieke vriend',
+    'Spreken · vragen in groepjes',
+    'Lezen · binnen- en buitenmensen',
+    'Luisteren · een huisarts vertelt over haar praktijk',
+    'Grammatica · separabele verba invullen',
+    'Grammatica · separabele verba in de perfectum',
+    'Lezen · de bijsluiter van een neusspray',
+    'Spreken · instructies geven in de praktijk',
+    'Spreken · instructies bij een automaat',
+    'Vocabulaire · medicijn en handeling combineren',
+    'Spreken · vertel het verhaal bij de plaatjes',
+    'Spreken · wat is er gebeurd?',
+    'Lezen · de oudste mens ter wereld',
+    'Lezen · de tabel over levensverwachting',
+    'Spreken · verschillen bespreken'
+  ];
+
+  BOOK_EX['7'] = {
+
+    1: { k: 'pick', lbl: 'woorden', n: 1, title: 'Woorden: rond het woord gezondheid', page: 'p. 139',
+      ar: 'اختر الكلمة الصحيحة في كل جملة. كل الكلمات عن الصحة.',
+      en: 'Choose the right word in each sentence. All words are about health.',
+      rule: 'gezond · ziek · de pijn · de huisarts · het medicijn · het recept · de apotheek · de bijwerking',
+      items: [
+        { q: 'Ik voel me niet goed. Ik ben ___ .', opts: ['ziek', 'gezond', 'sterk'], ans: 0, why: 'ziek = ill.' },
+        { q: 'Ik heb ___ aan mijn knie.', opts: ['pijn', 'zorg', 'last'], ans: 0, why: 'pijn aan je knie = pain in your knee.' },
+        { q: 'De ___ zegt dat ik twee dagen moet rusten.', opts: ['huisarts', 'apotheek', 'bijwerking'], ans: 0, why: 'de huisarts is your GP.' },
+        { q: 'Je haalt het ___ bij de apotheek.', opts: ['medicijn', 'recept', 'onderzoek'], ans: 0, why: 'het medicijn = the medicine.' },
+        { q: 'Voor dit medicijn heb je een ___ van de dokter nodig.', opts: ['recept', 'bijwerking', 'afspraak'], ans: 0, why: 'een recept = a prescription.' },
+        { q: 'Van dit medicijn word je slaperig. Dat is een ___ .', opts: ['bijwerking', 'recept', 'pijn'], ans: 0, why: 'een bijwerking = a side effect.' }
+      ] },
+
+    2: { k: 'listen', lbl: 'luisteren', n: 2, title: 'Luisteren: naar de huisarts met een enkel', page: 'p. 139',
+      ar: 'استمع إلى المقطع من قسم الصوت. أجب من غير النص، ثم استمع مرة ثانية.',
+      en: 'Play the fragment in the audio section of this theme. Answer without the text, then listen again.',
+      items: [
+        { q: 'Wanneer kreeg Willem pijn aan zijn enkel?', opts: ['Na een halfuur tennissen', 'Aan het begin van het partijtje', 'Na twee uur tennissen'], ans: 0 },
+        { q: 'Waarom heeft hij nog geen ijs op zijn enkel gelegd?', opts: ['Hij zag thuis pas dat de enkel dik was', 'Hij had geen ijs in huis', 'De dokter zei dat het niet mocht'], ans: 0 },
+        { q: 'Hoe komt hij bij de dokter?', opts: ['Achterop de fiets bij zijn vriendin', 'Met de auto', 'Lopend'], ans: 0 },
+        { q: 'Kan hij nog lopen?', opts: ['Ja, maar het doet pijn', 'Nee, helemaal niet', 'Ja, zonder pijn'], ans: 0 },
+        { q: 'Wat is er met de enkel?', opts: ['Hij is gekneusd', 'Hij is gebroken', 'Er is niets aan de hand'], ans: 0 },
+        { q: 'Wat moet hij met het verband doen?', opts: ['Een week omhouden', 'Twee dagen omhouden', 'Alleen \'s nachts omhouden'], ans: 0 },
+        { q: 'Wanneer moet hij terugkomen?', opts: ['Over twee weken, als hij nog last heeft', 'Morgen', 'Over een maand'], ans: 0 }
+      ] },
+
+    3: { k: 'pick', lbl: 'grammatica', n: 3, title: 'Grammatica: instructie geven', page: 'p. 142',
+      ar: 'اختر الصيغة الصحيحة: moeten أو الأمر (imperatief).',
+      en: 'Choose the right form: moeten or the imperative.',
+      rule: 'moeten + infinitief aan het eind: Je moet me vanavond bellen. · imperatief: Bel me vanavond! (stam, zonder -en; bij u: Gaat u zitten)',
+      items: [
+        { q: 'Welke zin is een imperatief?', opts: ['Bel me vanavond!', 'Je moet me vanavond bellen.', 'Ik bel je vanavond.'], ans: 0, why: 'de imperatief begint met het werkwoord.' },
+        { q: 'Welke zin gebruikt moeten?', opts: ['U moet even gaan zitten.', 'Gaat u zitten!', 'U zit.'], ans: 0, why: 'moet + infinitief.' },
+        { q: 'Maak een imperatief van "het huiswerk maken":', opts: ['Maak het huiswerk!', 'Je moet het huiswerk maken.', 'Het huiswerk wordt gemaakt.'], ans: 0, why: 'stam maak + de rest.' },
+        { q: 'Welke imperatief is goed voor "u"?', opts: ['Komt u binnen.', 'Kom binnen.', 'U komt binnen.'], ans: 0, why: 'bij u: komt u + binnen.' },
+        { q: 'Wat is de imperatief van "niet vergeten"?', opts: ['Vergeet het niet!', 'Je moet het niet vergeten.', 'Het is niet vergeten.'], ans: 0, why: 'imperatief: vergeet.' },
+        { q: 'Welke zin is een instructie met moeten?', opts: ['Je moet de pillen na het eten innemen.', 'Neem de pillen na het eten in!', 'De pillen zijn ingenomen.'], ans: 0, why: 'moet + infinitief innemen.' }
+      ] },
+
+    4: { k: 'read', lbl: 'lezen', n: 4, title: 'Lezen: het huisartsencentrum', page: 'p. 143',
+      ar: 'اقرأ المعلومات عن مركز الأطباء، ثم أجب عن الأسئلة.',
+      en: 'Read the information about the health centre, then answer the questions.',
+      text: 'HUISARTSENCENTRUM LOMBOK, UTRECHT\n\nInschrijven\nWoont u in de wijk? Dan kunt u zich bij een van onze huisartsen inschrijven. Iedereen in de wijk kan zich inschrijven. Neem uw paspoort en uw vorige inschrijving mee.\n\nOpeningstijden\nMaandag tot en met vrijdag van 8.00 tot 17.00 uur. Op woensdagmiddag zijn wij gesloten; dan werkt alleen de assistente.\n\nConsulten\nEen gewoon consult duurt 10 minuten. Een dubbel consult duurt 20 minuten; vraag dat bij de assistente. Voor een kort consult (5 minuten) kunt u \'s ochtends bellen.\n\nHuisbezoek\nEen huisbezoek vraagt u \'s morgens voor 10.00 uur aan. Spoed kan de hele dag.\n\nHerhaalrecepten\nEen recept voor medicijnen die u langer gebruikt, vraagt u 24 uur van tevoren aan via de website of bij de assistente.\n\nEHBO\nVoor eerste hulp bij kleine ongelukken kunt u altijd direct komen. Belt u wel even van tevoren.',
+      items: [
+        { q: 'Wat moet u meenemen als u zich inschrijft?', opts: ['Uw paspoort en uw vorige inschrijving', 'Alleen uw verzekeringspas', 'Een recept'], ans: 0 },
+        { q: 'Hoe laat gaat het centrum open?', opts: ['Om 8.00 uur', 'Om 9.00 uur', 'Om 7.30 uur'], ans: 0 },
+        { q: 'Hoe lang duurt een gewoon consult?', opts: ['10 minuten', '20 minuten', '5 minuten'], ans: 0 },
+        { q: 'Wanneer vraagt u een huisbezoek aan?', opts: ['\'s Morgens voor 10.00 uur', '\'s Middags na 14.00 uur', 'Altijd, zonder afspraak'], ans: 0 },
+        { q: 'Hoeveel tijd van tevoren vraagt u een herhaalrecept aan?', opts: ['24 uur', 'Een week', 'Twee uur'], ans: 0 },
+        { q: 'Wat is waar over de woensdagmiddag?', opts: ['Alleen de assistente werkt', 'Het centrum is de hele dag open', 'Er zijn alleen huisbezoeken'], ans: 0 }
+      ] },
+
+    5: { k: 'type', lbl: 'grammatica', n: 5, title: 'Grammatica: de indirecte rede', page: 'p. 145',
+      ar: 'اكتب الجملة غير المباشرة. استخدم: ... zegt dat ...',
+      en: 'Type the indirect version, using: ... zegt dat ...',
+      rule: 'direct: "Ik ga morgen naar de dokter." · indirect: Hij zegt dat hij morgen naar de dokter gaat. (het werkwoord gaat naar het eind)',
+      items: [
+        { q: 'Karin: "Ik ga morgen naar de dokter." → Karin zegt dat zij morgen naar de dokter ___', a: ['gaat'], why: 'werkwoord achteraan: gaat.' },
+        { q: 'Max: "Mijn oma ligt in het ziekenhuis." → Max zegt dat zijn oma in het ziekenhuis ___', a: ['ligt'], why: 'ligt at the end.' },
+        { q: 'Monique en Anky: "Volgende week hebben we een toets." → Zij zeggen dat zij volgende week een toets ___', a: ['hebben'], why: 'hebben at the end.' },
+        { q: 'De docent: "Jullie gaan nu in tweetallen werken." → De docent zegt dat wij nu in tweetallen ___ ___', a: ['gaan werken'], why: 'both verbs at the end: gaan werken.' },
+        { q: 'Julia: "Ik heb de tekst niet gelezen." → Julia zegt dat zij de tekst niet ___ ___', a: ['heeft gelezen'], why: 'heeft gelezen at the end.' },
+        { q: 'Willem: "Ik heb pijn aan mijn enkel." → Willem zegt dat hij pijn aan zijn enkel ___', a: ['heeft'], why: 'heeft at the end.' }
+      ] },
+
+    7: { k: 'type', lbl: 'schrijven', n: 7, title: 'Schrijven: zinnen afmaken', page: 'p. 146',
+      ar: 'أكمل الجملة بالكلمة الصحيحة فقط.',
+      en: 'Complete the sentence with the right word only.',
+      items: [
+        { q: 'Ik voel me niet lekker. Ik heb ___ (pijn/ziek) aan mijn keel.', a: ['pijn'], why: 'pijn aan je keel.' },
+        { q: 'De dokter zegt dat ik twee dagen thuis moet ___ (blijven/gaan).', a: ['blijven'], why: 'thuis blijven.' },
+        { q: 'Hij heeft een ___ (recept/briefje) voor de apotheek gekregen.', a: ['recept'], why: 'een recept voor medicijnen.' },
+        { q: 'Neem de tabletten twee keer per dag ___ (in/op).', a: ['in'], why: 'innemen is separable: neem ... in.' },
+        { q: 'Zij is ___ (gevallen/gevald) met fietsen.', a: ['gevallen'], why: 'vallen is irregular: gevallen.' },
+        { q: 'Ik heb me ___ (verslapen/verslaapt) vanmorgen.', a: ['verslapen'], why: 'wederkerend werkwoord in the perfectum: verslapen.' }
+      ] },
+
+    8: { k: 'pick', lbl: 'woorden', n: 8, title: 'Vocabulaire: wat eet en drink je op een dag?', page: 'p. 146',
+      ar: 'اختر الكلمة الصحيحة عن الأكل والشرب.',
+      en: 'Choose the right word about eating and drinking.',
+      rule: 'de gram · het stuk · de sneetjes · de plakken · de milliliter · het glas · de lepel',
+      items: [
+        { q: 'Hoeveel ___ groente eet u per dag?', opts: ['gram', 'stuks', 'sneetjes'], ans: 0, why: 'groente weeg je in gram.' },
+        { q: 'Ik eet twee ___ fruit per dag.', opts: ['stuks', 'gram', 'plakken'], ans: 0, why: 'fruit tel je in stuks.' },
+        { q: 'Hij eet vier ___ brood bij het ontbijt.', opts: ['sneetjes', 'plakken', 'glazen'], ans: 0, why: 'brood in sneetjes.' },
+        { q: 'Zij eet één ___ kaas op haar brood.', opts: ['plak', 'sneetje', 'glas'], ans: 0, why: 'kaas in plakken.' },
+        { q: 'Drink je wel genoeg? Ongeveer twee ___ melk per dag.', opts: ['glazen', 'lepels', 'stuks'], ans: 0, why: 'drinken in glazen.' },
+        { q: 'Hoeveel ___ vlees eet u?', opts: ['gram', 'sneetjes', 'stuks'], ans: 0, why: 'vlees weeg je in gram.' }
+      ] },
+
+    9: { k: 'read', lbl: 'lezen', n: 9, title: 'Lezen: voeding, de tekst en de tabel', page: 'p. 147',
+      ar: 'اقرأ النص والجدول، ثم أجب عن الأسئلة.',
+      en: 'Read the text and the table, then answer the questions.',
+      text: 'WAT EET NEDERLAND OP EEN DAG?\n\nOnderzoekers vroegen duizend mensen wat zij op één dag eten. De resultaten:\n\nGroente: 130 gram per dag (het advies is 200 gram)\nFruit: 1,1 stuk per dag (het advies is 2 stuks)\nBrood: 4 sneetjes per dag\nMelkproducten: 350 ml per dag (het advies is 450 ml)\nKaas: 1 plak per dag\nVlees: 95 gram per dag (het advies is maximaal 100 gram)\nVis: 1 keer per week (het advies is 2 keer)\n\nDe meeste mensen weten wel wat gezond eten is, maar zij eten het niet. "Mensen hebben het druk," zegt onderzoeker De Boer. "Zij kiezen snel en gemakkelijk. Een appel is gezond, maar een broodje kaas is sneller."\n\nWat opvalt: jongeren tussen 18 en 25 jaar eten het minst gezond. Mensen boven de 65 jaar eten het best: zij eten meer groente en fruit.',
+      items: [
+        { q: 'Hoeveel gram groente eet Nederland gemiddeld per dag?', opts: ['130 gram', '200 gram', '95 gram'], ans: 0 },
+        { q: 'Hoeveel fruit is het advies?', opts: ['2 stuks', '1 stuk', '3 stuks'], ans: 0 },
+        { q: 'Eten Nederlanders genoeg vis?', opts: ['Nee, één keer per week in plaats van twee', 'Ja, twee keer per week', 'Zij eten helemaal geen vis'], ans: 0 },
+        { q: 'Waarom eten mensen niet gezond volgens de onderzoeker?', opts: ['Zij hebben het druk en kiezen iets snels', 'Zij weten niet wat gezond is', 'Gezond eten is te duur'], ans: 0 },
+        { q: 'Welke groep eet het minst gezond?', opts: ['Jongeren van 18 tot 25 jaar', 'Mensen boven de 65', 'Kinderen'], ans: 0 },
+        { q: 'Welke groep eet het best?', opts: ['Mensen boven de 65 jaar', 'Jongeren', 'Mannen van 40'], ans: 0 }
+      ] },
+
+    10: { k: 'pick', lbl: 'woorden', n: 10, title: 'Vocabulaire: lichaamsdelen', page: 'p. 148',
+      ar: 'اختر اسم عضو الجسم الصحيح.',
+      en: 'Choose the right body part.',
+      items: [
+        { q: 'Waarmee kijk je?', opts: ['Met je ogen', 'Met je oren', 'Met je neus'], ans: 0, why: 'ogen = eyes.' },
+        { q: 'Waarmee hoor je?', opts: ['Met je oren', 'Met je ogen', 'Met je mond'], ans: 0, why: 'oren = ears.' },
+        { q: 'Wat zit tussen je bovenarm en je onderarm?', opts: ['De elleboog', 'De pols', 'De schouder'], ans: 0, why: 'de elleboog = the elbow.' },
+        { q: 'Wat zit tussen je onderarm en je hand?', opts: ['De pols', 'De elleboog', 'De knie'], ans: 0, why: 'de pols = the wrist.' },
+        { q: 'Wat zit tussen je bovenbeen en je onderbeen?', opts: ['De knie', 'De enkel', 'De heup'], ans: 0, why: 'de knie = the knee.' },
+        { q: 'Waar zit je enkel?', opts: ['Tussen je onderbeen en je voet', 'Tussen je knie en je heup', 'Aan je hand'], ans: 0, why: 'de enkel = the ankle.' }
+      ] },
+
+    11: { k: 'pick', lbl: 'woorden', n: 11, title: 'Vocabulaire: waar heb je pijn?', page: 'p. 148',
+      ar: 'اختر المكان الصحيح للألم.',
+      en: 'Choose the right place for the pain.',
+      items: [
+        { q: 'Ik heb pijn ___ mijn ogen als ik lees.', opts: ['aan', 'in', 'op'], ans: 0, why: 'pijn aan je ogen.' },
+        { q: 'Ik heb iets ___ mijn oog.', opts: ['in', 'aan', 'op'], ans: 0, why: 'iets in je oog.' },
+        { q: 'Ik heb pijn ___ mijn keel.', opts: ['aan', 'in', 'bij'], ans: 0, why: 'pijn aan je keel.' },
+        { q: 'Hij heeft een pleister ___ zijn hand.', opts: ['aan', 'in', 'op'], ans: 0, why: 'een pleister aan je hand.' },
+        { q: 'Zij heeft pijn ___ haar voet.', opts: ['aan', 'in', 'op'], ans: 0, why: 'pijn aan je voet.' },
+        { q: 'Ik heb pijn ___ mijn hoofd.', opts: ['in', 'aan', 'op'], ans: 0, why: 'pijn in je hoofd.' }
+      ] },
+
+    12: { k: 'type', lbl: 'grammatica', n: 12, title: 'Vocabulaire en grammatica: het meervoud', page: 'p. 149',
+      ar: 'اكتب الكلمة في الجمع فقط.',
+      en: 'Type only the plural.',
+      rule: 'meervoud: +en (de arm → de armen) · +s (de knie → de knieën) · let op: het oog → de ogen, de nagel → de nagels',
+      items: [
+        { q: 'Mijn moeder heeft lange ___ (het haar).', a: ['haren'], why: 'haar → haren.' },
+        { q: 'Ik heb last van mijn ___ als ik lees (het oog).', a: ['ogen'], why: 'oog → ogen.' },
+        { q: 'Jouw ___ zijn vies (het oor).', a: ['oren'], why: 'oor → oren.' },
+        { q: 'Mijn ___ zijn droog (de lip).', a: ['lippen'], why: 'lip → lippen.' },
+        { q: 'Zijn ___ doen pijn (de schouder).', a: ['schouders'], why: 'schouder → schouders.' },
+        { q: 'Ik heb zwakke ___ (de enkel).', a: ['enkels'], why: 'enkel → enkels.' },
+        { q: 'Zij heeft heel lange ___ (de wimper).', a: ['wimpers'], why: 'wimper → wimpers.' },
+        { q: 'Wij hebben tien ___ (de vinger).', a: ['vingers'], why: 'vinger → vingers.' }
+      ] },
+
+    16: { k: 'read', lbl: 'lezen', n: 16, title: 'Lezen: binnen- en buitenmensen', page: 'p. 152',
+      ar: 'اقرأ النص، ثم أجب عن الأسئلة.',
+      en: 'Read the text, then answer the questions.',
+      text: 'BINNEN OF BUITEN?\n\nNederlanders zitten veel binnen. Uit onderzoek blijkt dat de helft van de mensen minder buiten komt dan zij zelf wil. De belangrijkste redenen: werk (zes uur per dag achter een computer), het weer (het regent vaak) en de auto (wij rijden naar de supermarkt in plaats van te lopen).\n\nOnderzoekers maken onderscheid tussen twee groepen. "Buitenmensen" zijn mensen die elke dag naar buiten gaan, ook als het regent. Zij wandelen, werken in de tuin of fietsen naar hun werk. Je ziet het aan hun gezicht: zij zijn vaak bruin, ook in de winter, en zij hebben altijd een jas aan die vies mag worden.\n\n"Binnenmensen" blijven liever binnen. Zij werken achter een computer, kijken televisie en bestellen hun boodschappen via internet. Hun huid is bleek en zij hebben het snel koud.\n\nDe onderzoekers zeggen niet dat buiten beter is. "Maar twintig minuten buiten lopen per dag helpt wel tegen stress," zegt onderzoeker Van Dijk.',
+      items: [
+        { q: 'Hoeveel Nederlanders komen minder buiten dan zij willen?', opts: ['De helft', 'Een kwart', 'Bijna niemand'], ans: 0 },
+        { q: 'Noem de redenen die in de tekst staan.', opts: ['Werk, het weer en de auto', 'Geld, familie en het huis', 'Televisie en slapen'], ans: 0 },
+        { q: 'Waaraan zie je een "buitenmens"?', opts: ['Aan het gezicht: vaak bruin, en een oude jas', 'Aan de kleren: altijd netjes', 'Aan de schoenen'], ans: 0 },
+        { q: 'Wat doen "binnenmensen" graag?', opts: ['Zij werken achter een computer en bestellen boodschappen', 'Zij wandelen elke dag', 'Zij werken in de tuin'], ans: 0 },
+        { q: 'Wat zeggen de onderzoekers over buiten zijn?', opts: ['Twintig minuten lopen per dag helpt tegen stress', 'Buiten is altijd beter', 'Buiten is slecht voor je huid'], ans: 0 }
+      ] },
+
+    17: { k: 'listen', lbl: 'luisteren', n: 17, title: 'Luisteren: een huisarts vertelt over haar praktijk', page: 'p. 152',
+      ar: 'استمع إلى المقطع. أجب عن الأسئلة.',
+      en: 'Listen to the fragment. Answer the questions.',
+      items: [
+        { q: 'Sinds wanneer is Vivianne huisarts?', opts: ['Sinds 2006', 'Sinds 1996', 'Sinds 2016'], ans: 0 },
+        { q: 'Waar werkt zij?', opts: ['In Emmen', 'In Utrecht', 'In Amsterdam'], ans: 0 },
+        { q: 'Wie werken er nog meer in de praktijk?', opts: ['Haar vader en haar moeder', 'Alleen haar man', 'Twee andere huisartsen'], ans: 0 },
+        { q: 'Wat doet haar moeder in de praktijk?', opts: ['Het praktijkmanagement en de apotheek', 'Zij is ook huisarts', 'Zij doet de administratie van de apotheek niet'], ans: 0 },
+        { q: 'Hoeveel kinderen heeft zij?', opts: ['Twee dochters en een zoon', 'Eén dochter', 'Drie zoons'], ans: 0 },
+        { q: 'Wat deed zij als kind al?', opts: ['Zij zat in een kartonnen doos om visites te rijden', 'Zij speelde met pillen', 'Zij hielp in de apotheek'], ans: 0 },
+        { q: 'Waarom is zij huisarts geworden?', opts: ['Zij vindt het het leukste vak en ziet mensen zoals zij zijn', 'Zij wilde veel geld verdienen', 'Haar vader wilde het'], ans: 0 }
+      ] },
+
+    18: { k: 'type', lbl: 'grammatica', n: 18, title: 'Grammatica: separabele verba invullen', page: 'p. 154',
+      ar: 'اكتب الفعل الصحيح فقط (الفعل المنفصل).',
+      en: 'Type only the right form of the separable verb.',
+      rule: 'separabel: het voorvoegsel gaat naar het eind van de zin (Ik doe mijn schoenen uit.) · in de perfectum: uitgedaan (aan elkaar)',
+      items: [
+        { q: 'Kun jij de deur even ___ ? (opendoen)', a: ['opendoen'], why: 'with kun ... even the whole verb stays: opendoen.' },
+        { q: 'Ik heb me gisteren voor een taalcursus ___ . (inschrijven)', a: ['ingeschreven'], why: 'perfectum: ingeschreven.' },
+        { q: 'Hij ___ zijn medicijn elke ochtend ___ . (innemen)', a: ['neemt', 'in'], why: 'neemt ... in.' },
+        { q: 'Zij ___ de kinderen om acht uur ___ . (ophalen)', a: ['haalt', 'op'], why: 'haalt ... op.' },
+        { q: 'Wij ___ het formulier thuis ___ . (invullen)', a: ['vullen', 'in'], why: 'vullen ... in.' },
+        { q: 'De trein ___ om tien uur ___ . (aankomen)', a: ['komt', 'aan'], why: 'komt ... aan.' }
+      ] },
+
+    19: { k: 'type', lbl: 'grammatica', n: 19, title: 'Grammatica: separabele verba in de perfectum', page: 'p. 155',
+      ar: 'اكتب الفعل في الماضي التام فقط. مثال: opbellen ← opgebeld.',
+      en: 'Type only the past participle.',
+      rule: 'perfectum van een separabel verbum: voorvoegsel + ge + stam (+t/d): opgebeld, uitgedaan, ingevuld, aangekomen',
+      items: [
+        { q: 'Ik heb mijn vriend gisteren ___ . (opbellen)', a: ['opgebeld'], why: 'opgebeld.' },
+        { q: 'Willem heeft zijn schoenen ___ . (uitdoen)', a: ['uitgedaan'], why: 'uitgedaan.' },
+        { q: 'Zij heeft het medicijn nog niet ___ . (innemen)', a: ['ingenomen'], why: 'ingenomen.' },
+        { q: 'Wij hebben het formulier ___ . (invullen)', a: ['ingevuld'], why: 'ingevuld.' },
+        { q: 'Carla en Vincent hebben ons voor hun bruiloft ___ . (uitnodigen)', a: ['uitgenodigd'], why: 'uitgenodigd.' },
+        { q: 'Heb jij de boeken naar de bibliotheek ___ ? (terugbrengen)', a: ['teruggebracht'], why: 'teruggebracht.' },
+        { q: 'Gisteren heb ik mijn huiswerk bij de docent ___ . (inleveren)', a: ['ingeleverd'], why: 'ingeleverd.' }
+      ] },
+
+    20: { k: 'read', lbl: 'lezen', n: 20, title: 'Lezen: de bijsluiter van een neusspray', page: 'p. 155',
+      ar: 'اقرأ نشرة الدواء، ثم أجب عن الأسئلة.',
+      en: 'Read the leaflet, then answer the questions.',
+      text: 'BIJSLUITER: NEUSSPRAY\n\nGebruik\nDeze neusspray helpt bij een verstopte neus. Gebruik de spray maximaal zeven dagen. Als uw klachten daarna nog niet weg zijn, gaat u naar de huisarts.\n\nHoe gebruikt u de spray?\n1 Maak uw neus schoon.\n2 Maak de flacon schoon met een doekje.\n3 Spray één keer in elk neusgat.\n4 Adem rustig door uw neus.\n\nDosering\nVolwassenen en kinderen boven de 12 jaar: twee keer per dag, één keer in elk neusgat. Kinderen onder de 12 jaar: alleen na overleg met de dokter.\n\nBijwerkingen\nEen brandend gevoel in de neus of keel, irritatie, misselijkheid, hoofdpijn, duizeligheid en een droog neusslijmvlies. Waarschuw uw arts of apotheker als u hier last van heeft.\n\nNiet gebruiken\nGebruik de spray niet langer dan zeven dagen en niet bij kinderen onder de 2 jaar.',
+      items: [
+        { q: 'Hoe lang mag u de spray gebruiken?', opts: ['Maximaal zeven dagen', 'Vier tot zes dagen', 'Minimaal zeven dagen'], ans: 0 },
+        { q: 'Wat doet u eerst?', opts: ['Uw neus schoonmaken', 'De flacon schoonmaken', 'Sprayen'], ans: 0 },
+        { q: 'Hoe vaak per dag gebruikt een volwassene de spray?', opts: ['Twee keer', 'Eén keer', 'Drie keer'], ans: 0 },
+        { q: 'Mag een kind van 8 de spray gebruiken?', opts: ['Alleen na overleg met de dokter', 'Ja, gewoon twee keer per dag', 'Nee, nooit'], ans: 0 },
+        { q: 'Welke bijwerking staat er niet in de tekst?', opts: ['Haaruitval', 'Hoofdpijn', 'Duizeligheid'], ans: 0 },
+        { q: 'Wat doet u als de klachten na zeven dagen nog niet weg zijn?', opts: ['U gaat naar de huisarts', 'U gebruikt de spray nog een week', 'U neemt twee keer zoveel'], ans: 0 }
+      ] },
+
+    23: { k: 'pick', lbl: 'woorden', n: 23, title: 'Vocabulaire: medicijn en handeling', page: 'p. 158',
+      ar: 'اختر الفعل المناسب لكل دواء.',
+      en: 'Choose the right verb for each medicine.',
+      rule: 'een tablet innemen · een spray gebruiken · druppels druppelen · een zalf smeren · een verband aanbrengen · een pleister plakken',
+      items: [
+        { q: 'Een tablet ___ je in met water.', opts: ['neem', 'smeer', 'plak'], ans: 0, why: 'een tablet inneem.' },
+        { q: 'Druppels ___ je in je oog.', opts: ['druppel', 'smeer', 'slik'], ans: 0, why: 'druppelen = to drip.' },
+        { q: 'Een zalf ___ je op je huid.', opts: ['smeer', 'neem', 'plak'], ans: 0, why: 'zalf smeren.' },
+        { q: 'Een pleister ___ je op de wond.', opts: ['plak', 'druppel', 'slik'], ans: 0, why: 'een pleister plakken.' },
+        { q: 'De assistente ___ een rekverband aan.', opts: ['brengt', 'neemt', 'smeert'], ans: 0, why: 'een verband aanbrengen.' },
+        { q: 'Een neusspray ___ je in je neus.', opts: ['gebruik', 'slik', 'plak'], ans: 0, why: 'een spray gebruik je.' }
+      ] },
+
+    26: { k: 'read', lbl: 'lezen', n: 26, title: 'Lezen: de oudste mens ter wereld', page: 'p. 160',
+      ar: 'اقرأ النص، ثم أجب عن الأسئلة.',
+      en: 'Read the text, then answer the questions.',
+      text: 'OUDSTE MENS TER WERELD OVERLEDEN\n\nDe oudste persoon ter wereld is overleden. De Amerikaanse Edna Parker werd 115 jaar.\n\nEdna Parker werd op 20 april 1893 geboren als dochter van een boer in de staat Indiana. In 1913 trouwde zij met de jongen van de boerderij hiernaast. Hij stierf in 1938. Tot haar honderdste jaar woonde zij nog alleen.\n\nHet Guinness Book of Records noemde haar in augustus de oudste levende mens. Nu is er een Portugese vrouw van 115 jaar de oudste.\n\nDe oudste persoon ooit was de Française Jeanne Calment. Zij stierf in 1997. Zij was 122 jaar.',
+      items: [
+        { q: 'Hoe oud werd Edna Parker?', opts: ['115 jaar', '122 jaar', '100 jaar'], ans: 0 },
+        { q: 'Waar werd zij geboren?', opts: ['In de staat Indiana', 'In Portugal', 'In Frankrijk'], ans: 0 },
+        { q: 'Wat was het beroep van haar vader?', opts: ['Boer', 'Docent', 'Arts'], ans: 0 },
+        { q: 'Tot welke leeftijd woonde zij alleen?', opts: ['Tot haar honderdste jaar', 'Tot haar tachtigste jaar', 'Zij woonde nooit alleen'], ans: 0 },
+        { q: 'Wie was de oudste persoon ooit?', opts: ['Jeanne Calment', 'Edna Parker', 'Een Portugese vrouw'], ans: 0 },
+        { q: 'Hoe oud was Jeanne Calment toen zij stierf?', opts: ['122 jaar', '115 jaar', '110 jaar'], ans: 0 }
+      ] },
+
+    27: { k: 'pick', lbl: 'lezen', n: 27, title: 'Lezen: de tabel over levensverwachting', page: 'p. 160',
+      ar: 'اقرأ الجدول، ثم أجب عن الأسئلة.',
+      en: 'Read the table, then answer the questions.',
+      text: 'LEVENSVERWACHTING IN NEDERLAND (in jaren)\n\nhoogopgeleide man: 82 jaar (waarvan 70 in goede gezondheid)\nlaagopgeleide man: 76 jaar (waarvan 60 in goede gezondheid)\nhoogopgeleide vrouw: 85 jaar (waarvan 72 in goede gezondheid)\nlaagopgeleide vrouw: 81 jaar (waarvan 62 in goede gezondheid)',
+      items: [
+        { q: 'Wie wordt gemiddeld het oudst?', opts: ['De hoogopgeleide vrouw', 'De hoogopgeleide man', 'De laagopgeleide man'], ans: 0 },
+        { q: 'Hoeveel jaar verschil zit er tussen de hoogopgeleide en de laagopgeleide man?', opts: ['6 jaar', '3 jaar', '10 jaar'], ans: 0 },
+        { q: 'Hoeveel jaar leeft een laagopgeleide man in goede gezondheid?', opts: ['60 jaar', '70 jaar', '76 jaar'], ans: 0 },
+        { q: 'Wie heeft de minste jaren in goede gezondheid?', opts: ['De laagopgeleide man', 'De laagopgeleide vrouw', 'De hoogopgeleide man'], ans: 0 },
+        { q: 'Wat valt op aan de cijfers?', opts: ['Vrouwen leven langer en ook langer gezond', 'Mannen leven langer', 'Opleiding maakt geen verschil'], ans: 0 }
+      ] }
+  };
+
+  /* ---------------- thema 7: luistervragen bij de audio ---------------- */
+  (function () {
+    const th = THEMAS.filter(t => t.id === 7)[0];
+    if (!th || !th.listening) return;
+    const set = function (trackId, qs) {
+      const l = th.listening.filter(x => x.trackId === trackId)[0];
+      /* bij deze fragmenten stond in de oude build maar een enkele vraag;
+         dat is te weinig om te merken of je het echt gehoord hebt */
+      if (l) l.qs = qs;
+    };
+    set(41, [
+      { q: 'Wanneer kreeg Willem pijn aan zijn enkel?', opts: ['Na een halfuur tennissen', 'Aan het begin', 'Na twee uur'], ans: 0 },
+      { q: 'Wat is er met de enkel?', opts: ['Hij is gekneusd', 'Hij is gebroken', 'Er is niets aan de hand'], ans: 0 },
+      { q: 'Hoe lang moet het verband omblijven?', opts: ['Een week', 'Twee dagen', 'Twee weken'], ans: 0 }
+    ]);
+    set(42, [
+      { q: 'Sinds wanneer is Vivianne huisarts?', opts: ['Sinds 2006', 'Sinds 1996', 'Sinds 2016'], ans: 0 },
+      { q: 'Wie werken er in de praktijk?', opts: ['Haar vader en haar moeder', 'Alleen zij', 'Twee collega\'s'], ans: 0 }
+    ]);
+    th.listening.forEach(function (l, i) { l.oef = 'Luisteroefening ' + (i + 1); });
+  })();
+
+})();
+
+try { render(); } catch (e) {}
 
 </script>
 </body>
