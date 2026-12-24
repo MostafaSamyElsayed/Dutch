@@ -3361,9 +3361,9 @@ VIEW_RENDER.progress = function () {
         '<button class="btn btn-sm btn-line" data-act="pomo" data-min="25">25 min</button>' +
         '<button class="btn btn-sm btn-line" data-act="pomo" data-min="45">45 min</button>' +
         '<button class="btn btn-sm btn-line" data-act="pomo" data-min="15">15 min</button>' +
-        '<button class="btn btn-sm btn-green" data-act="log-add">+ Sessie loggen</button>' +
+        '<button class="btn btn-sm btn-green" data-act="log-add">+ Studiemoment loggen</button>' +
       '</div>' +
-      '<div class="tiny muted">Totaal gelogd: ' + totalMinutes() + ' minuten over ' + state.logs.length + ' sessies.</div>' +
+      '<div class="tiny muted">Totaal gelogd: ' + totalMinutes() + ' minuten over ' + state.logs.length + ' studiedagen.</div>' +
       (state.logs.length ? '<div class="stack-sm mt8">' + state.logs.slice(0, 8).map(l =>
         '<div class="row-between tiny" style="background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px">' +
         '<span><b>' + esc(l.date) + '</b> · ' + esc(l.thema) + ' — ' + esc(l.note) + '</span><span class="bold" style="color:var(--green)">' + l.mins + ' min</span></div>').join('') + '</div>' : '') +
@@ -4391,7 +4391,7 @@ function runSearch(q) {
 
 /* ---------- study log ---------- */
 function openLog() {
-  openModal('Sessie loggen', '<div class="stack-sm">' +
+  openModal('Studiemoment loggen', '<div class="stack-sm">' +
     '<div class="field"><label for="lgTheme">Thema</label><select id="lgTheme">' +
       THEMAS.map(t => '<option value="Thema ' + t.id + '"' + (t.id === themaId ? ' selected' : '') + '>Thema ' + t.id + ': ' + esc(t.title) + '</option>').join('') +
     '</select></div>' +
@@ -4672,7 +4672,7 @@ VIEW_RENDER.sync = function () {
       '<p class="small" style="margin:4px 0 0">Je voortgang staat op dit apparaat. Deze code is de enige manier om hem naar een ander apparaat te brengen.</p>' +
       '<p class="tiny" dir="rtl" style="margin:0;color:var(--muted)">تقدّمك محفوظ على هذا الجهاز. هذا الرمز هو الطريقة الوحيدة لنقله إلى جهاز آخر.</p>' +
       '<p class="tiny muted" style="margin:0">Your progress lives on this device. This code is the only way to move it to another device.</p>' +
-      '<div class="tiny muted">Op dit apparaat: <b>' + esc(s.name) + '</b> · ' + s.sess + ' van 20 sessies klaar · ' + s.words + ' woorden vast</div>' +
+      '<div class="tiny muted">Op dit apparaat: <b>' + esc(s.name) + '</b> · ' + s.steps + ' stappen afgerond · ' + s.words + ' woorden vast</div>' +
     '</div>' +
     '<div class="card pad stack-sm">' +
       '<h3 style="margin:0">1 · Mijn code tonen</h3>' +
@@ -4745,7 +4745,7 @@ function syncShowPreview(res) {
   const s = syncSummary(res.obj.st);
   box.innerHTML = '<div class="banner" style="margin-top:8px;display:block">' +
       '<div class="bold" style="margin-bottom:4px">Deze code bevat:</div>' +
-      '<div><b>' + esc(s.name) + '</b> · ' + s.sess + ' van 20 sessies klaar · ' + s.steps + ' stappen · ' + s.words + ' woorden vast</div>' +
+      '<div><b>' + esc(s.name) + '</b> · ' + s.steps + ' stappen afgerond · ' + s.words + ' woorden vast</div>' +
       '<div class="tiny">Gemaakt op ' + esc(syncWhen(s.when)) + ' · versie ' + (Number(res.obj.app) || 1) + '</div>' +
     '</div>' +
     '<div class="row" style="gap:8px;margin-top:8px">' +
@@ -5163,7 +5163,7 @@ VIEW_RENDER.today = function () {
       '<span class="chip chip-tulip">' + icon('award') + ' ' + streak() + ' ' + (streak() === 1 ? 'dag' : 'dagen') + ' op rij</span>' +
     '</div>' +
     '<div class="spinehead"><h1>' + greet + (state.name ? ', ' + esc(state.name) : '') + '</h1>' +
-      '<div class="small muted">' + doneSess + ' van 20 sessies klaar · ' + pct + '% van de stapjes</div></div>' +
+      '<div class="small muted">' + doneSess + ' stappen afgerond · ' + pct + '% van de stapjes</div></div>' +
 
     next +
 
@@ -5577,7 +5577,7 @@ function taskReview(st, n, i) {
   const due = dueWords();
   if (state.sp.rev[key] || !due.length) {
     return '<div class="card pad stack-sm"><div class="bold">' + (state.sp.rev[key] ? 'Deze ronde is klaar.' : 'Niets te herhalen vandaag.') + '</div>' +
-      '<div class="small muted">' + (due.length ? 'Er staan nog ' + due.length + ' woorden klaar voor de volgende ronde.' : 'Alle woorden zijn nog niet aan de beurt. Nieuwe woorden komen in de sessies.') + '</div></div>';
+      '<div class="small muted">' + (due.length ? 'Er staan nog ' + due.length + ' woorden klaar voor de volgende ronde.' : 'Alle woorden zijn nog niet aan de beurt. Nieuwe woorden komen bij de stappen van de cursus.') + '</div></div>';
   }
   const R = spRev[key] || (spRev[key] = { queue: due.slice(0, 12), idx: 0, flipped: false, right: 0, wrong: 0 });
   if (R.idx >= R.queue.length) {
@@ -6673,7 +6673,7 @@ function v3ensure() {
   return v;
 }
 function v3today() { return ymd(new Date()); }
-function v3addDays(n) { return Date.now() + n * DAY; }
+function v3addDays(n) { n = Number(n); if (!isFinite(n) || n <= 0) n = 1; return Date.now() + n * DAY; }
 function v3plan() { const v = v3ensure(); const d = v3today(); if (!v.plan[d]) v.plan[d] = {}; return v.plan[d]; }
 function v3mark(block) { const p = v3plan(); p[block] = true; save(true); }
 
@@ -6743,7 +6743,7 @@ function c3rate(k, ok, hard) {
     delete state.hard[k];
     r.right = (r.right || 0) + 1;
     if (r.stage < 2) { r.stage++; r.due = v3addDays(1); }       /* next stage tomorrow */
-    else { r.step = Math.min(5, (r.step || 0) + 1); r.box = r.step; r.due = v3addDays(V3.ladder[r.step]); }
+    else { r.step = Math.min(5, (r.step || 0) + 1); r.box = r.step; r.due = v3addDays(V3.ladder[Math.min(r.step, V3.ladder.length - 1)]); }
   }
   r.seen = Date.now();
   markDay(); save(true);
@@ -10697,7 +10697,7 @@ VIEW_RENDER.cursus = function () {
   return '<div class="stack">' +
     '<div><h1>Cursus</h1><p class="small muted">A1 en A2 in vijfentwintig stappen, met lezen, schrijven en de can-do-lijst. De volgorde loopt van de eerste regel tot de laatste; de teksten en oefeningen zijn eigen werk.</p>' +
       '<p class="tiny muted">De cursus loopt van A1 naar A2. Stap 1 tot en met 16 is het A1-deel (thema 1 tot 5); stap 17 tot en met 25 is het A2-deel (thema 6 tot 10). De grens ligt bij thema 6: daar ga je van de tegenwoordige tijd naar de aanwijzende voornaamwoorden, en daarna naar de verleden tijd.</p>' +
-      '<p class="tiny muted">De stappen zijn je hoofdroute: één regel per keer, met de oefening meteen eraan vast. Onder "Sessies" staat dezelfde stof nog eens per thema, met extra oefening. Die hoef je er niet bij te doen.</p></div>' +
+      '<p class="tiny muted">De stappen zijn je hele route: één regel per keer, met de oefening meteen eraan vast. Elke stap eindigt met vijf woorden uit dat thema en één spreekopdracht van dertig seconden.</p></div>' +
     v6progress() +
     '<div class="row" style="gap:6px;flex-wrap:wrap">' +
       tabs.map(function (t) {
@@ -10733,7 +10733,7 @@ function v6stepList() {
   return '<div class="card pad-sm stack-sm">' +
       '<div class="row-between"><div class="bold">Waar je bent</div>' +
       '<span class="chip">' + (next ? 'stap ' + next.n + ' van ' + STEPS.length + ' · ' + next.lvl : 'alles gedaan') + '</span></div>' +
-      '<div class="tiny muted">Elke stap: eerst de regel in het kort, dan zes oefeningen met de uitleg meteen erbij. Onder de zeventig procent? Dan doe je de stap opnieuw.</div>' +
+      '<div class="tiny muted">Elke stap: eerst de regel in het kort, dan zes oefeningen met de uitleg meteen erbij. Je sluit af met vijf woorden uit dat thema en een halve minuut spreken. Onder de zeventig procent? Dan doe je de stap opnieuw.</div>' +
       (next ? '<button class="btn btn-primary btn-block" data-act="v6-step" data-n="' + next.n + '">' + icon('play') + ' Stap ' + next.n + ' (' + next.lvl + '): ' + v3esc(next.nl) + '</button>' : '') +
     '</div>' + rows;
 }
@@ -10743,9 +10743,10 @@ function csRender() {
   if (!s) { CS.started = false; return VIEW_RENDER.cursus(); }
   const total = s.items.length;
   const head = '<div class="row-between"><button class="btn btn-sm btn-line" data-act="v6-exit">Stop</button>' +
-    '<span class="tiny bold muted">Stap ' + s.n + ' · ' + s.lvl + (CS.mode === 'typ' ? ' · typen' : '') + ' · ' + (CS.done ? total : CS.i + 1) + ' / ' + total + '</span></div>';
+    '<span class="tiny bold muted">Stap ' + s.n + ' · ' + s.lvl + ' · grammatica' + (CS.mode === 'typ' ? ' (typen)' : '') + ' · ' + (CS.done ? total : CS.i + 1) + ' / ' + total + '</span></div>';
 
   if (CS.done) {
+    const nextStep = STEPS.filter(function (x) { return x.n === s.n + 1; })[0] || null;
     const pct = Math.round((CS.right / Math.max(1, total)) * 100);
     const ok = CS.right >= Math.ceil(total * 0.67);
     return '<div class="stack">' + head + '<div class="card drill-stage">' +
@@ -10754,6 +10755,7 @@ function csRender() {
       '<p class="small muted" style="margin-top:8px">' + (ok
         ? 'Deze stap staat. Je kunt verder.'
         : 'Nog niet genoeg. Lees de uitleg nog eens en doe de stap opnieuw; dat is sneller dan doorstomen.') + '</p>' +
+      (ok && nextStep ? '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v6-step" data-n="' + nextStep.n + '">Volgende stap: ' + v3esc(nextStep.nl) + '</button>' : '') +
       (ok && CS.mode === 'kies' ? '<button class="btn btn-navy btn-block" style="margin-top:10px" data-act="v6-typ" data-n="' + s.n + '">Nu typen: dezelfde zinnen, zelf schrijven</button>' : '') +
       '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">' +
         '<button class="btn ' + (ok ? 'btn-primary' : 'btn-line') + '" data-act="v6-step" data-n="' + s.n + '">Opnieuw</button>' +
@@ -10790,6 +10792,14 @@ function csRender() {
       '<div class="tiny bold muted">Oefening ' + (CS.i + 1) + ' van ' + total + '</div>' +
       '<div class="big-answer" style="font-size:1.15rem;line-height:1.5">' + v3esc(it.q) + '</div>' +
       answer + fb +
+    '</div>' +
+    '<div class="card pad-sm">' +
+      '<div class="tiny muted">Bij deze stap hoort thema ' + s.book + '. De woorden, het luisteren en het spreken van dat thema staan daar.</div>' +
+      '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">' +
+        '<button class="btn btn-sm btn-line" data-act="v6-thema" data-t="' + s.book + '" data-tab="woorden">Woorden</button>' +
+        '<button class="btn btn-sm btn-line" data-act="v6-thema" data-t="' + s.book + '" data-tab="luisteren">Luisteren</button>' +
+        '<button class="btn btn-sm btn-line" data-act="v6-thema" data-t="' + s.book + '" data-tab="spreken">Spreken</button>' +
+      '</div>' +
     '</div></div>';
 }
 
@@ -10992,6 +11002,14 @@ document.addEventListener('click', function (e) {
     case 'v6-tab': v6ensure().tab = d.t; CS.started = false; CQ.n = 0; RD.n = 0; WA.n = 0; render(); break;
     case 'v6-step': csStart(d.n, 'kies'); break;
     case 'v6-typ': csStart(d.n, 'typ'); break;
+    case 'v6-thema': {
+      CS.started = false; CS.done = false;
+      if (d.tab === 'spreken') { navTo('spreken'); break; }
+      navTo('thema', { thema: Number(d.t) });
+      themaTab = d.tab || 'woorden';
+      render();
+      break;
+    }
     case 'v6-exit': CS.started = false; CS.done = false; render(); break;
     case 'v6-pick': csPick(d.v); break;
     case 'v6-check': csCheck(); break;
@@ -11634,6 +11652,232 @@ themeStats = function (id) {
     pct: pct
   };
 };
+
+/* ===== v13flow.js ===== */
+
+/* ============================================================
+   v13 — DE STAP IS DE LES
+   ------------------------------------------------------------
+   A. Elke stap eindigt met vijf woorden uit zijn thema (via
+      dezelfde kaartladder, dus geen tweede teller) en één
+      spreekopdracht van dertig seconden.
+   B. De twintig sessies gaan weg: één ruggengraat, één
+      voortgang. Wat hij daar ooit deed blijft bewaard en is
+      zichtbaar op de Voortgang-pagina, maar telt niet meer mee.
+   C. Als alle vijfentwintig stappen klaar zijn, zegt de
+      Cursus-pagina dat, en wijst hij naar het examen en naar
+      de can-do-punten die nog open staan.
+   ============================================================ */
+
+/* ---------- A1. de woorden bij een stap ---------- */
+function v13words(step) {
+  const ws = wordsOf(step.book).slice().sort(function (a, b) { return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0); });
+  if (!ws.length) return [];
+  const start = ((step.n - 1) * 5) % ws.length;
+  const out = [];
+  for (let i = 0; i < 5 && i < ws.length; i++) out.push(ws[(start + i) % ws.length]);
+  return out;
+}
+
+const v13finish = csFinish;
+csFinish = function (s) {
+  v13finish(s);
+  if (CS.done && s) {
+    CS.phase = 'words';
+    CS.wi = 0;
+    CS.wRev = false;
+    CS.wCards = v13words(s);
+    CS.wOk = 0;
+  }
+  render();
+};
+
+const v13cs = csRender;
+csRender = function () {
+  if (CS.started && CS.done && CS.phase === 'words') return v13wordsRender();
+  if (CS.started && CS.done && CS.phase === 'speak') return v13speakRender();
+  return v13cs();
+};
+
+function v13stepOf() { return STEPS.filter(function (x) { return x.n === CS.n; })[0]; }
+
+function v13wordsRender() {
+  const s = v13stepOf();
+  const cards = CS.wCards || [];
+  const head = '<div class="row-between"><button class="btn btn-sm btn-line" data-act="v6-exit">Stop</button>' +
+    '<span class="tiny bold muted">Stap ' + CS.n + ' · woorden ' + Math.min(CS.wi + 1, cards.length) + ' / ' + cards.length + '</span></div>';
+  if (!cards.length) return '<div class="stack">' + head + '<div class="card pad">Geen woorden bij dit thema.</div></div>';
+  if (CS.wi >= cards.length) {
+    return '<div class="stack">' + head + '<div class="card drill-stage">' +
+      '<div class="big-answer" style="color:var(--green)">' + CS.wOk + ' / ' + cards.length + '</div>' +
+      '<div class="small bold">De woorden van thema ' + s.book + '</div>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v13-tospeak">Verder naar spreken</button>' +
+      '</div></div>';
+  }
+  const w = cards[CS.wi];
+  return '<div class="stack">' + head +
+    '<div class="card drill-stage">' +
+      '<div class="row" style="justify-content:center;gap:6px">' + typeChip(w.a) + '<span class="chip">Thema ' + w.theme + '</span></div>' +
+      '<div class="flash" data-act="v13-flip">' +
+        '<div class="front">' + v3esc(fullWord(w)) + '</div>' +
+        (CS.wRev
+          ? '<div class="back">' + v3esc(w.en) + '</div>' + (vocabEx(w) ? '<div class="small muted" style="font-style:italic">' + v3esc(vocabEx(w)) + '</div>' : '')
+          : '<div class="tiny muted">Tik om het antwoord te zien</div>') +
+      '</div>' +
+      '<div class="row" style="justify-content:center;gap:8px">' +
+        '<button class="btn btn-line" data-act="v13-say">' + icon('volume') + ' Zeg het</button>' +
+      '</div>' +
+      (CS.wRev
+        ? '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">' +
+            '<button class="btn btn-red" data-act="v13-rate" data-ok="0">Niet geweten</button>' +
+            '<button class="btn btn-green" data-act="v13-rate" data-ok="1">' + icon('check') + ' Wist ik</button></div>'
+        : '<button class="btn btn-navy btn-block" style="margin-top:10px" data-act="v13-flip">Antwoord tonen</button>') +
+    '</div>' +
+    '<div class="card pad-sm"><div class="tiny muted">Deze vijf woorden komen uit thema ' + s.book + ' en gaan dezelfde ladder op als je andere kaarten.</div></div>' +
+  '</div>';
+}
+
+function v13speakRender() {
+  const s = v13stepOf();
+  const prompt = s.can || 'Vertel in het Nederlands wat je net geleerd hebt.';
+  return '<div class="stack">' +
+    '<div class="row-between"><button class="btn btn-sm btn-line" data-act="v6-exit">Stop</button>' +
+      '<span class="tiny bold muted">Stap ' + CS.n + ' · spreken · 30 seconden</span></div>' +
+    '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Zeg het hardop, in één keer door</div>' +
+      '<div class="big-answer" style="font-size:1.15rem;line-height:1.5">' + v3esc(prompt) + '</div>' +
+      '<div class="row" style="justify-content:center;gap:8px;margin-top:10px">' +
+        '<button class="btn btn-navy" data-act="v13-timer">' + (V13.timer ? 'Stop de klok' : 'Start de klok') + '</button>' +
+        '<button class="btn btn-line" data-act="v13-say2">' + icon('volume') + ' Hoor een voorbeeld</button>' +
+      '</div>' +
+      '<div class="big-answer" style="margin-top:8px;color:var(--delft)">' + (V13.timer ? V13.left + 's' : '30s') + '</div>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v13-speakdone">Gedaan, verder</button>' +
+    '</div>' +
+    '<div class="card pad-sm"><div class="tiny muted">Niemand luistert mee. Het gaat erom dat je het een keer hardop zegt voordat je verdergaat.</div></div>' +
+  '</div>';
+}
+
+/* ---------- de klok en de knoppen ---------- */
+const V13 = { timer: null, left: 30 };
+
+function v13startTimer() {
+  if (V13.timer) { clearInterval(V13.timer); V13.timer = null; render(); return; }
+  V13.left = 30;
+  V13.timer = setInterval(function () {
+    V13.left--;
+    if (V13.left <= 0) { clearInterval(V13.timer); V13.timer = null; V13.left = 0; }
+    if (CS.phase === 'speak') render();
+  }, 1000);
+  render();
+}
+
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.getAttribute('data-act');
+  if (act.indexOf('v13-') !== 0) return;
+  e.preventDefault();
+  const d = el.dataset;
+  if (act === 'v13-flip') { CS.wRev = true; render(); }
+  else if (act === 'v13-say') { const w = (CS.wCards || [])[CS.wi]; if (w) v4say(fullWord(w), 0.9); }
+  else if (act === 'v13-rate') {
+    const w = (CS.wCards || [])[CS.wi];
+    const ok = d.ok === '1';
+    if (w) { c3rate(w.key, ok, false); if (ok) CS.wOk++; }
+    CS.wi++; CS.wRev = false;
+    render();
+  }
+  else if (act === 'v13-tospeak') { CS.phase = 'speak'; render(); }
+  else if (act === 'v13-timer') { v13startTimer(); }
+  else if (act === 'v13-say2') { const s = v13stepOf(); if (s) v4say(s.can || '', 0.9); }
+  else if (act === 'v13-speakdone') {
+    if (V13.timer) { clearInterval(V13.timer); V13.timer = null; }
+    const v = v6ensure();
+    if (!v.speak) v.speak = {};
+    v.speak[CS.n] = { at: Date.now(), secs: 30 - V13.left };
+    markDay(); save(true);
+    CS.phase = 'done';
+    render();
+  }
+});
+
+/* ---------- B. de sessies gaan weg ---------- */
+const v13paint = paintChrome;
+paintChrome = function () {
+  v13paint();
+  const nav = document.querySelector('#navMain [data-view="sessies"]');
+  if (nav && nav.parentNode) nav.parentNode.removeChild(nav);
+  const sub = document.getElementById('brandSub');
+  if (sub) {
+    const next = v6nextStep();
+    sub.textContent = next ? 'Volgende: stap ' + next.n + ' · ' + next.nl : 'Cursus klaar';
+  }
+};
+
+const v13blocks = v3planBlocks;
+v3planBlocks = function () {
+  const p = v13blocks();
+  const blocks = (p.blocks || []).filter(function (b) { return b.view !== 'sessies' && b.id !== 'sessies'; });
+  return { mode: p.mode, blocks: blocks };
+};
+
+/* de oude sessievoortgang blijft bewaard en blijft zichtbaar */
+const v13prog = VIEW_RENDER.progress;
+VIEW_RENDER.progress = function () {
+  let html = v13prog();
+  const done = (state.sp && state.sp.done) ? Object.keys(state.sp.done).length : 0;
+  if (done && html.indexOf('v13-old') < 0) {
+    const note = '<div class="card pad-sm v13-old"><div class="tiny muted">Van de oude sessies heb je ' + done + ' stappen afgerond. Die tellen niet meer mee in de cursus, maar ze zijn bewaard: er is niets weggegooid.</div></div>';
+    html = html.replace('<div class="stack">', '<div class="stack">' + note);
+  }
+  return html;
+};
+
+/* ---------- C. het einde van de cursus ---------- */
+function v13doneCard() {
+  const c = v6counts();
+  return '<div class="card pad stack-sm v13-done" style="border-color:var(--green)">' +
+    '<div class="row-between"><div class="bold">Alle ' + STEPS.length + ' stappen zijn klaar</div><span class="chip chip-green">cursus af</span></div>' +
+    '<div class="small muted">Je grammatica staat, je woorden staan, je hebt bij elke stap gesproken. Wat er nu nog is, is het echte werk: het examen en de dingen die deze app niet kan.</div>' +
+    '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">' +
+      '<button class="btn btn-primary" data-act="go" data-view="spreken">Examen oefenen</button>' +
+      '<button class="btn btn-line" data-act="v6-tab" data-t="cando">Wat nog open is</button>' +
+    '</div></div>';
+}
+const v13cursus = VIEW_RENDER.cursus;
+VIEW_RENDER.cursus = function () {
+  let html = v13cursus();
+  if (!v6nextStep() && html.indexOf('v13-done') < 0) {
+    html = html.replace('<div class="stack">', '<div class="stack">' + v13doneCard());
+  }
+  return html;
+};
+
+/* oude links naar de sessies landen op de cursus */
+Object.assign(ROUTE_VIEW, { sessies: 'cursus', sessie: 'cursus', stap: 'cursus' });
+Object.assign(VIEW_PATH, { sessies: 'cursus', sessie: 'cursus', stap: 'cursus' });
+VIEW_RENDER.sessies = function () { return VIEW_RENDER.cursus(); };
+VIEW_RENDER.sessie = function () { return VIEW_RENDER.cursus(); };
+
+/* de knop naar de sessies op de dagpagina wordt de knop naar de cursus */
+const v13today = VIEW_RENDER.today;
+VIEW_RENDER.today = function () {
+  let html = v13today();
+  html = html.replace(/<button[^>]*data-view="sessies"[^>]*>[\s\S]*?<\/button>/,
+    '<button class="btn btn-line" data-act="go" data-view="cursus">' + icon('book') + ' De cursus</button>');
+  return html;
+};
+
+/* Onbekende of oude routes mogen nooit een leeg scherm geven. */
+const v13render = render;
+render = function () {
+  if (typeof VIEW_RENDER[view] !== 'function') view = 'today';
+  v13render();
+};
+
+/* De app tekent de eerste keer tijdens het parsen, voordat dit bestand
+   bestaat. Eén herteken van de kop en de navigatie zet het meteen goed. */
+try { render(); } catch (e) {}
 </script>
 <style id="v11look">
 /* ============================================================
@@ -11739,5 +11983,2339 @@ html[data-theme="dark"] .tab.on{background:var(--tulip);color:#fff;border-color:
 html[data-theme="dark"] .tab{border-color:transparent}
 
 </style>
+<script>
+/* ============================================================
+   v14 — DE DAG
+   ------------------------------------------------------------
+   Voor een dag van drie of vier uur: één knop die zegt wat nu
+   komt, een rij blokken die elkaar opvolgen zonder terug naar
+   een menu, en oefenstof die niet opraakt.
+
+   Alles wat er al was blijft werken. Deze laag zet alleen een
+   nieuwe route om de bestaande onderdelen heen: woorden, zinnen,
+   de cursusstap, lezen, schrijven, spreken, werk, werkwoorden,
+   klanken en luisteren.
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__v14) return;
+  window.__v14 = true;
+
+  const LADDER = [1, 3, 7, 16, 35];
+  const V14 = { phase: 'idle', i: 0, t0: 0, b: null, last: null };
+
+  /* ---------- kleine helpers ---------- */
+  const E = s => v3esc(s);
+  const DAYMS = 86400000;
+  function addDays(n) { n = Number(n); if (!isFinite(n) || n <= 0) n = 1; return Date.now() + n * DAYMS; }
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+  function rng(seed) { let x = (seed || 1) % 2147483647; if (x <= 0) x += 2147483646; return function () { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; }; }
+  function shuffled(arr, seed) { const a = arr.slice(); const r = rng(seed); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function lev(a, b) {
+    a = String(a); b = String(b);
+    if (a === b) return 0;
+    if (!a.length) return b.length; if (!b.length) return a.length;
+    let prev = new Array(b.length + 1);
+    for (let j = 0; j <= b.length; j++) prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function alike(a, b) {
+    const x = v3norm(a), y = v3norm(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    const d = lev(x, y);
+    return d <= Math.max(1, Math.floor(Math.max(x.length, y.length) / 12));
+  }
+  function exOf(w) { const t = String((typeof vocabEx === 'function' ? vocabEx(w) : w.ex) || '').trim(); return t.length > 7 ? t : ''; }
+  function stepByN(n) { return STEPS.filter(s => Number(s.n) === Number(n))[0] || null; }
+
+  /* ---------- state ---------- */
+  function ensure() {
+    const s = state;
+    if (!s.v14 || typeof s.v14 !== 'object' || Array.isArray(s.v14)) s.v14 = {};
+    const v = s.v14;
+    if (typeof v.budget !== 'number' || !isFinite(v.budget) || v.budget < 15) v.budget = 180;
+    if (typeof v.day !== 'string') v.day = '';
+    if (!Array.isArray(v.blocks)) v.blocks = [];
+    if (typeof v.mins !== 'number') v.mins = 0;
+    if (!v.gitem || typeof v.gitem !== 'object' || Array.isArray(v.gitem)) v.gitem = {};
+    if (!v.sent || typeof v.sent !== 'object' || Array.isArray(v.sent)) v.sent = {};
+    if (!v.speak || typeof v.speak !== 'object' || Array.isArray(v.speak)) v.speak = {};
+    if (!v.klank || typeof v.klank !== 'object' || Array.isArray(v.klank)) v.klank = {};
+    if (typeof v.stepsToday !== 'number') v.stepsToday = 0;
+    if (typeof v.newDone !== 'number') v.newDone = 0;
+    if (typeof v.rounds !== 'number') v.rounds = 0;
+    if (typeof v.builtFor !== 'number') v.builtFor = 0;
+    if (typeof v.reviewed !== 'number') v.reviewed = 0;
+    if (typeof v.sentToday !== 'number') v.sentToday = 0;
+    if (!('now' in v)) v.now = null;
+    try { if (typeof V3 === 'object') V3.newCap = clamp(Math.round(v.budget / 3), 12, 90); } catch (e) {}
+    return v;
+  }
+  /* Een studiedag is niet de kalenderdag: een plan dat nog niet af is blijft
+     staan tot het af is. Een nieuw plan komt er pas als de dag om is en het
+     oude plan klaar is, of als hij zelf een ander doel kiest. */
+  function resetDay() { ensure(); }
+
+  /* ---------- stap- en grammaticaregisters ---------- */
+  function doneStep(n) { const v = v6ensure(); return !!(v.step[n] && v.step[n].done); }
+  function doneSteps() { return STEPS.filter(s => doneStep(s.n)).length; }
+  function nextSteps(want) {
+    const out = [];
+    for (let i = 0; i < STEPS.length && out.length < want; i++) if (!doneStep(STEPS[i].n)) out.push(STEPS[i]);
+    return out;
+  }
+  function gidOf(n, i) { return 's' + n + ':' + i; }
+  function gget(id) { const v = ensure(); return v.gitem[id] || null; }
+  function grate(id, ok) {
+    const v = ensure();
+    const r = v.gitem[id] || { box: 0, due: 0, right: 0, wrong: 0 };
+    if (ok) { r.box = Math.min(5, (r.box || 0) + 1); r.right = (r.right || 0) + 1; }
+    else { r.box = 0; r.wrong = (r.wrong || 0) + 1; }
+    r.due = addDays(LADDER[Math.min(r.box, LADDER.length - 1)]);
+    r.seen = Date.now();
+    v.gitem[id] = r;
+    save(true);
+  }
+  function gdue() {
+    const v = ensure(); const t = Date.now(); const out = [];
+    STEPS.forEach(s => s.items.forEach((it, i) => {
+      const r = v.gitem[gidOf(s.n, i)];
+      if (r && r.due <= t) out.push({ id: gidOf(s.n, i), n: s.n, i: i, it: it, lvl: s.lvl, title: s.nl });
+    }));
+    OEFEN.forEach(o => {
+      const r = v.gitem['o:' + o.id];
+      if (r && r.due <= t && o.k !== 'order') out.push({ id: 'o:' + o.id, oef: o });
+    });
+    return out.sort((a, b) => (gget(a.id).due || 0) - (gget(b.id).due || 0));
+  }
+
+  /* ---------- zinnenregister ---------- */
+  function sget(k) { const v = ensure(); return v.sent[k] || null; }
+  function srate(k, ok) {
+    const v = ensure();
+    const r = v.sent[k] || { box: 0, due: 0, right: 0, wrong: 0 };
+    if (ok) { r.box = Math.min(5, (r.box || 0) + 1); r.right = (r.right || 0) + 1; }
+    else { r.box = 0; r.wrong = (r.wrong || 0) + 1; }
+    r.due = addDays(LADDER[Math.min(r.box, LADDER.length - 1)]);
+    r.seen = Date.now();
+    v.sentToday = (v.sentToday || 0) + 1;
+    v.sent[k] = r;
+    save(true);
+  }
+  function clozeOf(w, text) {
+    const base = String(w.n || '').replace(/^(de|het|een) /, '');
+    if (!base) return null;
+    const re = new RegExp('(^|[^A-Za-zÀ-ÿ])(' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[A-Za-zÀ-ÿ]*)', 'i');
+    const m = String(text || '').match(re);
+    if (!m) return null;
+    return { text: text.replace(m[0], m[1] + '____'), answer: m[2] };
+  }
+
+  /* ---------- de dag ---------- */
+  const BLOCK = {
+    review: { t: 'Woorden herhalen', s: 'wat bijna wegzakte, komt terug' },
+    new: { t: 'Nieuwe woorden', s: 'met geluid en een voorbeeldzin' },
+    step: { t: 'Cursus', s: 'regel, oefening, woorden, spreken' },
+    gram: { t: 'Grammatica herhalen', s: 'zinnen van eerdere stappen' },
+    sent: { t: 'Zinnen', s: 'horen, ordenen, invullen' },
+    read: { t: 'Lezen', s: 'een tekst met drie vragen' },
+    listen: { t: 'Luisteren', s: 'dezelfde tekst, nu met je oren' },
+    speak: { t: 'Spreken', s: 'dertig seconden hardop' },
+    write: { t: 'Schrijven', s: 'een korte tekst over je werk' },
+    werk: { t: 'Werkzinnen', s: 'voor je shift' },
+    verbs: { t: 'Werkwoorden', s: 'onregelmatige vormen' },
+    klank: { t: 'Klanken', s: 'horen en zelf zeggen' }
+  };
+  function blockName(b) {
+    const m = BLOCK[b.kind] || { t: b.kind, s: '' };
+    if (b.kind === 'step') { const st = stepByN(b.n); return { t: 'Cursus stap ' + b.n, s: st ? st.nl : 'volgende stap' }; }
+    return m;
+  }
+  function minutesOf(list) { return list.reduce((a, b) => a + (Number(b.mins) || 0), 0); }
+
+  function compose(budget) {
+    const v = ensure();
+    const dueW = c3dueKeys().length;
+    const newAvail = newWords().length;
+    const v6 = v6ensure();
+    const gd = gdue().length;
+    const textsLeft = TEXTS.filter(t => !(v6.read[t.n] && v6.read[t.n].done)).length;
+    const writeLeft = WRITE.filter(w => !(v6.write[w.n] && v6.write[w.n].done)).length;
+    const werkLeft = WERK.filter(p => !state.werk[p.id]).length;
+    const verbsLeft = IRREGULAR_VERBS.filter(x => !state.verbsDone[x.id]).length;
+    const dayN = Math.floor(Date.now() / DAYMS);
+
+    const wantSteps = budget >= 240 ? 3 : (budget >= 150 ? 2 : 1);
+    const stepLeftToday = Math.max(0, wantSteps - v.stepsToday);
+    const steps = nextSteps(stepLeftToday);
+
+    const lists = {};
+    const push = (kind, mins, extra) => {
+      const o = { kind: kind, mins: mins };
+      if (extra) Object.assign(o, extra);
+      (lists[kind] = lists[kind] || []).push(o);
+    };
+
+    /* herhalen eerst: het kost het minst en houdt het meest vast */
+    const revMin = Math.round(budget * 0.5);
+    const revN = Math.min(Math.ceil(dueW / 20), Math.floor(revMin / 10));
+    for (let i = 0; i < revN; i++) push('review', 10);
+
+    /* nieuwe woorden: wat er na de herhaling nog over is */
+    const allow = clamp(Math.round(budget / 3), 12, 90);
+    const newTarget = Math.min(allow, Math.max(8, Math.round((budget - revN * 10) / 3.5)));
+    const newN = Math.min(Math.ceil(newTarget / 16), 6);
+    const perNew = newN ? Math.ceil(newTarget / newN) : 0;
+    for (let i = 0; i < newN; i++) push('new', 12, { size: perNew });
+
+    steps.forEach(s => push('step', 12, { n: s.n }));
+    if (gd) push('gram', 10);
+    else if (doneSteps()) push('gram', 8);
+
+    const sentN = Math.max(1, Math.round(budget * 0.15 / 10));
+    for (let i = 0; i < sentN; i++) push('sent', 10);
+
+    if (textsLeft) push('read', 10);
+    if (writeLeft && (dayN % 2 === 0 || writeLeft > 6)) push('write', 12);
+    push('listen', 10);
+    push('speak', 8);
+    if (werkLeft) push('werk', 8);
+    if (verbsLeft) push('verbs', 6);
+    if (dayN % 3 === 0) push('klank', 5);
+
+    /* door elkaar, zodat geen twee blokken van dezelfde soort achter elkaar staan.
+       Herhalen krijgt voorrang: die blokken worden om de paar andere blokken gezet. */
+    const pattern = ['new', 'step', 'sent', 'step', 'new', 'read', 'sent', 'listen', 'speak', 'werk', 'sent', 'gram', 'new', 'write', 'verbs', 'klank', 'sent', 'new', 'sent', 'read', 'sent'];
+    const revList = lists.review || [];
+    lists.review = [];
+    const others = [];
+    const restBudget = Math.max(24, budget - revList.length * 10);
+    let total2 = 0, guard2 = 0;
+    while (total2 < restBudget && guard2 < 200) {
+      guard2++;
+      let added = false;
+      for (let i = 0; i < pattern.length; i++) {
+        const k = pattern[i];
+        if (lists[k] && lists[k].length) { const b = lists[k].shift(); others.push(b); total2 += b.mins; added = true; if (total2 >= restBudget) break; }
+      }
+      if (!added) break;
+    }
+    const out2 = [];
+    const gap = Math.max(1, Math.ceil(others.length / Math.max(1, revList.length)));
+    let r = 0;
+    others.forEach(function (b, i) {
+      if (i % gap === 0 && r < revList.length) out2.push(revList[r++]);
+      out2.push(b);
+    });
+    while (r < revList.length) out2.push(revList[r++]);
+    let total3 = 0;
+    out2.forEach(b => { total3 += b.mins; });
+    /* niet te ver over het doel heen */
+    while (out2.length > 3 && total3 > budget && out2[out2.length - 1].kind !== 'step') {
+      total3 -= out2.pop().mins;
+    }
+    if (total3 < budget - 8 && out2.length < 30) { out2.push({ kind: 'sent', mins: 10 }); }
+    out2.forEach((b, i) => { b.id = b.kind + '-' + (i + 1); b.done = false; });
+    return out2;
+  }
+
+  function plan(force) {
+    const v = ensure();
+    const d = today();
+    const allDone = v.blocks.length > 0 && v.blocks.every(b => b.done);
+    const newDay = v.day !== d;
+    const need = force || !v.blocks.length || v.builtFor !== v.budget || (newDay && allDone);
+    if (need) {
+      const old = v.blocks || [];
+      const doneByKind = {};
+      old.forEach(b => { if (b.done) doneByKind[b.kind] = (doneByKind[b.kind] || 0) + 1; });
+      const fresh = compose(v.budget);
+      if (!newDay) {
+        fresh.forEach(b => {
+          if (doneByKind[b.kind] > 0) { b.done = true; b.at = Date.now(); doneByKind[b.kind]--; }
+        });
+      }
+      v.blocks = fresh;
+      v.builtFor = v.budget;
+      if (newDay) { v.stepsToday = 0; v.newDone = 0; v.reviewed = 0; v.sentToday = 0; v.rounds = 0; }
+      v.day = d;
+      v.mins = minutesOf(fresh.filter(x => x.done));
+      v.now = null;
+      save(true);
+    }
+    return v.blocks;
+  }
+
+  /* ---------- de dag starten en doorlopen ---------- */
+  function startAt(i) {
+    const blocks = plan();
+    if (!(i >= 0)) i = nextOpen();
+    const b = blocks[i];
+    if (!b) { V14.phase = blocks.some(x => !x.done) ? 'between' : 'done'; render(); return; }
+    const v = ensure();
+    V14.i = i; V14.phase = 'block'; V14.t0 = Date.now();
+    if (v.now && v.now.i === i && v.now.day === v.day && v.now.snap && v.now.snap.kind === b.kind) {
+      V14.b = restoreBlock(b, v.now.snap);
+      if (V14.b) v.now.parked = false;
+    }
+    if (!V14.b) {
+      if (b.done) b.done = false;
+      V14.b = initBlock(b);
+      if (V14.b === null) { finishBlock(); return; }
+      touchNow();
+    }
+    if (view !== 'dag') { navTo('dag'); }
+    else { render(); window.scrollTo(0, 0); }
+  }
+  function finishBlock() {
+    const v = ensure();
+    const blocks = plan();
+    const b = blocks[V14.i];
+    if (b && !b.done) {
+      b.done = true; b.at = Date.now();
+      b.spent = Math.max(1, Math.round((Date.now() - (V14.t0 || Date.now())) / 60000));
+      v.mins = minutesOf(blocks.filter(x => x.done));
+      markDay(); save(true);
+    }
+    V14.last = { kind: b ? b.kind : '', mins: b ? b.mins : 0, title: b ? blockName(b).t : '', sum: (V14.b && V14.b.sum) || '' };
+    v.now = null;
+    save(true);
+    V14.b = null;
+    V14.phase = blocks.some(x => !x.done) ? 'between' : 'done';
+    render();
+    window.scrollTo(0, 0);
+  }
+  function nextOpen() {
+    const blocks = plan();
+    for (let i = 0; i < blocks.length; i++) if (!blocks[i].done) return i;
+    return -1;
+  }
+
+  /* ---------- opbouw van elk blok ---------- */
+  function initBlock(b) {
+    switch (b.kind) {
+      case 'review': case 'new': return initWords(b);
+      case 'sent': return initSent(b);
+      case 'step': return initStep(b);
+      case 'gram': return initGram(b);
+      case 'read': case 'listen': return initRead(b);
+      case 'write': return initWrite(b);
+      case 'speak': return initSpeak(b);
+      case 'werk': return initWerk(b);
+      case 'verbs': return initVerbs(b);
+      case 'klank': return initKlank(b);
+    }
+    return null;
+  }
+
+  /* ============================================================
+     WAAR HIJ GEBLEVEN IS
+     Elke kaart, elke zin en elke fase wordt bewaard zodra hij
+     verandert. Sluit hij de app, dan opent hij op dezelfde kaart.
+     ============================================================ */
+  function snapBlock(b) {
+    const o = {};
+    ['kind', 'i', 'res', 'typed', 'picked', 'right', 'wrong', 'stage', 'phase', 'wi', 'wRev', 'wOk',
+      'left', 'show', 'known', 'revealed', 'played', 'pendingOk', 'n', 'sum', 'pass', 'hide'].forEach(function (k) {
+        if (b[k] !== undefined) o[k] = b[k];
+      });
+    if (b.kind === 'review' || b.kind === 'new') o.q = (b.q || []).slice();
+    else if (b.kind === 'sent' || b.kind === 'gram' || b.kind === 'speak') o.q = b.q || [];
+    else if (b.kind === 'werk') o.q = (b.q || []).map(function (p) { return p.id; });
+    else if (b.kind === 'verbs') o.q = (b.q || []).map(function (v) { return v.id; });
+    else if (b.kind === 'klank') o.k = b.k ? b.k.id : '';
+    if (b.kind === 'step') o.cards = (b.cards || []).map(function (w) { return w.key; });
+    return o;
+  }
+  function restoreBlock(blk, snap) {
+    if (!snap) return null;
+    let b = null;
+    try { b = initBlock(blk); } catch (e) { b = null; }
+    if (!b) return null;
+    if (snap.q) {
+      if (b.kind === 'review' || b.kind === 'new') b.q = snap.q.filter(function (k) { return !!wordByKey(k); });
+      else if (b.kind === 'sent' || b.kind === 'gram' || b.kind === 'speak') b.q = snap.q.slice();
+      else if (b.kind === 'werk') b.q = snap.q.map(function (id) { return WERK.filter(function (p) { return p.id === id; })[0]; }).filter(Boolean);
+      else if (b.kind === 'verbs') b.q = snap.q.map(function (id) { return verbById(id); }).filter(Boolean);
+    }
+    if (b.kind === 'step' && snap.cards) b.cards = snap.cards.map(function (k) { return wordByKey(k); }).filter(Boolean);
+    if (b.kind === 'klank' && snap.k) {
+      const k = KLANKEN.filter(function (x) { return x.id === snap.k; })[0];
+      if (k) b.k = k;
+    }
+    ['i', 'res', 'typed', 'picked', 'right', 'wrong', 'stage', 'phase', 'wi', 'wRev', 'wOk',
+      'left', 'show', 'known', 'revealed', 'played', 'pendingOk', 'n', 'sum', 'pass', 'hide'].forEach(function (k) {
+        if (snap[k] !== undefined) b[k] = snap[k];
+      });
+    b.timer = null;
+    if (b.q) {
+      if (!b.q.length) return null;
+      if (!(b.i >= 0)) b.i = 0;
+      if (b.i >= b.q.length) b.i = b.q.length - 1;
+    }
+    return b;
+  }
+  function touchNow() {
+    const v = ensure();
+    if (V14.phase !== 'block' || !V14.b) return;
+    const snap = snapBlock(V14.b);
+    let same = false;
+    if (v.now && v.now.i === V14.i && v.now.day === v.day) {
+      try { same = JSON.stringify(v.now.snap) === JSON.stringify(snap); } catch (e) { same = false; }
+    }
+    if (same) return;
+    v.now = { day: v.day, i: V14.i, at: Date.now(), snap: snap, parked: false };
+    saveSoon();
+  }
+  function resumeNow() {
+    const v = ensure();
+    if (!v.now) return false;
+    const blocks = plan();
+    const blk = blocks[v.now.i];
+    if (!blk || blk.done || !v.now.snap || v.now.snap.kind !== blk.kind) { v.now = null; save(true); return false; }
+    V14.i = v.now.i; V14.phase = 'block'; V14.t0 = Date.now();
+    V14.b = restoreBlock(blk, v.now.snap);
+    if (!V14.b) { V14.phase = 'idle'; v.now = null; save(true); return false; }
+    return true;
+  }
+  function nowBlock() {
+    const v = ensure();
+    if (!v.now || v.now.day !== v.day) return null;
+    const blocks = v.blocks || [];
+    const b = blocks[v.now.i];
+    if (!b || b.done) return null;
+    return { i: v.now.i, b: b, label: nowLabel(v.now.snap) };
+  }
+  function nowLabel(snap) {
+    if (!snap) return '';
+    const n = (snap.q && snap.q.length) || (snap.cards && snap.cards.length) || 0;
+    const i = snap.i || 0;
+    const k = snap.kind;
+    if (k === 'review' || k === 'new') return 'kaart ' + Math.min(i + 1, n) + ' van ' + n;
+    if (k === 'sent' || k === 'gram') return 'zin ' + Math.min(i + 1, n) + ' van ' + n;
+    if (k === 'step') {
+      if (snap.phase === 'words') return 'woorden ' + Math.min((snap.wi || 0) + 1, (snap.cards || []).length) + ' van ' + (snap.cards || []).length;
+      if (snap.phase === 'speak') return 'spreken';
+      return 'oefening ' + Math.min(i + 1, 6) + ' van 6';
+    }
+    if (k === 'read' || k === 'listen') return 'vraag ' + Math.min(i + 1, 3) + ' van 3';
+    if (k === 'werk') return 'werkzin ' + Math.min(i + 1, n) + ' van ' + n;
+    if (k === 'verbs') return 'werkwoord ' + Math.min(i + 1, n) + ' van ' + n;
+    if (k === 'speak') return 'scenario ' + Math.min(i + 1, n) + ' van ' + n;
+    if (k === 'write') return 'schrijven';
+    if (k === 'klank') return 'klanken';
+    return '';
+  }
+
+  /* ============================================================
+     WOORDEN — herhalen en nieuwe kaarten
+     ============================================================ */
+  function initWords(b) {
+    const v = ensure();
+    let keys = [];
+    if (b.kind === 'review') {
+      keys = c3dueKeys().slice(0, 20);
+    } else {
+      const left = Math.max(0, newAllowance() - v.newDone);
+      keys = newWords().slice(0, Math.min(b.size || 16, left)).map(w => w.key);
+    }
+    const st = { kind: b.kind, q: keys, i: 0, revealed: false, typed: '', res: null, right: 0, wrong: 0, stage: 0 };
+    st.stage = stageOf(keys[0]);
+    return st;
+  }
+  function stageOf(key) {
+    const w = key ? wordByKey(key) : null;
+    if (!w) return 0;
+    const r = c3get(w.key);
+    return r ? (r.stage || 0) : 0;
+  }
+  function newAllowance() {
+    const v = ensure();
+    return clamp(Math.round(v.budget / 3), 12, 90);
+  }
+  function wordsBody(b) {
+    if (!b.q.length) {
+      return '<div class="card pad stack-sm"><div class="bold">Nu even niets te herhalen</div>' +
+        '<div class="small muted">Alles wat klaarstond is gedaan. Je gaat door met het volgende blok.</div>' +
+        '<button class="btn btn-primary btn-block" data-act="v14-finish">Verder</button></div>';
+    }
+    const w = wordByKey(b.q[b.i]);
+    if (!w) { b.i++; b.stage = stageOf(b.q[b.i]); return wordsBody(b); }
+    const st = b.stage || 0;
+    const rec = c3get(w.key);
+    const step = rec ? (rec.step || 0) : 0;
+    const head = '<div class="row-between"><span class="tiny bold muted">Kaart ' + Math.min(b.i + 1, b.q.length) + ' / ' + b.q.length +
+      ' · ' + b.right + ' goed · ' + b.wrong + ' fout</span><span class="chip">' + (rec ? 'stap ' + step + '/5' : 'nieuw') + '</span></div>' +
+      bar(v3pct(b.i, b.q.length));
+    const chips = '<div class="row" style="gap:6px;margin:2px 0 6px;flex-wrap:wrap">' +
+      '<span class="chip chip-tulip">' + c3stageName(st) + '</span>' +
+      (w.theme ? '<span class="chip">thema ' + w.theme + '</span>' : '') +
+      (state.hard[w.key] ? '<span class="chip" style="background:#FEF2F2;color:#B91C1C">moeilijk</span>' : '') + '</div>';
+    const nextBtn = '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-next">' +
+      (b.i + 1 >= b.q.length ? 'Klaar met deze kaarten' : 'Volgende kaart') + '</button>';
+
+    if (st === 0) {
+      return head + chips + '<div class="card drill-stage">' +
+        '<div class="big-answer">' + E(fullWord(w)) + '</div>' +
+        '<div class="row" style="justify-content:center;gap:8px">' +
+          '<button class="btn btn-sm btn-line" data-act="v14-say" data-k="' + E(w.key) + '">' + icon('volume') + ' Hoor het</button></div>' +
+        (b.revealed
+          ? '<div class="small" style="font-weight:700;margin-top:8px">' + E(w.en) + '</div>' +
+            (w.ar ? '<div class="arb tiny muted">' + E(w.ar) + '</div>' : '') +
+            (exOf(w) ? '<div class="tiny muted" style="margin-top:4px">' + E(exOf(w)) + '</div>' : '') +
+            (b.res
+              ? '<div class="tiny muted" style="margin-top:10px">' + (b.res === 'ok' ? 'Goed. Deze kaart komt later terug.' : 'Deze kaart komt morgen terug.') + '</div>' + nextBtn
+              : '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+                '<button class="btn btn-red" data-act="v14-rate" data-ok="0">Niet geweten</button>' +
+                '<button class="btn btn-green" data-act="v14-rate" data-ok="1">' + icon('check') + ' Wist ik</button></div>')
+          : '<button class="btn btn-navy btn-block" style="margin-top:10px" data-act="v14-reveal">Toon de betekenis</button>') +
+        '</div>';
+    }
+    if (st === 1) {
+      const hint = (w.a === 'de' || w.a === 'het') ? 'zeg het met het lidwoord (' + w.a + ')' : (w.a === 'verb' ? 'zeg het hele werkwoord' : '');
+      return head + chips + '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">Zeg het in het Nederlands</div>' +
+        '<div class="big-answer" style="font-size:1.35rem">' + E(w.en) + '</div>' +
+        (hint ? '<div class="tiny muted">' + E(hint) + '</div>' : '') +
+        '<input type="text" value="' + E(b.typed) + '" data-act="v14-typed" placeholder="typ het hier" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px"' + (b.res ? ' disabled' : '') + '>' +
+        '<div class="row" style="justify-content:center;gap:8px;margin-top:8px">' +
+          '<button class="btn btn-sm btn-line" data-act="v14-say" data-k="' + E(w.key) + '">' + icon('volume') + ' Hoor het</button>' +
+          (b.res ? '' : '<button class="btn btn-sm btn-primary" data-act="v14-check">Controleer</button>') +
+        '</div>' +
+        (b.res
+          ? '<div class="small" style="font-weight:700;margin-top:10px;color:' + (b.res === 'ok' ? 'var(--green)' : 'var(--tulip)') + '">' +
+              (b.res === 'ok' ? 'Goed' : 'Het is: ' + E(fullWord(w))) + '</div>' +
+            '<div class="tiny muted">' + E(w.en) + '</div>' + nextBtn
+          : '<div class="tiny muted" style="margin-top:8px">Typ het, of zeg het hardop en controleer daarna jezelf.</div>') +
+        '</div>';
+    }
+    const cl = c3cloze(w);
+    if (!cl) {
+      return head + chips + '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">Zeg het in het Nederlands</div>' +
+        '<div class="big-answer" style="font-size:1.2rem">' + E(w.en) + '</div>' +
+        '<button class="btn btn-sm btn-line" style="margin-top:8px" data-act="v14-say" data-k="' + E(w.key) + '">' + icon('volume') + ' Hoor het</button>' +
+        (b.res ? nextBtn
+          : '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+            '<button class="btn btn-red" data-act="v14-rate" data-ok="0">Nog niet</button>' +
+            '<button class="btn btn-green" data-act="v14-rate" data-ok="1">' + icon('check') + ' Goed</button></div>') +
+        '</div>';
+    }
+    return head + chips + '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Vul het woord in de zin</div>' +
+      '<div class="big-answer" style="font-size:1.1rem;line-height:1.5">' + E(cl.text) + '</div>' +
+      '<input type="text" value="' + E(b.typed) + '" data-act="v14-typed" placeholder="het ontbrekende woord" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px"' + (b.res ? ' disabled' : '') + '>' +
+      '<div class="row" style="justify-content:center;gap:8px;margin-top:8px">' +
+        '<button class="btn btn-sm btn-line" data-act="v14-say" data-k="' + E(w.key) + '">' + icon('volume') + ' Hoor de zin</button>' +
+        (b.res ? '' : '<button class="btn btn-sm btn-primary" data-act="v14-check">Controleer</button>') +
+      '</div>' +
+      (b.res
+        ? '<div class="small" style="font-weight:700;margin-top:10px;color:' + (b.res === 'ok' ? 'var(--green)' : 'var(--tulip)') + '">' +
+            (b.res === 'ok' ? 'Goed' : 'Het woord is: ' + E(cl.answer)) + '</div>' +
+          '<div class="tiny muted">' + E(exOf(w)) + '</div>' + nextBtn
+        : '') +
+      '</div>';
+  }
+  function wordSay(w) {
+    if (!w) return;
+    const st = (c3get(w.key) || {}).stage || 0;
+    const cl = c3cloze(w);
+    speak(st === 2 && cl ? (exOf(w) || fullWord(w)) : fullWord(w));
+  }
+  function wordRate(ok) {
+    const b = V14.b; if (!b || b.res) return;
+    const w = wordByKey(b.q[b.i]); if (!w) return;
+    const v = ensure();
+    if (!state.vocab[w.key]) v.newDone = (v.newDone || 0) + 1;
+    c3rate(w.key, ok, false);
+    if (b.kind === 'review') v.reviewed = (v.reviewed || 0) + 1;
+    b.res = ok ? 'ok' : 'no';
+    if (ok) b.right++; else b.wrong++;
+    b.sum = b.right + ' van ' + (b.right + b.wrong) + ' goed';
+    render();
+  }
+  function wordNext() {
+    const b = V14.b; if (!b) return;
+    b.i++; b.revealed = false; b.typed = ''; b.res = null;
+    b.stage = stageOf(b.q[b.i]);
+    if (b.i >= b.q.length) { finishBlock(); return; }
+    render();
+  }
+
+  /* ============================================================
+     ZINNEN — horen, ordenen, invullen (uit je eigen woorden)
+     ============================================================ */
+  function sentItem(w, type, seed) {
+    const text = exOf(w);
+    if (type === 'order') {
+      const tokens = text.replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean);
+      return { key: w.key, w: w, type: 'order', text: text, answer: tokens.join(' '), tokens: shuffled(tokens, seed) };
+    }
+    if (type === 'cloze') {
+      const cl = clozeOf(w, text);
+      if (cl) return { key: w.key, w: w, type: 'cloze', text: cl.text, answer: cl.answer, full: text };
+    }
+    return { key: w.key, w: w, type: 'dict', text: text, answer: text.replace(/[.!?]+$/, '') };
+  }
+  function sentQueue(n) {
+    const v = ensure(); const t = Date.now(); const out = []; const used = {};
+    const next = v6nextStep();
+    const theme = next ? next.book : (state.lastThema || 1);
+    words().forEach(w => {
+      if (out.length >= n || used[w.key]) return;
+      const r = v.sent[w.key];
+      if (r && r.due <= t && exOf(w)) { out.push(w); used[w.key] = 1; }
+    });
+    words().forEach(w => {
+      if (out.length >= n || used[w.key]) return;
+      if (!v.sent[w.key] && c3get(w.key) && exOf(w)) { out.push(w); used[w.key] = 1; }
+    });
+    words().forEach(w => {
+      if (out.length >= n || used[w.key]) return;
+      if (w.theme === theme && exOf(w)) { out.push(w); used[w.key] = 1; }
+    });
+    words().forEach(w => {
+      if (out.length >= n || used[w.key]) return;
+      if (exOf(w)) { out.push(w); used[w.key] = 1; }
+    });
+    const seed = Math.floor(Date.now() / 1000) % 99991;
+    return out.slice(0, n).map((w, i) => {
+      const r = sget(w.key);
+      const box = r ? (r.box || 0) : -1;
+      const type = box < 0 ? 'order' : (box <= 1 ? 'cloze' : 'dict');
+      return sentItem(w, type, seed + i);
+    });
+  }
+  function initSent(b) {
+    return { kind: 'sent', q: sentQueue(10), i: 0, res: null, typed: '', picked: [], right: 0, wrong: 0, played: false };
+  }
+  function sentBody(b) {
+    if (!b.q.length) {
+      return '<div class="card pad stack-sm"><div class="bold">Geen zinnen klaar</div><div class="small muted">Ga door met het volgende blok.</div>' +
+        '<button class="btn btn-primary btn-block" data-act="v14-finish">Verder</button></div>';
+    }
+    const it = b.q[b.i];
+    const head = '<div class="row-between"><span class="tiny bold muted">Zin ' + (b.i + 1) + ' / ' + b.q.length +
+      ' · ' + b.right + ' goed · ' + b.wrong + ' fout</span><span class="chip">' +
+      (it.type === 'dict' ? 'horen' : it.type === 'order' ? 'ordenen' : 'invullen') + '</span></div>' + bar(v3pct(b.i, b.q.length));
+    if (it.type === 'order') {
+      const left = it.tokens.map((t, i) => i).filter(i => !b.picked.includes(i));
+      return head + '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">Zet de woorden in de goede volgorde</div>' +
+        '<div class="v14-answer">' +
+          (b.picked.length
+            ? b.picked.map((i, k) => '<button class="btn btn-sm btn-navy" data-act="v14-unpick" data-i="' + k + '">' + E(it.tokens[i]) + '</button>').join('')
+            : '<span class="tiny muted">Tik hieronder de woorden aan in de goede volgorde.</span>') +
+        '</div>' +
+        (b.res
+          ? '<div class="small" style="font-weight:700;margin-top:10px;color:' + (b.res === 'ok' ? 'var(--green)' : 'var(--tulip)') + '">' + (b.res === 'ok' ? 'Goed' : 'Zo is het: ' + E(it.text)) + '</div>' +
+            '<div class="tiny muted">' + E(it.w.en) + (it.w.ar ? ' · ' + E(it.w.ar) : '') + '</div>' +
+            '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-next">Volgende</button>'
+          : '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">' +
+            left.map(i => '<button class="btn btn-sm btn-line" data-act="v14-spick" data-i="' + i + '">' + E(it.tokens[i]) + '</button>').join('') +
+            '</div>' +
+            (b.picked.length === it.tokens.length ? '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-scheck">Controleer</button>' : '')) +
+        '</div>';
+    }
+    if (it.type === 'cloze') {
+      return head + '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">Vul het ontbrekende woord in</div>' +
+        '<div class="big-answer" style="font-size:1.1rem;line-height:1.5">' + E(it.text) + '</div>' +
+        '<input type="text" value="' + E(b.typed) + '" data-act="v14-typed" placeholder="het woord" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px"' + (b.res ? ' disabled' : '') + '>' +
+        '<div class="row" style="justify-content:center;gap:8px;margin-top:8px">' +
+          '<button class="btn btn-sm btn-line" data-act="v14-say2">' + icon('volume') + ' Hoor de zin</button>' +
+          (b.res ? '' : '<button class="btn btn-sm btn-primary" data-act="v14-scheck">Controleer</button>') +
+        '</div>' +
+        (b.res ? '<div class="small" style="font-weight:700;margin-top:10px;color:' + (b.res === 'ok' ? 'var(--green)' : 'var(--tulip)') + '">' +
+            (b.res === 'ok' ? 'Goed' : 'Het woord is: ' + E(it.answer)) + '</div>' +
+          '<div class="tiny muted">' + E(it.full || '') + '</div>' +
+          '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-next">Volgende</button>' : '') +
+        '</div>';
+    }
+    return head + '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Schrijf op wat je hoort</div>' +
+      '<div class="row" style="justify-content:center;gap:8px;margin-top:4px">' +
+        '<button class="btn btn-navy" data-act="v14-say2">' + icon('volume') + ' Hoor de zin</button>' +
+        '<button class="btn btn-line" data-act="v14-slow">Nog eens, langzaam</button>' +
+      '</div>' +
+      '<input type="text" value="' + E(b.typed) + '" data-act="v14-typed" placeholder="typ de hele zin" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:10px"' + (b.res ? ' disabled' : '') + '>' +
+      (b.res ? '<div class="small" style="font-weight:700;margin-top:10px;color:' + (b.res === 'ok' ? 'var(--green)' : 'var(--tulip)') + '">' +
+          (b.res === 'ok' ? 'Goed' : 'Zo is het: ' + E(it.text)) + '</div>' +
+        '<div class="tiny muted">' + E(it.w.en) + (it.w.ar ? ' · ' + E(it.w.ar) : '') + '</div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-next">Volgende</button>'
+        : '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-scheck">Controleer</button>' +
+          '<button class="btn btn-sm btn-line btn-block" style="margin-top:6px" data-act="v14-show">Geen stem? Toon de zin</button>') +
+      '</div>';
+  }
+  function sentCheck() {
+    const b = V14.b; if (!b || b.res) return;
+    const it = b.q[b.i];
+    let ok = false;
+    if (it.type === 'order') ok = v3norm(b.picked.map(i => it.tokens[i]).join(' ')) === v3norm(it.answer);
+    else ok = alike(b.typed, it.answer);
+    b.res = ok ? 'ok' : 'no';
+    if (ok) b.right++; else b.wrong++;
+    b.sum = b.right + ' van ' + (b.right + b.wrong) + ' goed';
+    srate(it.key, ok);
+    render();
+  }
+
+  /* ============================================================
+     CURSUSSTAP — regel, zes oefeningen, vijf woorden, spreken
+     ============================================================ */
+  function initStep(b) {
+    const s = stepByN(b.n);
+    if (!s) return null;
+    return { kind: 'step', n: b.n, phase: 'items', i: 0, res: null, picked: '', typed: '',
+      right: 0, wrong: 0, cards: (typeof v13words === 'function' ? v13words(s) : []), wi: 0, wRev: false, wOk: 0,
+      left: 30, timer: null, sum: '' };
+  }
+  function stepBody(b) {
+    const s = stepByN(b.n);
+    if (!s) { return '<div class="card pad">Deze stap bestaat niet meer.</div>'; }
+    const total = s.items.length;
+
+    if (b.phase === 'words') {
+      const cards = b.cards || [];
+      const head = '<div class="row-between"><span class="tiny bold muted">Stap ' + s.n + ' · woorden ' +
+        Math.min(b.wi + 1, cards.length) + ' / ' + cards.length + '</span><span class="chip">thema ' + s.book + '</span></div>';
+      if (!cards.length) { b.phase = 'speak'; return stepBody(b); }
+      if (b.wi >= cards.length) {
+        return '<div class="stack">' + head + '<div class="card drill-stage">' +
+          '<div class="big-answer" style="color:var(--green)">' + b.wOk + ' / ' + cards.length + '</div>' +
+          '<div class="small bold">De woorden van thema ' + s.book + '</div>' +
+          '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-tospeak">Verder naar spreken</button>' +
+          '</div></div>';
+      }
+      const w = cards[b.wi];
+      return '<div class="stack">' + head + '<div class="card drill-stage">' +
+        '<div class="row" style="justify-content:center;gap:6px">' + typeChip(w.a) + '<span class="chip">thema ' + w.theme + '</span></div>' +
+        '<div class="flash" data-act="v14-wflip">' +
+          '<div class="front">' + E(fullWord(w)) + '</div>' +
+          (b.wRev
+            ? '<div class="back">' + E(w.en) + '</div>' + (exOf(w) ? '<div class="small muted" style="font-style:italic">' + E(exOf(w)) + '</div>' : '')
+            : '<div class="tiny muted">Tik om het antwoord te zien</div>') +
+        '</div>' +
+        '<div class="row" style="justify-content:center;gap:8px">' +
+          '<button class="btn btn-line" data-act="v14-wsay">' + icon('volume') + ' Zeg het</button></div>' +
+        (b.wRev
+          ? '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">' +
+              '<button class="btn btn-red" data-act="v14-wrate" data-ok="0">Niet geweten</button>' +
+              '<button class="btn btn-green" data-act="v14-wrate" data-ok="1">' + icon('check') + ' Wist ik</button></div>'
+          : '<button class="btn btn-navy btn-block" style="margin-top:10px" data-act="v14-wflip">Antwoord tonen</button>') +
+        '</div>' +
+        '<div class="card pad-sm"><div class="tiny muted">Deze woorden komen uit thema ' + s.book + ' en gaan dezelfde ladder op als je andere kaarten.</div></div>' +
+        '</div>';
+    }
+
+    if (b.phase === 'speak') {
+      return '<div class="stack">' +
+        '<div class="row-between"><span class="tiny bold muted">Stap ' + s.n + ' · spreken · 30 seconden</span><span class="chip">hardop</span></div>' +
+        '<div class="card drill-stage">' +
+          '<div class="tiny bold muted">Zeg het hardop, in één keer door</div>' +
+          '<div class="big-answer" style="font-size:1.15rem;line-height:1.5">' + E(s.can || 'Vertel in het Nederlands wat je net geleerd hebt.') + '</div>' +
+          '<div class="row" style="justify-content:center;gap:8px;margin-top:10px">' +
+            '<button class="btn btn-navy" data-act="v14-timer">' + (b.timer ? 'Stop de klok' : 'Start de klok') + '</button>' +
+            '<button class="btn btn-line" data-act="v14-example">' + icon('volume') + ' Hoor een voorbeeld</button>' +
+          '</div>' +
+          '<div class="big-answer" style="margin-top:8px;color:var(--delft)">' + (b.timer ? b.left + 's' : '30s') + '</div>' +
+          '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-speakdone">Gedaan, verder</button>' +
+        '</div>' +
+        '<div class="card pad-sm"><div class="tiny muted">Niemand luistert mee. Het gaat erom dat je het een keer hardop zegt voordat je verdergaat.</div></div>' +
+        '</div>';
+    }
+
+    if (b.phase === 'fail') {
+      const pct = Math.round(b.right / Math.max(1, total) * 100);
+      return '<div class="stack">' +
+        '<div class="row-between"><span class="tiny bold muted">Stap ' + s.n + ' · ' + s.lvl + '</span><span class="chip">' + pct + '%</span></div>' +
+        '<div class="card drill-stage">' +
+          '<div class="big-answer" style="color:var(--tulip)">' + b.right + ' / ' + total + '</div>' +
+          '<div class="small bold">' + E(s.nl) + '</div>' +
+          '<p class="small muted" style="margin-top:8px">Nog niet genoeg om deze stap te laten staan. Lees de regel nog eens en doe de stap opnieuw; dat is sneller dan doorstomen.</p>' +
+          '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-stepagain">Opnieuw</button>' +
+          '<button class="btn btn-line btn-block" style="margin-top:8px" data-act="v14-finish">Verder met het volgende blok</button>' +
+        '</div></div>';
+    }
+
+    const it = s.items[b.i] || s.items[0];
+    const q = it[0], a = it[1], why = it[2], opts = it[3] || null;
+    const head = '<div class="row-between"><span class="tiny bold muted">Stap ' + s.n + ' · ' + s.lvl + ' · grammatica · ' + Math.min(b.i + 1, total) + ' / ' + total + '</span>' +
+      '<span class="chip">' + b.right + ' goed</span></div>' + bar(v3pct(b.i, total));
+    const rules = b.i === 0
+      ? '<div class="card pad stack-sm"><div class="tiny bold muted">' + E(s.nl) + ' · thema ' + s.book + '</div>' +
+        s.uitleg.map(u => '<div class="small" style="line-height:1.6">· ' + E(u) + '</div>').join('') +
+        (s.ar ? '<div class="tiny muted arb" style="text-align:right">' + E(s.ar) + '</div>' : '') + '</div>'
+      : '';
+    const answer = opts
+      ? '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+        opts.map(o => {
+          const picked = b.picked === o;
+          const cls = b.res ? (v3norm(o) === v3norm(a) ? 'btn-green' : (picked ? 'btn-red' : 'btn-line')) : 'btn-navy';
+          return '<button class="btn ' + cls + '" data-act="v14-pick" data-v="' + E(o) + '"' + (b.res ? ' disabled' : '') + '>' + E(o) + '</button>';
+        }).join('') + '</div>'
+      : '<input type="text" value="' + E(b.typed) + '" data-act="v14-typed" placeholder="typ je antwoord" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:10px"' + (b.res ? ' disabled' : '') + '>' +
+        (b.res ? '' : '<button class="btn btn-primary btn-block" style="margin-top:8px" data-act="v14-check">Controleer</button>');
+    const fb = b.res
+      ? '<div class="card pad-sm" style="margin-top:10px;background:' + (b.res === 'ok' ? '#F0FDF4' : '#FEF2F2') + ';text-align:left">' +
+          '<div class="small bold">' + (b.res === 'ok' ? 'Goed' : 'Nog niet: ' + E(a)) + '</div>' +
+          '<div class="tiny muted" style="margin-top:4px">' + E(why) + '</div></div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-next">' + (b.i + 1 >= total ? 'Klaar met de oefeningen' : 'Volgende') + '</button>'
+      : '';
+    return '<div class="stack">' + head + rules +
+      '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">Oefening ' + (b.i + 1) + ' van ' + total + '</div>' +
+        '<div class="big-answer" style="font-size:1.15rem;line-height:1.5">' + E(q) + '</div>' +
+        answer + fb +
+      '</div></div>';
+  }
+
+  /* ============================================================
+     GRAMMATICA HERHALEN — wat je eerder deed komt terug
+     ============================================================ */
+  function initGram(b) {
+    let q = gdue().slice(0, 10);
+    if (q.length < 6) q = q.concat(fillGram(10 - q.length));
+    return { kind: 'gram', q: q, i: 0, res: null, picked: '', typed: '', right: 0, wrong: 0, sum: '' };
+  }
+  function fillGram(n) {
+    const v = ensure(); const out = []; const seen = {};
+    gdue().forEach(x => { seen[x.id] = 1; });
+    STEPS.forEach(s => {
+      if (!doneStep(s.n)) return;
+      s.items.forEach((it, i) => {
+        const id = gidOf(s.n, i);
+        if (seen[id]) return;
+        out.push({ id: id, n: s.n, i: i, it: it, lvl: s.lvl, title: s.nl });
+      });
+    });
+    OEFEN.forEach(o => {
+      if (o.k === 'order') return;
+      const id = 'o:' + o.id;
+      if (seen[id]) return;
+      out.push({ id: id, oef: o });
+    });
+    return out.slice(0, Math.max(0, n));
+  }
+  function gramItemView(x) {
+    if (x.oef) {
+      const o = x.oef;
+      if (o.k === 'gap') return { q: o.q, a: o.a, why: o.why, opts: o.opts, id: x.id, tag: 'gap' };
+      if (o.k === 'dehet') return { q: (o.n ? o.n : '') + ' — de of het?', a: o.a, why: o.why, opts: ['de', 'het'], id: x.id, tag: 'de/het' };
+      return { q: o.q, a: (o.a && o.a[0]) || '', why: o.why, opts: null, id: x.id, tag: 'zin', accept: o.a || [], model: o.model };
+    }
+    return { q: x.it[0], a: x.it[1], why: x.it[2], opts: x.it[3] || null, id: x.id, tag: 'stap ' + x.n };
+  }
+  function gramBody(b) {
+    if (!b.q.length) {
+      return '<div class="card pad stack-sm"><div class="bold">Niets te herhalen</div><div class="small muted">Je grammatica is bij. Ga door met het volgende blok.</div>' +
+        '<button class="btn btn-primary btn-block" data-act="v14-finish">Verder</button></div>';
+    }
+    const v = gramItemView(b.q[b.i]);
+    const head = '<div class="row-between"><span class="tiny bold muted">Zin ' + (b.i + 1) + ' / ' + b.q.length +
+      ' · ' + b.right + ' goed · ' + b.wrong + ' fout</span><span class="chip">' + E(v.tag) + '</span></div>' + bar(v3pct(b.i, b.q.length));
+    const typed = !v.opts || b.i % 3 === 2;
+    const answer = typed
+      ? '<input type="text" value="' + E(b.typed) + '" data-act="v14-typed" placeholder="typ je antwoord" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:10px"' + (b.res ? ' disabled' : '') + '>' +
+        (b.res ? '' : '<button class="btn btn-primary btn-block" style="margin-top:8px" data-act="v14-check">Controleer</button>')
+      : '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+        (v.opts || []).map(o => {
+          const picked = b.picked === o;
+          const cls = b.res ? (v3norm(o) === v3norm(v.a) ? 'btn-green' : (picked ? 'btn-red' : 'btn-line')) : 'btn-navy';
+          return '<button class="btn ' + cls + '" data-act="v14-pick" data-v="' + E(o) + '"' + (b.res ? ' disabled' : '') + '>' + E(o) + '</button>';
+        }).join('') + '</div>';
+    const fb = b.res
+      ? '<div class="card pad-sm" style="margin-top:10px;background:' + (b.res === 'ok' ? '#F0FDF4' : '#FEF2F2') + ';text-align:left">' +
+          '<div class="small bold">' + (b.res === 'ok' ? 'Goed' : 'Nog niet: ' + E(v.a)) + '</div>' +
+          '<div class="tiny muted" style="margin-top:4px">' + E(v.why || '') + '</div></div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-next">' + (b.i + 1 >= b.q.length ? 'Klaar' : 'Volgende') + '</button>'
+      : '';
+    return '<div class="stack">' + head +
+      '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">' + (typed ? 'Typ het antwoord' : 'Kies het goede antwoord') + '</div>' +
+        '<div class="big-answer" style="font-size:1.12rem;line-height:1.5">' + E(v.q) + '</div>' +
+        answer + fb +
+      '</div></div>';
+  }
+
+  /* ============================================================
+     LEZEN en LUISTEREN
+     ============================================================ */
+  function initRead(b) {
+    const v = v6ensure();
+    let t = null;
+    if (b.kind === 'read') t = TEXTS.filter(x => !(v.read[x.n] && v.read[x.n].done))[0] || TEXTS[0];
+    else {
+      const done = TEXTS.filter(x => (v.read[x.n] && v.read[x.n].done));
+      t = done.length ? done[Math.floor(Date.now() / DAYMS) % done.length] : TEXTS[0];
+    }
+    return { kind: b.kind, n: t ? t.n : 0, i: 0, res: null, right: 0, hide: b.kind === 'listen', sum: '' };
+  }
+  function readText(b) { return TEXTS.filter(t => t.n === b.n)[0] || TEXTS[0]; }
+  function readBody(b) {
+    const t = readText(b);
+    if (!t) return '<div class="card pad">Geen tekst gevonden.</div>';
+    const listen = b.kind === 'listen';
+    const head = '<div class="row-between"><span class="tiny bold muted">' + E(t.lvl) + ' · ' + t.words + ' woorden</span>' +
+      '<span class="chip">' + (listen ? 'luisteren' : 'lezen') + '</span></div>';
+    if (b.i >= t.qs.length) {
+      const ok = b.right >= 2;
+      return '<div class="stack">' + head + '<div class="card drill-stage">' +
+        '<div class="big-answer" style="color:' + (ok ? 'var(--green)' : 'var(--tulip)') + '">' + b.right + ' / ' + t.qs.length + '</div>' +
+        '<div class="small bold">' + E(t.title) + '</div>' +
+        '<p class="small muted" style="margin-top:8px">' + (ok ? 'Gelezen en begrepen.' : 'Lees de tekst nog een keer, langzaam, en kijk naar de zinnen waar het antwoord staat.') + '</p>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-finish">Verder</button>' +
+        '</div></div>';
+    }
+    const q = t.qs[b.i];
+    const body = '<div class="card pad stack-sm">' +
+      '<div class="row-between"><div class="bold">' + E(t.title) + '</div>' +
+        '<button class="btn btn-sm btn-navy" data-act="v14-listen">' + icon('volume') + ' Hoor de tekst</button></div>' +
+      (b.hide ? '<div class="tiny muted">De tekst is verborgen. Luister en beantwoord de vraag.</div>'
+        : '<div class="small" style="line-height:1.75;white-space:pre-wrap">' + E(t.text) + '</div>') +
+      '<button class="btn btn-sm btn-line" data-act="v14-hide">' + (b.hide ? 'Toon de tekst' : 'Verberg de tekst') + '</button>' +
+    '</div>';
+    const ans = '<div class="card drill-stage">' +
+      '<div class="tiny bold muted">Vraag ' + (b.i + 1) + ' van ' + t.qs.length + '</div>' +
+      '<div class="big-answer" style="font-size:1.05rem;line-height:1.5">' + E(q.q) + '</div>' +
+      '<div class="grid" style="grid-template-columns:1fr;gap:8px;margin-top:10px">' +
+        q.opts.map(o => {
+          const picked = b.res && b.res.picked === o;
+          const cls = b.res ? (v3norm(o) === v3norm(q.a) ? 'btn-green' : (picked ? 'btn-red' : 'btn-line')) : 'btn-navy';
+          return '<button class="btn ' + cls + '" data-act="v14-ans" data-v="' + E(o) + '"' + (b.res ? ' disabled' : '') + '>' + E(o) + '</button>';
+        }).join('') + '</div>' +
+      (b.res ? '<div class="card pad-sm" style="margin-top:10px;background:var(--soft);text-align:left"><div class="tiny muted">' + E(q.why) + '</div></div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-qnext">' + (b.i + 1 >= t.qs.length ? 'Klaar' : 'Volgende vraag') + '</button>' : '') +
+    '</div>';
+    return '<div class="stack">' + head + body + ans + '</div>';
+  }
+
+  /* ============================================================
+     SCHRIJVEN
+     ============================================================ */
+  function initWrite(b) {
+    const v = v6ensure();
+    const w = WRITE.filter(x => !(v.write[x.n] && v.write[x.n].done))[0] || WRITE[0];
+    return { kind: 'write', n: w ? w.n : 0, show: false, sum: '' };
+  }
+  function writeTask(b) { return WRITE.filter(w => w.n === b.n)[0] || WRITE[0]; }
+  function writeBody(b) {
+    const w = writeTask(b);
+    if (!w) return '<div class="card pad">Geen schrijfopdracht gevonden.</div>';
+    const v = v6ensure();
+    const rec = v.write[w.n] || { text: '', words: 0, done: false };
+    const words = String(rec.text || '').trim().split(/\s+/).filter(Boolean).length;
+    return '<div class="stack">' +
+      '<div class="row-between"><span class="tiny bold muted">Opdracht ' + w.n + ' · ' + E(w.lvl) + '</span><span class="chip">min. ' + w.min + ' woorden</span></div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="bold">' + E(w.nl) + '</div>' +
+        '<div class="tiny muted">' + E(w.en) + '</div>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<textarea data-act="v14-wtext" rows="8" style="width:100%;font-family:inherit;font-size:15px;line-height:1.6;padding:10px;border:1px solid var(--line2);border-radius:12px" placeholder="Schrijf hier je tekst...">' + E(rec.text || '') + '</textarea>' +
+        '<div class="row-between"><span class="tiny muted">' + words + ' woorden' + (words >= w.min ? ' · genoeg' : ' · nog ' + (w.min - words) + ' te gaan') + '</span>' +
+          '<button class="btn btn-sm ' + (rec.done ? 'btn-green' : 'btn-line') + '" data-act="v14-wdone">' + (rec.done ? 'Klaar' : 'Markeer als klaar') + '</button></div>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="row-between"><div class="bold">Checklist</div><span class="tiny muted">lees je eigen tekst na</span></div>' +
+        w.checks.map(c => '<div class="small">· ' + E(c) + '</div>').join('') +
+      '</div>' +
+      (b.show
+        ? '<div class="card pad stack-sm" style="background:var(--soft)"><div class="bold">Model</div>' +
+            '<div class="small" style="line-height:1.7;white-space:pre-wrap">' + E(w.model) + '</div>' +
+            '<button class="btn btn-sm btn-line" data-act="v14-playmodel">' + icon('volume') + ' Hoor het model</button>' +
+            '<div class="tiny muted">Vergelijk je eigen tekst met het model: welke zinnen zijn hetzelfde, en waar wijkt het af?</div></div>'
+        : '<button class="btn btn-navy btn-block" data-act="v14-model">Schrijf eerst zelf, dan het model</button>') +
+      '<button class="btn btn-primary btn-block" data-act="v14-finish">Verder met het volgende blok</button>' +
+      '</div>';
+  }
+
+  /* ============================================================
+     SPREKEN — dertig seconden, drie keer
+     ============================================================ */
+  function initSpeak(b) {
+    const q = [];
+    const next = v6nextStep();
+    if (next && next.can) q.push({ t: next.can, w: 'stap ' + next.n });
+    STEPS.filter(s => doneStep(s.n)).slice(-2).forEach(s => { if (s.can) q.push({ t: s.can, w: 'stap ' + s.n }); });
+    const wk = WERK.filter(p => !state.werk[p.id]).slice(0, 1)[0];
+    if (wk) q.push({ t: wk.je, w: 'werkzin' });
+    if (!q.length) q.push({ t: 'Vertel in het Nederlands wat je vandaag hebt geleerd.', w: 'vrij' });
+    return { kind: 'speak', q: q.slice(0, 3), i: 0, left: 30, timer: null, sum: '' };
+  }
+  function speakBody(b) {
+    const p = b.q[b.i];
+    if (!p) return '<div class="card pad">Klaar met spreken.</div>';
+    return '<div class="stack">' +
+      '<div class="row-between"><span class="tiny bold muted">Spreken ' + (b.i + 1) + ' / ' + b.q.length + ' · ' + E(p.w) + '</span><span class="chip">30 seconden</span></div>' +
+      '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">Zeg het hardop, in één keer door</div>' +
+        '<div class="big-answer" style="font-size:1.15rem;line-height:1.5">' + E(p.t) + '</div>' +
+        '<div class="row" style="justify-content:center;gap:8px;margin-top:10px">' +
+          '<button class="btn btn-navy" data-act="v14-timer">' + (b.timer ? 'Stop de klok' : 'Start de klok') + '</button>' +
+          '<button class="btn btn-line" data-act="v14-example">' + icon('volume') + ' Hoor een voorbeeld</button>' +
+        '</div>' +
+        '<div class="big-answer" style="margin-top:8px;color:var(--delft)">' + (b.timer ? b.left + 's' : '30s') + '</div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-speaknext">Gedaan, volgende</button>' +
+      '</div>' +
+      '<div class="card pad-sm"><div class="tiny muted">Niemand luistert mee. Het gaat erom dat je het een keer hardop zegt.</div></div>' +
+      '</div>';
+  }
+
+  /* ============================================================
+     WERKZINNEN
+     ============================================================ */
+  function initWerk(b) {
+    let q = WERK.filter(p => !state.werk[p.id]).slice(0, 8);
+    if (!q.length) q = WERK.slice(0, 8);
+    return { kind: 'werk', q: q, i: 0, known: 0, sum: '' };
+  }
+  function werkBody(b) {
+    const p = b.q[b.i];
+    if (!p) return '<div class="card pad">Klaar met de werkzinnen.</div>';
+    return '<div class="stack">' +
+      '<div class="row-between"><span class="tiny bold muted">Werkzin ' + (b.i + 1) + ' / ' + b.q.length + '</span><span class="chip">' + b.known + ' gekend</span></div>' +
+      '<div class="card drill-stage">' +
+        '<div class="small bold">' + E(p.u || p.je) + '</div>' +
+        '<div class="big-answer" style="font-size:1.05rem;line-height:1.5;margin-top:8px">' + E(p.je) + '</div>' +
+        '<div class="tiny muted" style="margin-top:6px">' + E(p.en) + '</div>' +
+        (p.when ? '<div class="tiny muted">Wanneer: ' + E(p.when) + '</div>' : '') +
+        '<div class="row" style="justify-content:center;gap:8px;margin-top:10px">' +
+          '<button class="btn btn-sm btn-line" data-act="v14-wsay2">' + icon('volume') + ' Hoor het</button></div>' +
+        '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+          '<button class="btn btn-line" data-act="v14-wnext" data-ok="0">Nog niet</button>' +
+          '<button class="btn btn-green" data-act="v14-wnext" data-ok="1">' + icon('check') + ' Ken ik</button></div>' +
+      '</div>' +
+      '<div class="card pad-sm"><div class="tiny muted">Zeg de zin één keer in je hoofd zoals je hem op een call zou zeggen.</div></div>' +
+      '</div>';
+  }
+
+  /* ============================================================
+     WERKWOORDEN
+     ============================================================ */
+  function initVerbs(b) {
+    const left = IRREGULAR_VERBS.filter(v => !state.verbsDone[v.id]);
+    const q = shuffled(left.length ? left : IRREGULAR_VERBS, Math.floor(Date.now() / 1000) % 9973).slice(0, 8);
+    return { kind: 'verbs', q: q, i: 0, res: null, picked: '', right: 0, wrong: 0, sum: '' };
+  }
+  function verbOptions(v, i) {
+    const others = shuffled(IRREGULAR_VERBS.filter(x => x.perf !== v.perf), 7 + i).slice(0, 2).map(x => x.perf);
+    return shuffled([v.perf].concat(others), 31 + i);
+  }
+  function verbsBody(b) {
+    const v = b.q[b.i];
+    if (!v) return '<div class="card pad">Klaar met de werkwoorden.</div>';
+    const opts = verbOptions(v, b.i);
+    return '<div class="stack">' +
+      '<div class="row-between"><span class="tiny bold muted">Werkwoord ' + (b.i + 1) + ' / ' + b.q.length + '</span><span class="chip">' + b.right + ' goed</span></div>' +
+      '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">Wat is de voltooide tijd?</div>' +
+        '<div class="big-answer" style="font-size:1.35rem">' + E(v.inf) + '</div>' +
+        '<div class="tiny muted">' + E(v.impSg) + ' · ' + E(v.en) + '</div>' +
+        '<div class="grid" style="grid-template-columns:1fr;gap:8px;margin-top:10px">' +
+          opts.map(o => {
+            const picked = b.picked === o;
+            const cls = b.res ? (o === v.perf ? 'btn-green' : (picked ? 'btn-red' : 'btn-line')) : 'btn-navy';
+            return '<button class="btn ' + cls + '" data-act="v14-vpick" data-v="' + E(o) + '"' + (b.res ? ' disabled' : '') + '>' + E(v.aux) + ' ' + E(o) + '</button>';
+          }).join('') +
+        '</div>' +
+        (b.res ? '<div class="small" style="font-weight:700;margin-top:10px;color:' + (b.res === 'ok' ? 'var(--green)' : 'var(--tulip)') + '">' +
+            (b.res === 'ok' ? 'Goed' : 'Het is: ' + E(v.aux + ' ' + v.perf)) + '</div>' +
+          '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-next">Volgende</button>' : '') +
+      '</div></div>';
+  }
+
+  /* ============================================================
+     KLANKEN
+     ============================================================ */
+  function initKlank(b) {
+    const k = KLANKEN[Math.floor(Date.now() / DAYMS) % KLANKEN.length];
+    return { kind: 'klank', k: k, i: 0, sum: '' };
+  }
+  function klankBody(b) {
+    const k = b.k;
+    if (!k) return '<div class="card pad">Geen klank gevonden.</div>';
+    return '<div class="stack">' +
+      '<div class="row-between"><span class="tiny bold muted">Klank · ' + E(k.title) + '</span><span class="chip">' + E(k.sample) + '</span></div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="small" style="line-height:1.7">' + E(k.mouth) + '</div>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="bold">Woorden met deze klank</div>' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">' +
+          k.words.map(w => '<button class="btn btn-sm btn-line" data-act="v14-ksay" data-w="' + E(w) + '">' + icon('volume') + ' ' + E(w) + '</button>').join('') +
+        '</div>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="bold">Tegenparen</div>' +
+        '<div class="tiny muted">Zeg ze allebei hardop. Het verschil zit in je mond, niet in je oren.</div>' +
+        k.pairs.map(p => '<div class="row" style="gap:8px;margin-top:8px;align-items:center">' +
+          '<button class="btn btn-sm btn-line" data-act="v14-ksay" data-w="' + E(p[0]) + '">' + icon('volume') + ' ' + E(p[0]) + '</button>' +
+          '<span class="tiny muted">×</span>' +
+          '<button class="btn btn-sm btn-line" data-act="v14-ksay" data-w="' + E(p[1]) + '">' + icon('volume') + ' ' + E(p[1]) + '</button>' +
+        '</div>').join('') +
+      '</div>' +
+      '<button class="btn btn-primary btn-block" data-act="v14-finish">Klaar met deze klank</button>' +
+      '</div>';
+  }
+
+  /* ============================================================
+     SCHERMEN — de dag, het blok, de overgang, het einde
+     ============================================================ */
+  function blockView() {
+    const b = V14.b;
+    const blocks = plan();
+    const doneMin = minutesOf(blocks.filter(x => x.done));
+    const total = minutesOf(blocks);
+    const blk = blocks[V14.i] || { kind: '', mins: 0 };
+    const nm = blockName(blk);
+    const head = '<div class="v14-head">' +
+      '<button class="btn btn-sm btn-line" data-act="v14-stop">Stop</button>' +
+      '<div class="v14-head-mid"><div class="tiny bold">Blok ' + (V14.i + 1) + ' van ' + blocks.length + ' · ' + E(nm.t) + '</div>' +
+        '<div class="tiny muted">' + doneMin + ' van ' + total + ' min vandaag</div></div>' +
+      '<span class="chip">' + blk.mins + ' min</span></div>' +
+      bar(total ? doneMin / total * 100 : 0);
+
+    let body = '';
+    if (!b) body = '<div class="card pad">Dit blok is klaar.</div>';
+    else if (b.kind === 'review' || b.kind === 'new') body = wordsBody(b);
+    else if (b.kind === 'sent') body = sentBody(b);
+    else if (b.kind === 'step') body = stepBody(b);
+    else if (b.kind === 'gram') body = gramBody(b);
+    else if (b.kind === 'read' || b.kind === 'listen') body = readBody(b);
+    else if (b.kind === 'write') body = writeBody(b);
+    else if (b.kind === 'speak') body = speakBody(b);
+    else if (b.kind === 'werk') body = werkBody(b);
+    else if (b.kind === 'verbs') body = verbsBody(b);
+    else if (b.kind === 'klank') body = klankBody(b);
+    else body = '<div class="card pad">Onbekend blok.</div>';
+    return '<div class="stack">' + head + body + '</div>';
+  }
+
+  function betweenView() {
+    const blocks = plan();
+    const i = nextOpen();
+    const next = i >= 0 ? blocks[i] : null;
+    const last = V14.last || {};
+    const left = minutesOf(blocks.filter(x => !x.done));
+    return '<div class="stack">' +
+      '<div class="row-between"><div class="tiny bold muted" style="text-transform:uppercase;letter-spacing:.08em">Klaar</div>' +
+        '<span class="chip chip-green">' + icon('check') + ' blok af</span></div>' +
+      '<div class="card pad stack-sm" style="border-color:var(--green)">' +
+        '<div class="bold">' + E(last.title || 'Blok') + ' klaar</div>' +
+        (last.sum ? '<div class="small muted">' + E(last.sum) + '</div>' : '') +
+        '<div class="tiny muted">' + (last.mins || 0) + ' minuten van je dag gedaan.</div>' +
+      '</div>' +
+      (next
+        ? '<div class="card pad stack-sm">' +
+            '<div class="row-between"><div class="bold">Volgende: ' + E(blockName(next).t) + '</div><span class="chip">' + next.mins + ' min</span></div>' +
+            '<div class="small muted">' + E(blockName(next).s) + '</div>' +
+            '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-jump" data-i="' + i + '">' + icon('play') + ' Verder</button>' +
+            '<div class="row" style="gap:8px;margin-top:8px">' +
+              '<button class="btn btn-sm btn-line" style="flex:1" data-act="v14-skip" data-i="' + i + '">Sla dit blok over</button>' +
+              '<button class="btn btn-sm btn-line" style="flex:1" data-act="v14-stop">Stop voor vandaag</button>' +
+            '</div>' +
+            '<div class="tiny muted" style="margin-top:8px">Nog ' + left + ' minuten te gaan in je dag.</div>' +
+          '</div>'
+        : '<div class="card pad stack-sm" style="border-color:var(--green)">' +
+            '<div class="bold">Je dag zit erop</div>' +
+            '<div class="small muted">Je hebt alle blokken van vandaag gedaan.</div>' +
+            '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-more">' + icon('play') + ' Nog een ronde</button>' +
+            '<button class="btn btn-line btn-block" style="margin-top:8px" data-act="v14-stop">Naar huis</button>' +
+          '</div>') +
+      '</div>';
+  }
+
+  function dayDoneView() {
+    const blocks = plan();
+    const total = minutesOf(blocks);
+    const v = ensure();
+    const due = c3dueKeys().length;
+    return '<div class="stack">' +
+      '<div class="card pad stack-sm" style="border-color:var(--green)">' +
+        '<div class="row-between"><div class="bold">Dagdoel gehaald</div><span class="chip chip-green">' + icon('check') + ' ' + total + ' min</span></div>' +
+        '<div class="small muted" style="margin-top:4px">' + blocks.length + ' blokken vandaag.</div>' +
+        '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
+          '<div class="counter"><div class="k">Nieuwe woorden</div><div class="v">' + (v.newDone || 0) + '</div><div class="s">nieuw in je hoofd</div></div>' +
+          '<div class="counter"><div class="k">Kaarten herhaald</div><div class="v">' + (v.reviewed || 0) + '</div><div class="s">terug op hun dag</div></div>' +
+          '<div class="counter"><div class="k">Zinnen</div><div class="v">' + (v.sentToday || 0) + '</div><div class="s">gehoord en gemaakt</div></div>' +
+          '<div class="counter"><div class="k">Stappen</div><div class="v">' + (v.stepsToday || 0) + '</div><div class="s">van de cursus</div></div>' +
+        '</div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v14-more">' + icon('play') + ' Nog een ronde</button>' +
+        '<button class="btn btn-line btn-block" style="margin-top:8px" data-act="v14-stop">Naar huis</button>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="bold">Morgen</div>' +
+        '<div class="small muted">Je woorden en zinnen komen terug op hun eigen dag. Je hoeft niets te plannen: zodra je de app opent, staat je dag klaar met wat er die dag terugkomt' + (due ? ' (' + due + ' kaarten zijn nu al klaar)' : '') + '.</div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  /* ---------- het dagscherm ---------- */
+  function homeView() {
+    const v = ensure(); resetDay();
+    const blocks = plan();
+    const doneMin = minutesOf(blocks.filter(x => x.done));
+    const total = minutesOf(blocks);
+    const i = nextOpen();
+    const next = i >= 0 ? blocks[i] : null;
+    const due = c3dueKeys().length;
+    const solid = c3solid();
+    const started = c3started();
+    const steps = doneSteps();
+    const hour = new Date().getHours();
+    const greet = hour < 12 ? 'Goedemorgen' : (hour < 18 ? 'Goedemiddag' : 'Goedenavond');
+    const nm = next ? blockName(next) : null;
+    const now = nowBlock();
+
+    const plannedRev = blocks.filter(b => b.kind === 'review').length * 20;
+    const backlog = Math.max(0, due - plannedRev);
+    const budgetChips = [30, 60, 90, 120, 180, 240].map(m => {
+      const label = m < 60 ? m + ' min' : (m === 60 ? '1 uur' : (m % 60 === 0 ? (m / 60) + ' uur' : (m / 60).toFixed(1).replace('.', ',') + ' uur'));
+      const on = v.budget === m;
+      return '<button class="btn btn-sm ' + (on ? 'btn-primary' : 'btn-line') + '" data-act="v14-budget" data-m="' + m + '">' + label + '</button>';
+    }).join('');
+
+    const rows = blocks.map((b, k) => {
+      const n = blockName(b);
+      const cls = b.done ? 'done' : (k === i ? 'now' : '');
+      const parked = !!(now && now.i === k);
+      const dot = b.done ? icon('check') : (k === i ? '▶' : String(k + 1));
+      if (b.done) {
+        return '<div class="v14-row done"><span class="v14-dot done">' + icon('check') + '</span>' +
+          '<span style="flex:1;min-width:0"><span class="v14-t">' + E(n.t) + '</span>' +
+          '<span class="v14-s">' + E(n.s) + '</span></span><span class="v14-min">' + b.mins + ' min</span></div>';
+      }
+      return '<button class="v14-row ' + cls + '" data-act="v14-jump" data-i="' + k + '">' +
+        '<span class="v14-dot ' + cls + '">' + dot + '</span>' +
+        '<span style="flex:1;min-width:0"><span class="v14-t">' + E(n.t) + '</span>' +
+        '<span class="v14-s">' + E(parked ? now.label + ' · nog niet af' : n.s) + '</span></span><span class="v14-min">' + b.mins + ' min</span></button>';
+    }).join('');
+
+    return '<div class="stack">' +
+      '<div class="row-between">' +
+        '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">' + E(prettyDate()) + '</div>' +
+        '<span class="chip chip-tulip">' + icon('award') + ' ' + streak() + ' ' + (streak() === 1 ? 'dag' : 'dagen') + ' op rij</span>' +
+      '</div>' +
+      '<div class="spinehead"><h1>' + greet + (state.name ? ', ' + E(state.name) : '') + '</h1>' +
+        '<div class="small muted">' + doneMin + ' van ' + total + ' min vandaag · ' + steps + ' van ' + STEPS.length + ' stappen</div></div>' +
+
+      '<div class="card pad stack-sm" style="border-color:var(--ink)">' +
+        '<div class="row-between"><div class="tiny bold muted" style="text-transform:uppercase;letter-spacing:.08em">' + (now ? 'Je was hier gebleven' : (next ? 'Begin hier' : 'Klaar')) + '</div>' +
+          '<span class="chip">' + due + ' kaarten klaar</span></div>' +
+        (now
+          ? '<button class="btn btn-primary btn-block" style="margin-top:6px" data-act="v14-resume">' + icon('play') + ' Verder · ' + E(now.label) + '</button>' +
+            '<div class="tiny muted">Blok ' + (now.i + 1) + ' van ' + blocks.length + ': ' + E(blockName(now.b).t) + '. Je gaat verder waar je gebleven was, je hoeft niets over te doen.</div>'
+          : next
+          ? '<button class="btn btn-primary btn-block" style="margin-top:6px" data-act="v14-go">' + icon('play') + ' ' + E(nm.t) + ' · ' + next.mins + ' min</button>' +
+            '<div class="tiny muted">' + E(nm.s) + '. Daarna gaat de app meteen door naar het volgende blok.</div>'
+          : '<div class="bold" style="margin-top:6px">Je dag zit erop.</div>' +
+            '<div class="tiny muted">Alles wat vandaag klaarstond is gedaan.</div>' +
+            '<button class="btn btn-primary btn-block" style="margin-top:8px" data-act="v14-more">' + icon('play') + ' Nog een ronde</button>') +
+        bar(total ? doneMin / total * 100 : 0, doneMin >= total ? 'green' : '') +
+      '</div>' +
+
+      '<div class="card pad-sm stack-sm">' +
+        '<div class="row-between"><div class="bold">Hoe lang vandaag</div><span class="chip">' + v.budget + ' min</span></div>' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap">' + budgetChips + '</div>' +
+        '<div class="tiny muted">Zo lang wil je vandaag bezig zijn. De app verdeelt dat over de blokken hieronder.</div>' +
+      '</div>' +
+
+      '<div class="card pad-sm stack-sm">' +
+        '<div class="row-between"><div class="bold">Je dag</div><span class="tiny muted">' + blocks.length + ' blokken · ' + total + ' min</span></div>' +
+        rows +
+      '</div>' +
+
+      (backlog > 0
+        ? '<div class="card pad-sm stack-sm">' +
+            '<div class="row-between"><div class="bold">Nog ' + backlog + ' kaarten wachten</div><span class="chip">buiten je dag</span></div>' +
+            '<div class="tiny muted">Die zijn nu klaar. Pak ze erbij als je tijd over hebt, of laat ze morgen komen.</div>' +
+            '<button class="btn btn-sm btn-navy" data-act="v14-morerev">Herhalen toevoegen</button>' +
+          '</div>'
+        : '') +
+      '<div class="counter-grid">' +
+        '<div class="counter"><div class="k">Woorden gezien</div><div class="v">' + nfmt(started) + '</div><div class="s">van ' + nfmt(words().length) + '</div>' + bar(v3pct(started, words().length), 'green') + '</div>' +
+        '<div class="counter"><div class="k">Cursus</div><div class="v">' + steps + '</div><div class="s">van ' + STEPS.length + ' stappen</div>' + bar(v3pct(steps, STEPS.length)) + '</div>' +
+        '<div class="counter"><div class="k">Vandaag</div><div class="v">' + doneMin + '</div><div class="s">van ' + total + ' min</div>' + bar(total ? doneMin / total * 100 : 0, 'grad') + '</div>' +
+      '</div>' +
+
+      '<div class="card pad-sm stack-sm">' +
+        '<div class="row-between"><div class="bold">Verder oefenen</div><span class="tiny muted">los, als je iets wilt opzoeken</span></div>' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap">' +
+          '<button class="btn btn-sm btn-line" data-act="go" data-view="cursus">' + icon('book') + ' Cursus</button>' +
+          '<button class="btn btn-sm btn-line" data-act="go" data-view="review">' + icon('brain') + ' Kaarten</button>' +
+          '<button class="btn btn-sm btn-line" data-act="go" data-view="spreken">' + icon('mic') + ' Spreken</button>' +
+          '<button class="btn btn-sm btn-line" data-act="go" data-view="werk">' + icon('clock') + ' Werk</button>' +
+          '<button class="btn btn-sm btn-line" data-act="go" data-view="progress">' + icon('award') + ' Voortgang</button>' +
+          '<button class="btn btn-sm btn-line" data-act="go" data-view="sync">' + icon('refresh') + ' Sync-code</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<details class="card pad stack-sm"><summary class="bold" style="cursor:pointer">Hoe de dag werkt</summary>' +
+        '<div class="small" style="margin-top:8px;line-height:1.7">' +
+        'Je kiest hoe lang je vandaag bezig wilt zijn. De app maakt daar blokken van: eerst wat bijna wegzakte, dan nieuwe woorden, dan de cursusstap, dan zinnen, lezen of schrijven, en op het eind spreken en werkzinnen. Elk blok duurt acht tot twaalf minuten, en na elk blok staat de volgende al klaar. Je hoeft niets te kiezen en je komt nooit op een leeg scherm.</div>' +
+        '<div class="small" style="margin-top:8px;line-height:1.7">Woorden, zinnen en grammatica komen terug op een ladder van 1, 3, 7, 16 en 35 dagen. Wat je goed doet, gaat een tree omhoog; wat je mist, begint opnieuw. Zo raakt niets weg, ook niet als je een dag overslaat.</div>' +
+      '</details>' +
+      '</div>';
+  }
+
+  /* ---------- extra herhaling toevoegen ---------- */
+  function moreReview() {
+    const v = ensure();
+    const blocks = plan();
+    const due = c3dueKeys().length;
+    const planned = blocks.filter(b => b.kind === 'review' && !b.done).length * 20;
+    const n = Math.min(4, Math.ceil(Math.max(1, due - planned) / 20));
+    const add = [];
+    for (let i = 0; i < n; i++) add.push({ kind: 'review', mins: 10 });
+    add.forEach((b, i) => { b.id = 'review-x' + (blocks.length + i + 1); b.done = false; });
+    blocks.push.apply(blocks, add);
+    save(true);
+    startAt(blocks.length - add.length);
+  }
+
+  /* ---------- extra ronde ---------- */
+  function extraRound() {
+    const v = ensure();
+    const blocks = plan();
+    const add = [];
+    const due = c3dueKeys().length;
+    if (due > 0) add.push({ kind: 'review', mins: 10 });
+    const leftNew = Math.max(0, newAllowance() - v.newDone);
+    if (leftNew > 0) add.push({ kind: 'new', mins: 12, size: Math.min(16, leftNew) });
+    add.push({ kind: 'sent', mins: 10 });
+    add.push({ kind: 'sent', mins: 10 });
+    if (gdue().length) add.push({ kind: 'gram', mins: 10 });
+    const st = nextSteps(1)[0];
+    if (st && v.stepsToday < 4) add.push({ kind: 'step', mins: 12, n: st.n });
+    add.forEach((b, i) => { b.id = b.kind + '-x' + (blocks.length + i + 1); b.done = false; });
+    v.rounds = (v.rounds || 0) + 1;
+    v.builtFor = v.budget;
+    blocks.push.apply(blocks, add);
+    save(true);
+    startAt(blocks.length - add.length);
+  }
+
+  /* ============================================================
+     BEDIENING
+     ============================================================ */
+  function stopTimer() { const b = V14.b; if (b && b.timer) { clearInterval(b.timer); b.timer = null; } }
+  function toggleTimer() {
+    const b = V14.b; if (!b) return;
+    if (b.timer) { clearInterval(b.timer); b.timer = null; render(); return; }
+    b.left = 30;
+    b.timer = setInterval(function () {
+      b.left--;
+      if (b.left <= 0) { clearInterval(b.timer); b.timer = null; b.left = 0; }
+      render();
+    }, 1000);
+    render();
+  }
+  function stepTotal(b) { const s = stepByN(b.n); return s ? s.items.length : 0; }
+
+  function wordCheck() {
+    const b = V14.b; if (!b || b.res) return;
+    const w = wordByKey(b.q[b.i]); if (!w) return;
+    const st = (c3get(w.key) || {}).stage || 0;
+    let ok = false;
+    if (st === 1) {
+      const mine = v3norm(b.typed).replace(/^(de|het|een) /, '');
+      ok = mine === v3norm(w.n) || alike(b.typed, w.n) || alike(b.typed, fullWord(w));
+    } else {
+      const cl = c3cloze(w);
+      ok = cl ? (alike(b.typed, cl.answer) || alike(b.typed, w.n)) : alike(b.typed, w.n);
+    }
+    const v = ensure();
+    if (!state.vocab[w.key]) v.newDone = (v.newDone || 0) + 1;
+    c3rate(w.key, ok, false);
+    if (b.kind === 'review') v.reviewed = (v.reviewed || 0) + 1;
+    b.res = ok ? 'ok' : 'no';
+    if (ok) b.right++; else b.wrong++;
+    b.sum = b.right + ' van ' + (b.right + b.wrong) + ' goed';
+    render();
+  }
+
+  function typedCheck() {
+    const b = V14.b; if (!b || b.res) return;
+    if (b.kind === 'step') {
+      const s = stepByN(b.n); if (!s) return;
+      const it = s.items[b.i];
+      const ok = alike(b.typed, it[1]);
+      b.res = ok ? 'ok' : 'no';
+      if (ok) b.right++; else b.wrong++;
+      grate(gidOf(s.n, b.i), ok);
+      render();
+      return;
+    }
+    if (b.kind === 'gram') {
+      const v = gramItemView(b.q[b.i]);
+      const accepts = (v.accept && v.accept.length) ? v.accept : [v.a];
+      const ok = accepts.some(a => alike(b.typed, a));
+      b.res = ok ? 'ok' : 'no';
+      if (ok) b.right++; else b.wrong++;
+      b.sum = b.right + ' van ' + (b.right + b.wrong) + ' goed';
+      grate(v.id, ok);
+      render();
+    }
+  }
+
+  function pickAnswer(val) {
+    const b = V14.b; if (!b || b.res) return;
+    if (b.kind === 'step') {
+      const s = stepByN(b.n); if (!s) return;
+      const it = s.items[b.i];
+      b.picked = val;
+      const ok = v3norm(val) === v3norm(it[1]);
+      b.res = ok ? 'ok' : 'no';
+      if (ok) b.right++; else b.wrong++;
+      grate(gidOf(s.n, b.i), ok);
+      render();
+      return;
+    }
+    if (b.kind === 'gram') {
+      const v = gramItemView(b.q[b.i]);
+      b.picked = val;
+      const ok = v3norm(val) === v3norm(v.a);
+      b.res = ok ? 'ok' : 'no';
+      if (ok) b.right++; else b.wrong++;
+      b.sum = b.right + ' van ' + (b.right + b.wrong) + ' goed';
+      grate(v.id, ok);
+      render();
+    }
+  }
+
+  function advance() {
+    const b = V14.b; if (!b) return;
+    if (b.kind === 'review' || b.kind === 'new') { wordNext(); return; }
+    if (b.kind === 'sent' || b.kind === 'gram' || b.kind === 'verbs') {
+      b.i++; b.res = null; b.picked = ''; b.typed = ''; b.picked = []; b.played = false;
+      if (b.i >= b.q.length) { finishBlock(); return; }
+      render();
+      return;
+    }
+    if (b.kind === 'step') {
+      if (b.phase === 'items') {
+        b.i++; b.res = null; b.picked = ''; b.typed = '';
+        if (b.i >= stepTotal(b)) {
+          const total = stepTotal(b);
+          const pass = b.right >= Math.ceil(total * 0.67);
+          const s = stepByN(b.n);
+          const v6 = v6ensure();
+          const prev = v6.step[b.n] || {};
+          v6.step[b.n] = { right: Math.max(b.right, prev.right || 0), total: total, done: !!(pass || prev.done), last: Date.now() };
+          save(true);
+          b.phase = pass ? 'words' : 'fail';
+          b.i = 0;
+        }
+        render();
+      }
+      return;
+    }
+    if (b.kind === 'read' || b.kind === 'listen') {
+      const t = readText(b);
+      b.i++; b.res = null;
+      if (b.i >= t.qs.length) {
+        const v6 = v6ensure();
+        v6.read[t.n] = { right: b.right, total: t.qs.length, done: b.right >= 2 };
+        b.sum = b.right + ' van ' + t.qs.length + ' goed';
+        finishBlock();
+        return;
+      }
+      render();
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+    if (act.indexOf('v14-') !== 0) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+    e.preventDefault();
+    const d = el.dataset;
+    const b = V14.b;
+
+    switch (act) {
+      case 'v14-go': startAt(nextOpen()); return;
+      case 'v14-jump': startAt(Number(d.i)); return;
+      case 'v14-resume': { const nw = ensure().now; startAt(nw ? nw.i : nextOpen()); return; }
+      case 'v14-stop': stopTimer(); touchNow(); V14.phase = 'idle'; V14.b = null; navTo('today'); return;
+      case 'v14-finish': stopTimer(); finishBlock(); return;
+      case 'v14-more': stopTimer(); extraRound(); return;
+      case 'v14-morerev': moreReview(); return;
+      case 'v14-skip': {
+        const blocks = plan(); const i = Number(d.i); const x = blocks[i];
+        if (x) { x.done = true; x.skipped = true; x.at = Date.now(); }
+        ensure().now = null;
+        V14.last = { title: x ? blockName(x).t : 'Blok', mins: 0, sum: 'overgeslagen' };
+        V14.b = null; V14.phase = blocks.some(y => !y.done) ? 'between' : 'done';
+        save(true); render(); return;
+      }
+      case 'v14-budget': {
+        const v = ensure(); v.budget = clamp(Number(d.m) || 180, 15, 600); v.builtFor = 0;
+        plan(true); save(true);
+        toast('Dagdoel: ' + v.budget + ' minuten');
+        render(); return;
+      }
+    }
+
+    if (!b) return;
+    switch (act) {
+      /* woorden */
+      case 'v14-reveal': b.revealed = true; render(); return;
+      case 'v14-rate': wordRate(d.ok === '1'); return;
+      case 'v14-say': wordSay(wordByKey(d.k)); return;
+      case 'v14-check': if (b.kind === 'review' || b.kind === 'new') wordCheck(); else typedCheck(); return;
+      case 'v14-next': advance(); return;
+      /* zinnen */
+      case 'v14-spick': {
+        if (b.res) return;
+        b.picked.push(Number(d.i));
+        render(); return;
+      }
+      case 'v14-unpick': {
+        if (b.res) return;
+        b.picked.splice(Number(d.i), 1);
+        render(); return;
+      }
+      case 'v14-scheck': sentCheck(); return;
+      case 'v14-say2': { const it = b.q[b.i]; if (it) v4say(it.full || it.text, 0.92); return; }
+      case 'v14-slow': { const it = b.q[b.i]; if (it) v4say(it.full || it.text, 0.7); return; }
+      case 'v14-show': { const it = b.q[b.i]; if (it) { b.typed = it.text.replace(/[.!?]+$/, ''); b.res = 'no'; b.wrong++; srate(it.key, false); render(); } return; }
+      /* stap */
+      case 'v14-pick': pickAnswer(d.v); return;
+      case 'v14-wflip': b.wRev = true; render(); return;
+      case 'v14-wrate': {
+        const w = (b.cards || [])[b.wi]; if (!w) return;
+        c3rate(w.key, d.ok === '1', false);
+        if (d.ok === '1') b.wOk++;
+        b.wi++; b.wRev = false; render(); return;
+      }
+      case 'v14-wsay': { const w = (b.cards || [])[b.wi]; if (w) speak(fullWord(w)); return; }
+      case 'v14-tospeak': b.phase = 'speak'; render(); return;
+      case 'v14-timer': toggleTimer(); return;
+      case 'v14-example': {
+        if (b.kind === 'step') { const s = stepByN(b.n); if (s) v4say(s.can || '', 0.9); }
+        else { const p = b.q[b.i]; if (p) v4say(p.t, 0.9); }
+        return;
+      }
+      case 'v14-speakdone': {
+        stopTimer();
+        const v = ensure();
+        v.speak[b.n] = { at: Date.now(), secs: 30 - (b.left || 0) };
+        b.sum = b.right + ' van ' + stepTotal(b) + ' goed';
+        v.stepsToday = (v.stepsToday || 0) + 1;
+        save(true);
+        finishBlock(); return;
+      }
+      case 'v14-stepagain': {
+        const blocks = plan();
+        V14.b = initStep(blocks[V14.i]);
+        render(); return;
+      }
+      /* lezen */
+      case 'v14-ans': {
+        if (b.res) return;
+        const t = readText(b); const q = t.qs[b.i];
+        const ok = v3norm(d.v) === v3norm(q.a);
+        b.res = { picked: d.v, ok: ok };
+        if (ok) b.right++;
+        render(); return;
+      }
+      case 'v14-qnext': advance(); return;
+      case 'v14-hide': b.hide = !b.hide; render(); return;
+      case 'v14-listen': { const t = readText(b); if (t) v6speakText(t.text, 0.95); return; }
+      /* schrijven */
+      case 'v14-model': b.show = true; render(); return;
+      case 'v14-playmodel': { const w = writeTask(b); if (w) v6speakText(w.model, 0.95); return; }
+      case 'v14-wdone': {
+        const w = writeTask(b); if (!w) return;
+        const v6 = v6ensure();
+        const rec = v6.write[w.n] || { text: '', words: 0, done: false };
+        rec.done = !rec.done;
+        v6.write[w.n] = rec;
+        if (rec.done) markDay();
+        save(true); render(); return;
+      }
+      /* spreken */
+      case 'v14-speaknext': {
+        stopTimer();
+        b.i++; b.left = 30;
+        if (b.i >= b.q.length) { b.sum = b.q.length + ' prompts gedaan'; finishBlock(); return; }
+        render(); return;
+      }
+      /* werk */
+      case 'v14-wnext': {
+        const p = b.q[b.i]; if (!p) return;
+        if (d.ok === '1') { state.werk[p.id] = true; b.known++; }
+        save(true);
+        b.i++;
+        if (b.i >= b.q.length) { b.sum = b.known + ' van ' + b.q.length + ' gekend'; finishBlock(); return; }
+        render(); return;
+      }
+      case 'v14-wsay2': { const p = b.q[b.i]; if (p) speak(p.je); return; }
+      /* werkwoorden */
+      case 'v14-vpick': {
+        if (b.res) return;
+        const v = b.q[b.i]; if (!v) return;
+        b.picked = d.v;
+        const ok = d.v === v.perf;
+        b.res = ok ? 'ok' : 'no';
+        if (ok) { b.right++; state.verbsDone[v.id] = true; } else b.wrong++;
+        b.sum = b.right + ' van ' + (b.right + b.wrong) + ' goed';
+        save(true); render(); return;
+      }
+      /* klanken */
+      case 'v14-ksay': speak(d.w); return;
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    const a = e.target.getAttribute && e.target.getAttribute('data-act');
+    if (a === 'v14-typed') {
+      if (V14.b) { V14.b.typed = e.target.value; touchNow(); }
+      return;
+    }
+    if (a === 'v14-wtext' && V14.b) {
+      const v6 = v6ensure();
+      const rec = v6.write[V14.b.n] || { text: '', words: 0, done: false };
+      rec.text = e.target.value;
+      rec.words = String(e.target.value || '').trim().split(/\s+/).filter(Boolean).length;
+      v6.write[V14.b.n] = rec;
+      clearTimeout(V14.wtimer);
+      V14.wtimer = setTimeout(function () { save(true); }, 700);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    const a = e.target.getAttribute && e.target.getAttribute('data-act');
+    if (a !== 'v14-typed') return;
+    e.preventDefault();
+    const btn = document.querySelector('[data-act="v14-check"]');
+    if (btn) btn.click();
+  });
+
+  /* ============================================================
+     ROUTES, KOP EN START
+     ============================================================ */
+  VIEW_RENDER.dag = function () {
+    resetDay();
+    if (V14.phase === 'block' && V14.b) return blockView();
+    if (V14.phase === 'between') return betweenView();
+    if (V14.phase === 'done') return dayDoneView();
+    return homeView();
+  };
+  VIEW_RENDER.today = function () { V14.phase = 'idle'; V14.b = null; return homeView(); };
+
+  Object.assign(ROUTE_VIEW, { dag: 'dag' });
+  Object.assign(VIEW_PATH, { dag: 'dag' });
+
+  const v14paint = paintChrome;
+  paintChrome = function () {
+    v14paint();
+    try {
+      const sub = document.getElementById('brandSub');
+      if (sub) {
+        const v = ensure();
+        const blocks = (v.blocks && v.blocks.length) ? v.blocks : [];
+        const i = blocks.findIndex(x => !x.done);
+        if (i >= 0) {
+          const b = blocks[i];
+          sub.textContent = blockName(b).t + ' · ' + b.mins + ' min';
+        } else if (blocks.length) sub.textContent = 'Dagdoel gehaald';
+        else sub.textContent = 'Dutch A0 → A2';
+      }
+      document.body.classList.toggle('no-fab', view === 'today' || view === 'dag');
+    } catch (e) {}
+  };
+
+  /* een klein beetje opmaak dat alleen deze laag gebruikt */
+  (function () {
+    const css = document.createElement('style');
+    css.textContent = [
+      '.v14-head{display:flex;align-items:center;gap:8px;margin-bottom:2px}',
+      '.v14-head-mid{flex:1;min-width:0;text-align:center}',
+      '.v14-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:9px 2px;font:inherit;color:inherit;cursor:pointer}',
+      '.v14-row+.v14-row{border-top:1px solid var(--line)}',
+      '.v14-row.now{background:#FFF4EC;border-radius:12px;padding-left:8px;padding-right:8px}',
+      '.v14-row.done{opacity:.62;cursor:default}',
+      '.v14-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;flex:none;font-size:.68rem;font-weight:800;color:var(--muted)}',
+      '.v14-dot.done{background:var(--green);border-color:var(--green);color:#fff}',
+      '.v14-dot.now{border-color:var(--tulip);color:var(--tulip)}',
+      '.v14-t{display:block;font-weight:700;font-size:.86rem;line-height:1.3}',
+      '.v14-row.done .v14-t{text-decoration:none}',
+      '.v14-s{display:block;font-size:.72rem;color:var(--muted);line-height:1.35}',
+      '.v14-min{font-size:.72rem;color:var(--muted);white-space:nowrap}',
+      '.v14-answer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:46px;margin:10px 0 2px;padding:6px 0;border-bottom:2px dashed var(--line2)}'
+    ].join('');
+    document.head.appendChild(css);
+  })();
+
+  /* een leeshaak voor de testbank; alleen met ?test=1 in de adresbalk */
+  if (String(location.search || '').indexOf('test=1') >= 0) {
+    window.__v14 = {
+      get: function () { return { phase: V14.phase, i: V14.i, b: V14.b, blocks: plan(), budget: ensure().budget }; },
+      start: startAt, plan: plan, finish: finishBlock, ensure: ensure,
+      now: function () { return ensure().now; }, resume: resumeNow, label: nowLabel
+    };
+  }
+
+  /* elke tekening bewaart waar hij staat, zodat sluiten niets kost */
+  const v14render = render;
+  render = function () {
+    const out = v14render.apply(null, arguments);
+    try { touchNow(); } catch (e) {}
+    return out;
+  };
+
+  /* de eerste tekening in de vorige laag gebeurde zonder deze route */
+  try { render(); } catch (e) {}
+})();
+
+</script>
+<script>
+/* ============================================================
+   v15 — DE PROEFTOETS
+   ------------------------------------------------------------
+   De vorm van de Hallo-toets, nagebootst met het materiaal dat
+   al in de app zit: eerst luisteren, dan spreken, dan typen.
+   Het klimt: een goed antwoord maakt de volgende opgave
+   moeilijker, een fout maakt hem makkelijker. Aan het eind
+   zegt de app welk niveau je haalt, niet welk percentage.
+
+   Deze laag raakt de dag en de bestaande voortgang niet aan.
+   Ze bewaart alleen haar eigen uitslagen onder state.v15.
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__v15) return;
+  window.__v15 = true;
+
+  const E = s => v3esc(s);
+  const BANDS = ['A1', 'A1+', 'A2', 'A2+'];
+  const BAND_NOTE = ['A1', 'A1+', 'A2', 'A2+ (tegen B1 aan)'];
+
+  /* ---------- opslag ---------- */
+  function ensure() {
+    const s = state;
+    if (!s.v15 || typeof s.v15 !== 'object' || Array.isArray(s.v15)) s.v15 = {};
+    const v = s.v15;
+    if (!Array.isArray(v.runs)) v.runs = [];
+    return v;
+  }
+
+  /* ---------- materiaal: alles komt uit de app zelf ---------- */
+  function textsAt(lvl) { return TEXTS.filter(t => t.lvl === lvl && t.qs && t.qs.length); }
+
+  function listenPool(band) {
+    if (band <= 1) {
+      const list = textsAt('A1');
+      const qi = band === 0 ? 0 : 1;
+      return list.filter(t => t.qs[qi]).map(t => ({ band: band, kind: 'text', text: t, q: t.qs[qi] }));
+    }
+    if (band === 2) {
+      return textsAt('A2').map(t => ({ band: 2, kind: 'text', text: t, q: t.qs[0] }));
+    }
+    const items = [];
+    WERK.forEach(function (p) {
+      const others = WERK.filter(x => x.id !== p.id && x.when);
+      if (!others.length) return;
+      const seed = p.id.length + p.id.charCodeAt(1);
+      const pick = shuffled(others, seed).slice(0, 3).map(x => x.when);
+      items.push({
+        band: 3, kind: 'werk', p: p,
+        q: { q: 'In welke situatie gebruik je deze zin?', a: p.when, opts: shuffled(pick.concat([p.when]), seed + 7), why: p.en }
+      });
+    });
+    return items;
+  }
+
+  const SPEAK = [
+    { band: 0, sec: 30, nl: 'Stel je voor aan een nieuwe collega: je naam, je functie en je team.', el: ['naam', 'functie', 'team'] },
+    { band: 0, sec: 30, nl: 'Vertel waar je woont en hoe je naar je werk gaat.', el: ['woonplaats', 'vervoer', 'tijd'] },
+    { band: 1, sec: 30, nl: 'Vertel wat je gisteren op je werk hebt gedaan.', el: ['taak', 'tijd', 'resultaat'] },
+    { band: 1, sec: 20, nl: 'Een klant spreekt te snel. Wat zeg je?', el: ['sorry', 'langzamer', 'opnieuw'] },
+    { band: 2, sec: 20, nl: 'Een klant belt boos: zijn bestelling is twee dagen te laat. Wat zeg je?', el: ['excuses', 'ik zoek het op', 'klantnummer'] },
+    { band: 2, sec: 20, nl: 'De klant vraagt iets wat je niet weet. Wat zeg je?', el: ['ik weet het niet', 'ik zoek het op', 'ik bel terug'] },
+    { band: 2, sec: 30, nl: 'Een agent vraagt om feedback op zijn gesprek. Geef één compliment en één tip.', el: ['compliment', 'tip', 'samen'] },
+    { band: 3, sec: 30, nl: 'Je draagt je shift over. Vertel wat er nog open staat.', el: ['klant', 'terugbellen', 'systeem'] },
+    { band: 3, sec: 30, nl: 'Leg uit waarom je Nederlands leert en wat je ermee wilt bereiken.', el: ['waarom', 'werk', 'toekomst'] }
+  ];
+
+  function typePool(band) {
+    if (band <= 2) {
+      const ranges = [[1, 8], [9, 16], [17, 25]];
+      const r = ranges[Math.min(band, 2)];
+      const steps = STEPS.filter(s => s.n >= r[0] && s.n <= r[1]);
+      const out = [];
+      steps.forEach(function (s) {
+        s.items.forEach(function (it, i) {
+          out.push({ band: band, kind: 'step', n: s.n, i: i, q: it[0], a: it[1], why: it[2] });
+        });
+      });
+      return out;
+    }
+    return WRITE.map(w => ({ band: 3, kind: 'write', w: w }));
+  }
+
+  function shuffled(arr, seed) {
+    const a = arr.slice();
+    let x = (seed || 7) % 2147483647; if (x <= 0) x += 2147483646;
+    const rnd = function () { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; };
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function alike(a, b) {
+    const x = v3norm(a), y = v3norm(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    const d = lev(x, y);
+    return d <= Math.max(1, Math.floor(Math.max(x.length, y.length) / 12));
+  }
+  function lev(a, b) {
+    a = String(a); b = String(b);
+    if (a === b) return 0;
+    if (!a.length) return b.length; if (!b.length) return a.length;
+    let prev = [];
+    for (let j = 0; j <= b.length; j++) prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  /* ---------- de toestand van één ronde ---------- */
+  const A = {
+    on: false, phase: 'start', sec: 'l', band: 1, i: 0, item: null,
+    res: [], played: 0, timer: null, left: 0, typed: '', picked: '', shown: false,
+    rate: { el: {}, crit: {} }, stream: null, media: '', report: null
+  };
+  const SEC_NAME = { l: 'Luisteren', s: 'Spreken', t: 'Typen' };
+  const SEC_LEN = { l: 5, s: 4, t: 4 };
+  const SEC_ORDER = ['l', 's', 't'];
+
+  function startRun() {
+    A.on = true; A.phase = 'listen'; A.sec = 'l'; A.band = 0; A.i = 0; A.res = [];
+    A.item = null; A.played = 0; A.shown = false; A.typed = ''; A.picked = '';
+    A.report = null; A.rate = { el: {}, crit: {} };
+    nextItem();
+  }
+  function secItems(sec, band) {
+    if (sec === 'l') return listenPool(band);
+    if (sec === 's') return SPEAK.filter(x => x.band === band);
+    return typePool(band);
+  }
+  function nextItem() {
+    const sec = A.sec;
+    if (A.i >= SEC_LEN[sec]) { nextSection(); return; }
+    let pool = secItems(sec, A.band);
+    if (!pool.length) { /* geen materiaal op dit niveau: één tree zakken */
+      const lower = secItems(sec, Math.max(0, A.band - 1));
+      if (lower.length) { A.band = Math.max(0, A.band - 1); pool = lower; }
+      else { nextSection(); return; }
+    }
+    const pick = pool[(A.i * 7 + A.band * 3) % pool.length];
+    A.item = pick;
+    A.typed = ''; A.picked = ''; A.shown = false; A.played = 0;
+    A.rate = { el: {}, crit: {} };
+    A.phase = sec === 'l' ? 'listen' : (sec === 's' ? 'speak' : 'type');
+    render();
+    window.scrollTo(0, 0);
+  }
+  function nextSection() {
+    const at = SEC_ORDER.indexOf(A.sec);
+    if (at < SEC_ORDER.length - 1) {
+      A.sec = SEC_ORDER[at + 1];
+      A.band = 0; A.i = 0;
+      nextItem();
+      return;
+    }
+    finishRun();
+  }
+  function record(ok) {
+    A.res.push({ sec: A.sec, band: A.band, ok: !!ok, at: Date.now() });
+    A.band = ok ? Math.min(3, A.band + 1) : Math.max(0, A.band - 1);
+    A.i++;
+  }
+  function secBand(sec) {
+    const rs = A.res.filter(r => r.sec === sec);
+    let best = 0;
+    rs.forEach(r => { if (r.ok) best = Math.max(best, r.band); });
+    const wrongAt = rs.filter(r => r.band === best && !r.ok).length;
+    if (wrongAt >= 2 && best > 0) best -= 1;
+    return best;
+  }
+  function finishRun() {
+    const l = secBand('l'), s = secBand('s'), t = secBand('t');
+    const overall = Math.round(l * 0.4 + s * 0.35 + t * 0.25);
+    const v = ensure();
+    const run = {
+      at: Date.now(), l: l, s: s, t: t, band: overall,
+      path: A.res.map(r => r.sec + r.band + (r.ok ? '+' : '-')),
+      n: A.res.length
+    };
+    v.runs.push(run);
+    if (v.runs.length > 20) v.runs = v.runs.slice(-20);
+    v.last = run;
+    save(true);
+    A.report = run;
+    A.phase = 'result';
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- schermen ---------- */
+  function head(txt, chip) {
+    return '<div class="v14-head">' +
+      '<button class="btn btn-sm btn-line" data-act="v15-stop">Stop</button>' +
+      '<div class="v14-head-mid"><div class="tiny bold">' + E(txt) + '</div>' +
+      '<div class="tiny muted">Proeftoets</div></div>' +
+      '<span class="chip">' + E(chip) + '</span></div>';
+  }
+
+  function startView() {
+    const v = ensure();
+    const last = v.last;
+    const runs = v.runs.length;
+    return '<div class="stack">' +
+      '<div class="spinehead"><h1>Proeftoets</h1>' +
+        '<div class="small muted">De vorm van de Hallo-toets, met het materiaal dat je al hebt. Eerst luisteren, dan spreken, dan typen. Elk goed antwoord maakt de volgende opgave moeilijker.</div></div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="row-between"><div class="bold">Wat je gaat doen</div><span class="chip">18 min</span></div>' +
+        '<div class="small">· Luisteren: 5 korte fragmenten met één vraag.</div>' +
+        '<div class="small">· Spreken: 4 scenario\'s, 20 of 30 seconden hardop.</div>' +
+        '<div class="small">· Typen: 4 opdrachten, van een vorm invullen tot een kort bericht.</div>' +
+        '<div class="tiny muted" style="margin-top:6px">De toets klimt: goed betekent moeilijker, fout betekent makkelijker. Zo zoekt hij je plafond, net als de echte toets.</div>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="row-between"><div class="bold">Zo doe je het na</div><span class="chip">geen hulpmiddelen</span></div>' +
+        '<div class="small">· Camera en microfoon aan, zoals in de echte toets. Niemand kijkt mee en er wordt niets opgenomen.</div>' +
+        '<div class="small">· Geen woordenboek, geen tweede scherm, geen vertaler.</div>' +
+        '<div class="small">· Een fragment mag je twee keer horen, daarna gaat de vraag open.</div>' +
+        '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">' +
+          '<button class="btn btn-sm ' + (A.media === 'on' ? 'btn-green' : 'btn-line') + '" data-act="v15-media">' + icon('mic') + ' ' + (A.media === 'on' ? 'Camera en microfoon staan aan' : 'Camera en microfoon aanzetten') + '</button>' +
+        '</div>' +
+        (A.media === 'no' ? '<div class="tiny" style="color:var(--tulip);margin-top:6px">Geen camera of microfoon gevonden. Je kunt de proeftoets zonder doen; de echte toets heeft ze wel nodig.</div>' : '') +
+        '<div id="v15cam" class="hide" style="margin-top:8px;border-radius:12px;overflow:hidden;background:#000"><video id="v15vid" autoplay playsinline muted style="width:100%;display:block"></video></div>' +
+      '</div>' +
+      '<div class="card pad stack-sm" style="border-color:var(--ink)">' +
+        '<div class="bold">Wat je terugkrijgt</div>' +
+        '<div class="small muted">Geen percentage, maar een niveau: A1, A1+, A2 of A2+. Per onderdeel en als geheel, met wat je moet ophogen voor de echte toets.</div>' +
+        '<div class="tiny muted" style="margin-top:6px">Let op: dit is een oefening. De echte toets wordt door een computer nagekeken; hier is spreken je eigen beoordeling, en de app heeft geen B1-materiaal om hoger te toetsen.</div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v15-start">' + icon('play') + ' Start de proeftoets</button>' +
+      '</div>' +
+      (last
+        ? '<div class="card pad stack-sm">' +
+            '<div class="row-between"><div class="bold">Je laatste ronde</div><span class="chip chip-tulip">' + BAND_NOTE[last.band] + '</span></div>' +
+            '<div class="tiny muted">' + new Date(last.at).toLocaleDateString('nl-NL') + ' · luisteren ' + BANDS[last.l] + ' · spreken ' + BANDS[last.s] + ' · typen ' + BANDS[last.t] + '</div>' +
+            (runs > 1 ? '<div class="tiny muted">' + runs + ' rondes gedaan.</div>' : '') +
+          '</div>'
+        : '') +
+      '</div>';
+  }
+
+  function listenView() {
+    const it = A.item;
+    if (!it) return startView();
+    const total = SEC_LEN.l;
+    const plays = A.played;
+    const body = it.kind === 'text'
+      ? '<div class="card pad stack-sm">' +
+          '<div class="row-between"><div class="bold">Fragment ' + (A.i + 1) + ' van ' + total + '</div>' +
+          '<span class="chip">' + BANDS[A.band] + '</span></div>' +
+          '<div class="small muted">Je hoort een tekst uit je eigen materiaal. Daarna komt de vraag.</div>' +
+          '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">' +
+            '<button class="btn btn-navy" data-act="v15-play"' + (plays >= 2 ? ' disabled' : '') + '>' + icon('volume') + ' Speel het fragment' + (plays ? ' (nog 1 keer)' : '') + '</button>' +
+            '<button class="btn btn-line" data-act="v15-slow"' + (plays >= 2 ? ' disabled' : '') + '>Langzamer</button>' +
+          '</div>' +
+          '<div class="tiny muted" style="margin-top:6px">' + (plays >= 2 ? 'Twee keer gehoord. Beantwoord nu de vraag.' : 'Je mag het twee keer horen, zoals in de toets.') + '</div>' +
+        '</div>'
+      : '<div class="card pad stack-sm">' +
+          '<div class="row-between"><div class="bold">Fragment ' + (A.i + 1) + ' van ' + total + '</div>' +
+          '<span class="chip">' + BANDS[A.band] + '</span></div>' +
+          '<div class="small muted">Je hoort één zin uit je werkmateriaal.</div>' +
+          '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">' +
+            '<button class="btn btn-navy" data-act="v15-play"' + (plays >= 2 ? ' disabled' : '') + '>' + icon('volume') + ' Speel de zin' + (plays ? ' (nog 1 keer)' : '') + '</button>' +
+          '</div>' +
+        '</div>';
+    if (!plays) {
+      return '<div class="stack">' + head('Luisteren ' + (A.i + 1) + ' / ' + total, 'deel 1 van 3') +
+        body +
+        '<div class="card pad-sm"><div class="tiny muted">De vraag komt pas als je het fragment gehoord hebt. Zo werkt de echte toets ook.</div></div>' +
+        '</div>';
+    }
+    const q = it.q;
+    const answered = A.picked !== '';
+    const opts = '<div class="grid" style="grid-template-columns:1fr;gap:8px;margin-top:10px">' +
+      (q.opts || []).map(function (o) {
+        const isPicked = A.picked === o;
+        const cls = answered ? (v3norm(o) === v3norm(q.a) ? 'btn-green' : (isPicked ? 'btn-red' : 'btn-line')) : 'btn-navy';
+        return '<button class="btn ' + cls + '" data-act="v15-ans" data-v="' + E(o) + '"' + (answered ? ' disabled' : '') + '>' + E(o) + '</button>';
+      }).join('') + '</div>';
+    const fb = answered
+      ? '<div class="card pad-sm" style="margin-top:10px;background:' + (v3norm(A.picked) === v3norm(q.a) ? '#F0FDF4' : '#FEF2F2') + ';text-align:left">' +
+          '<div class="small bold">' + (v3norm(A.picked) === v3norm(q.a) ? 'Goed' : 'Nog niet: ' + E(q.a)) + '</div>' +
+          '<div class="tiny muted">' + E(q.why || '') + '</div></div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v15-next">Volgende</button>'
+      : '';
+    return '<div class="stack">' + head('Luisteren ' + (A.i + 1) + ' / ' + total, 'deel 1 van 3') +
+      body +
+      '<div class="card drill-stage">' +
+        '<div class="tiny bold muted">Vraag</div>' +
+        '<div class="big-answer" style="font-size:1.1rem;line-height:1.5">' + E(q.q) + '</div>' +
+        opts + fb +
+      '</div></div>';
+  }
+
+  function speakView() {
+    const it = A.item;
+    if (!it) return startView();
+    const total = SEC_LEN.s;
+    if (A.shown) {
+      const els = it.el || [];
+      const crit = [['vloeiend', 'Zat er geen lange stilte in?'], ['grammatica', 'Klopten de werkwoorden en de volgorde?']];
+      return '<div class="stack">' + head('Spreken ' + (A.i + 1) + ' / ' + total + ' · beoordelen', 'deel 2 van 3') +
+        '<div class="card pad stack-sm">' +
+          '<div class="bold">Wat zei je?</div>' +
+          '<div class="tiny muted">Vink aan wat je echt gezegd hebt. Wees streng: het gaat om de echte toets.</div>' +
+          '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">' +
+            els.map(function (x) {
+              const on = !!A.rate.el[x];
+              return '<button class="btn btn-sm ' + (on ? 'btn-green' : 'btn-line') + '" data-act="v15-el" data-k="' + E(x) + '">' + (on ? icon('check') + ' ' : '') + E(x) + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        crit.map(function (c) {
+          const cur = A.rate.crit[c[0]];
+          return '<div class="card pad stack-sm">' +
+            '<div class="row-between"><div class="bold">' + E(c[0]) + '</div><span class="tiny muted">' + E(c[1]) + '</span></div>' +
+            '<div class="row" style="gap:6px;margin-top:6px">' +
+              [0, 1, 2].map(function (n) {
+                return '<button class="btn btn-sm ' + (cur === n ? 'btn-primary' : 'btn-line') + '" data-act="v15-crit" data-k="' + c[0] + '" data-v="' + n + '">' + (n === 0 ? 'zwak' : n === 1 ? 'voldoende' : 'goed') + '</button>';
+              }).join('') +
+            '</div></div>';
+        }).join('') +
+        '<button class="btn btn-primary btn-block" data-act="v15-saved">Volgende</button>' +
+        '</div>';
+    }
+    return '<div class="stack">' + head('Spreken ' + (A.i + 1) + ' / ' + total, 'deel 2 van 3') +
+      '<div class="card drill-stage">' +
+        '<div class="row-between"><span class="chip">' + BANDS[A.band] + '</span><span class="chip">' + it.sec + ' seconden</span></div>' +
+        '<div class="tiny bold muted" style="margin-top:8px">Scenario</div>' +
+        '<div class="big-answer" style="font-size:1.12rem;line-height:1.5">' + E(it.nl) + '</div>' +
+        '<div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">' +
+          '<button class="btn btn-navy" data-act="v15-timer">' + (A.timer ? 'Stop de klok' : 'Start de klok') + '</button>' +
+          '<button class="btn btn-line" data-act="v15-done">Klaar met spreken</button>' +
+        '</div>' +
+        '<div class="big-answer" style="margin-top:8px;color:var(--delft)">' + (A.timer ? A.left + 's' : it.sec + 's') + '</div>' +
+        '<div class="tiny muted" style="margin-top:8px">Zeg het in één keer door, zoals aan de telefoon. Je hoort jezelf niet terug in de echte toets.</div>' +
+      '</div>' +
+      '<div class="card pad-sm"><div class="tiny muted">Geen voorbeeld en geen model: in de echte toets krijg je die ook niet.</div></div>' +
+      '</div>';
+  }
+
+  function typeView() {
+    const it = A.item;
+    if (!it) return startView();
+    const total = SEC_LEN.t;
+    if (it.kind === 'step') {
+      const answered = A.picked !== '';
+      const ok = answered && alike(A.typed, it.a);
+      return '<div class="stack">' + head('Typen ' + (A.i + 1) + ' / ' + total, 'deel 3 van 3') +
+        '<div class="card drill-stage">' +
+          '<div class="row-between"><span class="chip">' + BANDS[A.band] + '</span><span class="tiny muted">typ het ontbrekende woord of de vorm</span></div>' +
+          '<div class="big-answer" style="font-size:1.1rem;line-height:1.5;margin-top:8px">' + E(it.q) + '</div>' +
+          '<input type="text" value="' + E(A.typed) + '" data-act="v15-typed" placeholder="typ je antwoord" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:10px"' + (answered ? ' disabled' : '') + '>' +
+          (answered
+            ? '<div class="card pad-sm" style="margin-top:10px;background:' + (ok ? '#F0FDF4' : '#FEF2F2') + ';text-align:left">' +
+                '<div class="small bold">' + (ok ? 'Goed' : 'Het is: ' + E(it.a)) + '</div>' +
+                '<div class="tiny muted">' + E(it.why || '') + '</div></div>' +
+              '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v15-next">Volgende</button>'
+            : '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v15-check">Controleer</button>') +
+        '</div></div>';
+    }
+    const w = it.w;
+    const words = String(A.typed || '').trim().split(/\s+/).filter(Boolean).length;
+    return '<div class="stack">' + head('Typen ' + (A.i + 1) + ' / ' + total, 'deel 3 van 3') +
+      '<div class="card pad stack-sm">' +
+        '<div class="row-between"><div class="bold">' + E(w.nl) + '</div><span class="chip">' + BANDS[A.band] + '</span></div>' +
+        '<div class="tiny muted">' + E(w.en) + '</div>' +
+        '<div class="tiny muted">Minimaal ' + w.min + ' woorden.</div>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<textarea data-act="v15-wtext" rows="7" style="width:100%;font-family:inherit;font-size:15px;line-height:1.6;padding:10px;border:1px solid var(--line2);border-radius:12px" placeholder="Typ hier je bericht...">' + E(A.typed || '') + '</textarea>' +
+        '<div class="row-between"><span class="tiny muted">' + words + ' woorden' + (words >= w.min ? ' · genoeg' : ' · nog ' + (w.min - words) + ' te gaan') + '</span></div>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="bold">Nagekeken op</div>' +
+        w.checks.map(c => '<div class="small">· ' + E(c) + '</div>').join('') +
+      '</div>' +
+      '<button class="btn btn-primary btn-block" data-act="v15-wdone">Klaar met typen</button>' +
+      '</div>';
+  }
+
+  function resultView() {
+    const r = A.report || (ensure().last || null);
+    if (!r) return startView();
+    const label = BAND_NOTE[r.band];
+    const prev = ensure().runs.length > 1 ? ensure().runs[ensure().runs.length - 2] : null;
+    const move = prev ? (r.band > prev.band ? 'hoger dan je vorige ronde' : (r.band < prev.band ? 'lager dan je vorige ronde' : 'gelijk aan je vorige ronde')) : '';
+    const row = function (name, band) {
+      return '<div class="row-between" style="margin-top:8px"><span class="small bold">' + name + '</span>' +
+        '<span class="chip ' + (band >= 2 ? 'chip-green' : '') + '">' + BANDS[band] + '</span></div>' +
+        bar(band / 3 * 100, band >= 2 ? 'green' : '');
+    };
+    const path = ['l', 's', 't'].map(function (sec) {
+      const items = A.res.filter(x => x.sec === sec);
+      return '<div class="row" style="gap:4px;margin-top:6px;align-items:center">' +
+        '<span class="tiny muted" style="width:70px">' + SEC_NAME[sec] + '</span>' +
+        items.map(x => '<span class="chip" style="font-size:.62rem;padding:2px 6px;background:' + (x.ok ? '#DCFCE7' : '#FEE2E2') + ';color:' + (x.ok ? '#166534' : '#991B1B') + '">' + BANDS[x.band] + '</span>').join('') +
+        '</div>';
+    }).join('');
+    return '<div class="stack">' +
+      '<div class="card pad stack-sm" style="border-color:var(--ink)">' +
+        '<div class="tiny bold muted" style="text-transform:uppercase;letter-spacing:.08em">Je geschatte niveau</div>' +
+        '<div class="big-answer" style="font-size:2.8rem;color:var(--delft);line-height:1.1">' + E(BANDS[r.band]) + '</div>' +
+        (r.band >= 3 ? '<div class="small bold" style="color:var(--delft);margin-top:2px">tegen B1 aan</div>' : '') +
+        '<div class="small muted">' + (move ? E(move) + '. ' : '') + 'Gebaseerd op ' + A.res.length + ' opgaven: luisteren, spreken en typen.</div>' +
+        row('Luisteren', r.l) + row('Spreken', r.s) + row('Typen', r.t) +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="bold">Hoe hij klimt</div>' +
+        '<div class="tiny muted">Elke chip is één opgave. Groen is goed, rood is fout; de hoogte is het niveau van die opgave.</div>' +
+        path +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="bold">Wat dit betekent</div>' +
+        '<div class="small" style="line-height:1.7">' + meaning(r) + '</div>' +
+      '</div>' +
+      '<div class="card pad stack-sm">' +
+        '<div class="bold">Wat je nu het meest oplevert</div>' +
+        '<div class="small" style="line-height:1.7">' + advice(r) + '</div>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="v15-home">Verder met je dag</button>' +
+        '<button class="btn btn-line btn-block" style="margin-top:8px" data-act="v15-again">Nog een keer</button>' +
+      '</div>' +
+      '<div class="card pad-sm"><div class="tiny muted">Dit is een oefening, geen officiële uitslag. Spreken heb je zelf beoordeeld; de echte toets doet dat met spraakherkenning. De app heeft geen B1-materiaal, dus hoger dan A2+ kan hij je hier niet toetsen.</div></div>' +
+      '</div>';
+  }
+
+  function meaning(r) {
+    if (r.band >= 3) return 'Je zit op het hoogste wat deze app kan meten: A2+ met de grens naar B1 in zicht. Voor de Hallo-toets betekent dat: je redt je in bekende werksituaties, maar bij onverwachte vragen en snelle sprekers wordt het dun. B1 werk (langere teksten, argumenteren, nuance) heeft deze app niet, dus daar moet je zelf materiaal voor zoeken.';
+    if (r.band === 2) return 'A2: je kunt je redden in vaste werksituaties — een klant te woord staan, iets terugvragen, een korte boodschap typen. De echte toets klimt door tot hij je plafond vindt; verwacht dat je bij A2+ of B1 vastloopt op onverwachte vragen en snelheid.';
+    if (r.band === 1) return 'A1+ tot A2: de basis staat, maar de sprong naar een echt gesprek is nog groot. Je hoort de kern van een korte tekst, je typt korte zinnen goed, maar bij spreken en bij langere teksten val je terug.';
+    return 'A1: je kent de eerste zinnen en woorden, maar een scenario van twee zinnen red je nog niet. Dat is precies waar de cursus begint, dus dit is geen slecht teken — het is je startpunt.';
+  }
+  function advice(r) {
+    const all = ['l', 's', 't'].map(function (s) { return { s: s, b: r[s] }; });
+    const low = Math.min.apply(null, all.map(function (x) { return x.b; }));
+    if (low >= 2) {
+      return 'Alle drie de onderdelen zitten op het hoogste wat deze app kan meten. Voor de echte toets is wennen aan snelheid nu belangrijker dan nog een oefening: luister twee keer per week naar NOS Nieuws van de Week en houd één gesprek per week in het Nederlands met een collega. B1-materiaal moet van buiten de app komen.';
+    }
+    const weak = all.sort(function (a, b) { return a.b - b.b; })[0];
+    const name = SEC_NAME[weak.s];
+    const tips = {
+      l: 'Luisteren is je zwakste onderdeel. Doe de luisterblokken met de tekst verborgen en speel ze op 0,75 snelheid, daarna weer normaal. Eén tekst per dag, twee keer.',
+      s: 'Spreken is je zwakste onderdeel. Neem de spreekblokken van je dag serieus en zeg de zin hardop voor je hem typt. Tien minuten per week met een Nederlandse collega doet hier meer dan welke oefening ook.',
+      t: 'Typen is je zwakste onderdeel. Schrijf de schrijfopdrachten helemaal uit en lees ze daarna hardop terug; de checklist in de opdracht is dezelfde als waar de toets op let.'
+    };
+    return tips[weak.s];
+  }
+
+  /* ---------- camera en microfoon ---------- */
+  function stopMedia() {
+    if (A.stream) { try { A.stream.getTracks().forEach(t => t.stop()); } catch (e) {} A.stream = null; }
+  }
+  function toggleMedia() {
+    if (A.stream) { stopMedia(); A.media = ''; render(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { A.media = 'no'; render(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true, video: true }).then(function (s) {
+      A.stream = s; A.media = 'on';
+      render();
+      const v = document.getElementById('v15vid');
+      const box = document.getElementById('v15cam');
+      if (v) { try { v.srcObject = s; } catch (e) {} }
+      if (box) box.classList.remove('hide');
+    }).catch(function () { A.media = 'no'; render(); });
+  }
+
+  /* ---------- geluid ---------- */
+  function playFragment(slow) {
+    const it = A.item; if (!it) return;
+    if (A.played >= 2) return;
+    const rate = slow ? 0.7 : 0.95;
+    if (it.kind === 'text') v6speakText(it.text.text, rate);
+    else v4say(it.p.u || it.p.je, rate);
+    A.played++;
+    render();
+  }
+
+  /* ---------- klok ---------- */
+  function toggleTimer() {
+    if (A.timer) { clearInterval(A.timer); A.timer = null; render(); return; }
+    A.left = (A.item && A.item.sec) || 30;
+    A.timer = setInterval(function () {
+      A.left--;
+      if (A.left <= 0) { clearInterval(A.timer); A.timer = null; A.left = 0; }
+      if (A.phase === 'speak') render();
+    }, 1000);
+    render();
+  }
+  function stopTimer() { if (A.timer) { clearInterval(A.timer); A.timer = null; } }
+
+  /* ---------- schermkeuze ---------- */
+  VIEW_RENDER.proeftoets = function () {
+    if (!A.on && A.phase !== 'result') A.phase = 'start';
+    if (A.phase === 'start') return startView();
+    if (A.phase === 'listen') return listenView();
+    if (A.phase === 'speak') return speakView();
+    if (A.phase === 'type') return typeView();
+    if (A.phase === 'result') return resultView();
+    return startView();
+  };
+
+  /* ---------- bediening ---------- */
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+    if (act.indexOf('v15-') !== 0) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+    e.preventDefault();
+    const d = el.dataset;
+
+    switch (act) {
+      case 'v15-start': stopMedia(); startRun(); return;
+      case 'v15-stop': stopTimer(); A.on = false; A.phase = 'start'; navTo('proeftoets'); return;
+      case 'v15-again': stopMedia(); startRun(); return;
+      case 'v15-home': stopTimer(); stopMedia(); A.on = false; A.phase = 'start'; navTo('today'); return;
+      case 'v15-media': toggleMedia(); return;
+      case 'v15-play': playFragment(false); return;
+      case 'v15-slow': playFragment(true); return;
+      case 'v15-ans': {
+        if (A.picked) return;
+        A.picked = d.v;
+        A.pendingOk = v3norm(d.v) === v3norm(A.item.q.a);
+        render(); return;
+      }
+      case 'v15-next': {
+        const ok = !!A.pendingOk;
+        A.picked = ''; A.pendingOk = null; A.typed = '';
+        record(ok);
+        nextItem(); return;
+      }
+      case 'v15-check': {
+        if (A.picked) return;
+        A.picked = 'x';
+        A.pendingOk = alike(A.typed, A.item.a);
+        render(); return;
+      }
+      case 'v15-timer': toggleTimer(); return;
+      case 'v15-done': {
+        stopTimer();
+        A.shown = true;
+        render(); return;
+      }
+      case 'v15-el': {
+        const k = d.k;
+        A.rate.el[k] = !A.rate.el[k];
+        render(); return;
+      }
+      case 'v15-crit': {
+        A.rate.crit[d.k] = Number(d.v);
+        render(); return;
+      }
+      case 'v15-saved': {
+        if (A.rate.crit.vloeiend === undefined || A.rate.crit.grammatica === undefined) { toast('Beoordeel eerst vloeiend en grammatica'); return; }
+        const els = A.item.el || [];
+        const hit = els.filter(x => A.rate.el[x]).length;
+        const crit = (A.rate.crit.vloeiend || 0) + (A.rate.crit.grammatica || 0);
+        const ok = hit >= 2 && crit >= 2;
+        A.shown = false;
+        record(ok);
+        nextItem(); return;
+      }
+      case 'v15-wdone': {
+        const w = A.item.w;
+        const words = String(A.typed || '').trim().split(/\s+/).filter(Boolean).length;
+        const ok = words >= Math.max(8, Math.round(w.min * 0.7));
+        A.typed = '';
+        record(ok);
+        nextItem(); return;
+      }
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    const a = e.target.getAttribute && e.target.getAttribute('data-act');
+    if (a === 'v15-typed' || a === 'v15-wtext') A.typed = e.target.value;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    const a = e.target.getAttribute && e.target.getAttribute('data-act');
+    if (a !== 'v15-typed') return;
+    e.preventDefault();
+    const btn = document.querySelector('[data-act="v15-check"]');
+    if (btn) btn.click();
+  });
+
+  /* ---------- routes, navigatie en het dagscherm ---------- */
+  Object.assign(ROUTE_VIEW, { proeftoets: 'proeftoets' });
+  Object.assign(VIEW_PATH, { proeftoets: 'proeftoets' });
+
+  const v15paint = paintChrome;
+  paintChrome = function () {
+    v15paint();
+    try {
+      const host = document.getElementById('navMain');
+      if (host && !host.querySelector('[data-view="proeftoets"]')) {
+        const item = '<button class="nav-item" data-act="go" data-view="proeftoets">' + icon('award', 'ico') +
+          '<span class="lbl">Proeftoets</span><span class="nav-badge">Hallo</span></button>';
+        const cur = host.querySelector('[data-view="cursus"]');
+        if (cur && cur.insertAdjacentHTML) cur.insertAdjacentHTML('afterend', item);
+        else host.insertAdjacentHTML('afterbegin', item);
+      }
+    } catch (e) {}
+    try { if (view === 'proeftoets') document.body.classList.add('no-fab'); } catch (e) {}
+  };
+
+  const v15today = VIEW_RENDER.today;
+  VIEW_RENDER.today = function () {
+    let html = v15today();
+    const chip = '<button class="btn btn-sm btn-line" data-act="go" data-view="proeftoets">' + icon('award') + ' Proeftoets</button>';
+    const anchor = '<button class="btn btn-sm btn-line" data-act="go" data-view="sync">';
+    if (html.indexOf(anchor) >= 0) html = html.replace(anchor, chip + anchor);
+    return html;
+  };
+
+  /* ---------- start ---------- */
+  if (String(location.search || '').indexOf('test=1') >= 0) {
+    window.__v15 = {
+      get: function () { return { phase: A.phase, sec: A.sec, band: A.band, i: A.i, res: A.res.slice(), report: A.report }; },
+      start: startRun,
+      answer: function () {
+        const it = A.item; if (!it) return '';
+        if (A.phase === 'listen') return it.q.a;
+        if (A.phase === 'type') return it.kind === 'step' ? it.a : '';
+        return '';
+      },
+      els: function () { return (A.item && A.item.el) || []; },
+      kind: function () { return A.item ? A.item.kind : ''; }
+    };
+  }
+  try { render(); } catch (e) {}
+})();
+
+</script>
 </body>
 </html>
