@@ -2036,7 +2036,7 @@ const DAY = 86400000;
 const APP_VER = 2;           // stamped into every sync code; bump it when the saved shape changes
 
 const DEFAULT_STATE = {
-  v: 1, lastThema: 1, ttsRate: 1,
+  v: 1, lastThema: 1, ttsRate: 1, voice: '', readRate: 1,
   listened: {}, shadowed: {}, confidence: {}, notes: {},
   vocab: {},           // key -> {box, seen, right, wrong}
   custom: [],          // [{id, theme, a, n, en, ex}]
@@ -2262,6 +2262,48 @@ function dutchVoice() {
   return best;
 }
 
+/* Every voice the device reports, Dutch first (nl-NL before other nl), then the rest. */
+function voiceList() {
+  if (!('speechSynthesis' in window)) return [];
+  let list = [];
+  try { list = window.speechSynthesis.getVoices() || []; } catch (e) { return []; }
+  const nl = [], rest = [];
+  for (let i = 0; i < list.length; i++) {
+    const v = list[i];
+    if (!v || !v.lang) continue;
+    if (String(v.lang).toLowerCase().indexOf('nl') === 0) nl.push(v); else rest.push(v);
+  }
+  nl.sort(function (a, b) {
+    const an = String(a.lang).toLowerCase() === 'nl-nl' ? 0 : 1;
+    const bn = String(b.lang).toLowerCase() === 'nl-nl' ? 0 : 1;
+    return an - bn;
+  });
+  return nl.concat(rest);
+}
+function voiceKey(v) { return v ? String(v.voiceURI || v.name || '') : ''; }
+function hasDutchVoice() {
+  const list = voiceList();
+  for (let i = 0; i < list.length; i++) {
+    if (String(list[i].lang || '').toLowerCase().indexOf('nl') === 0) return true;
+  }
+  return false;
+}
+/* The voice chosen in the settings, if the device still has it; otherwise the first Dutch one. */
+function pickVoice() {
+  const key = state.voice || '';
+  if (key) {
+    const list = voiceList();
+    for (let i = 0; i < list.length; i++) { if (voiceKey(list[i]) === key) return list[i]; }
+  }
+  return dutchVoice();
+}
+/* Reading speed for every speak call; 1 is the normal speed. */
+function readRate() {
+  const r = Number(state.readRate);
+  if (!isFinite(r) || r < 0.4 || r > 2) return 1;
+  return Math.round(r * 10) / 10;
+}
+
 /* voices arrive asynchronously: wait for the list, and re-check on voiceschanged */
 function whenVoicesReady(cb) {
   if (!('speechSynthesis' in window)) { cb(); return; }
@@ -2271,6 +2313,7 @@ function whenVoicesReady(cb) {
   try { list = window.speechSynthesis.getVoices() || []; } catch (e) {}
   if (list.length) { run(); return; }
   try { window.speechSynthesis.addEventListener('voiceschanged', run); } catch (e) {}
+  try { window.speechSynthesis.addEventListener('voiceschanged', function () { try { if (view === 'naam') render(); } catch (e) {} }); } catch (e) {}
   if (ttsVoiceTimer) clearInterval(ttsVoiceTimer);
   ttsVoiceTries = 0;
   ttsVoiceTimer = setInterval(() => {
@@ -2305,14 +2348,14 @@ function showNoDutchVoice() {
 function speak(text) {
   if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
   const go2 = () => {
-    const v = dutchVoice();
+    const v = pickVoice();
     if (!v) { showNoDutchVoice(); return; }
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(String(text));
       u.lang = String(v.lang || 'nl-NL');
       u.voice = v;
-      u.rate = state.ttsRate || 1;
+      u.rate = readRate();
       let spoke = false;
       u.onstart = () => { spoke = true; };
       u.onerror = (ev) => {
@@ -2322,7 +2365,7 @@ function speak(text) {
       window.speechSynthesis.speak(u);
     } catch (e) { showNoDutchVoice(); }
   };
-  if (dutchVoice()) go2(); else whenVoicesReady(go2);
+  if (pickVoice()) go2(); else whenVoicesReady(go2);
 }
 function fullWord(w) { return (w.a === 'de' || w.a === 'het') ? w.a + ' ' + w.n : w.n; }
 
@@ -2515,6 +2558,47 @@ function trackRow(tr) {
   '</div>';
 }
 
+/* ================= VOICE PICKER ================= */
+function voicePickerHtml() {
+  if (!('speechSynthesis' in window)) {
+    return '<div class="tiny muted" style="margin-top:6px">Deze browser kan niet voorlezen.</div>';
+  }
+  const list = voiceList();
+  if (!list.length) {
+    return '<div class="tiny muted" style="margin-top:6px">De stemmen worden nog geladen. Open dit scherm zo meteen opnieuw.</div>';
+  }
+  if (!hasDutchVoice()) {
+    return '<div class="tiny muted" style="margin-top:6px">Dit apparaat heeft geen Nederlandse stem. Zet er een aan bij de tekst-naar-spraak-instellingen van je apparaat; de app leest dan vanzelf met die stem.</div>';
+  }
+  const cur = voiceKey(pickVoice());
+  let opts = '';
+  let dutchSeen = false, restSeen = false;
+  for (let i = 0; i < list.length; i++) {
+    const v = list[i];
+    const isNl = String(v.lang || '').toLowerCase().indexOf('nl') === 0;
+    if (!isNl && !restSeen) { opts += '<optgroup label="Andere stemmen">'; restSeen = true; }
+    if (isNl && !dutchSeen) { opts += '<optgroup label="Nederlands">'; dutchSeen = true; }
+    opts += '<option value="' + esc(voiceKey(v)) + '"' + (voiceKey(v) === cur ? ' selected' : '') + '>' +
+      esc(String(v.name || v.voiceURI || 'Stem') + (v.lang ? ' (' + v.lang + ')' : '')) + '</option>';
+  }
+  if (dutchSeen || restSeen) opts += '</optgroup>';
+  return '<div class="tiny muted" style="margin-top:4px">De stem waarmee de app Nederlands voorleest.</div>' +
+    '<select data-act="voice-pick" aria-label="Stem" style="margin-top:8px;width:100%">' + opts + '</select>' +
+    '<button class="btn btn-sm btn-line btn-block" data-act="voice-test" style="margin-top:8px">Beluister deze stem</button>';
+}
+
+function rateControlHtml(compact) {
+  const r = readRate();
+  return '<div style="margin-top:' + (compact ? '8' : '12') + 'px">' +
+    '<div class="row-between">' +
+      '<span class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Tempo</span>' +
+      '<span class="tiny bold" data-readrate-val style="color:var(--green)">' + r.toFixed(1) + '\u00d7</span>' +
+    '</div>' +
+    '<input type="range" min="0.6" max="1.2" step="0.1" value="' + r + '" data-act="read-rate" aria-label="Tempo van de stem" style="width:100%;margin-top:6px">' +
+    '<div class="tiny muted">Hoe snel de app voorleest. 1.0\u00d7 is normaal.</div>' +
+  '</div>';
+}
+
 /* ================= NAME (first open) ================= */
 VIEW_RENDER.naam = function () {
   const editing = !!state.nameSet;
@@ -2528,6 +2612,11 @@ VIEW_RENDER.naam = function () {
       '<button class="btn btn-primary" data-act="name-save" style="margin-top:10px">Verder</button>' +
       (editing ? '<div class="tiny muted">Laat je het leeg, dan groet de app je zonder naam.</div>'
                : '<div class="tiny muted">Je kunt dit later wijzigen via het menu.</div>') +
+      '<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">' +
+        '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Stem</div>' +
+        voicePickerHtml() +
+        rateControlHtml(false) +
+      '</div>' +
       (editing ? '' : '<button class="btn btn-line btn-block" data-act="go" data-view="sync" style="margin-top:8px">' + icon('refresh') + ' Ik heb al een sync-code</button>') +
     '</div>' +
   '</div>';
@@ -2740,18 +2829,18 @@ function bxPlayDialogue(k) {
   if (!ex || !ex.lines) return;
   if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
   const run = () => {
-    const v = dutchVoice();
+    const v = pickVoice();
     if (!v) { showNoDutchVoice(); return; }
     try { window.speechSynthesis.cancel(); } catch (e) {}
     ex.lines.forEach(line => {
       const u = new SpeechSynthesisUtterance(line);
-      u.lang = String(v.lang || 'nl-NL'); u.voice = v; u.rate = state.speed || 1;
+      u.lang = String(v.lang || 'nl-NL'); u.voice = v; u.rate = readRate();
       window.speechSynthesis.speak(u);
     });
     bxGet(k).played = true;
     render();
   };
-  if (dutchVoice()) run(); else whenVoicesReady(run);
+  if (pickVoice()) run(); else whenVoicesReady(run);
 }
 function bxItem(ex, k, it, i) {
   const S = bxGet(k);
@@ -3203,6 +3292,11 @@ VIEW_RENDER.words = function () {
   return '<div class="stack">' +
     '<div class="row-between"><div><h1>Woorden</h1><p class="small muted">' + nfmt(all.length) + ' kaarten · ' + nfmt(solidCount()) + ' vast</p></div>' +
       '<button class="btn btn-primary" data-act="add-word">' + icon('pen') + ' Toevoegen</button></div>' +
+    '<div class="card pad-sm stack-sm">' +
+      '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Voorlezen</div>' +
+      voicePickerHtml() +
+      rateControlHtml(true) +
+    '</div>' +
     '<div class="card pad-sm stack-sm">' +
       '<input type="search" data-act="word-q" value="' + esc(wordFilter.q) + '" placeholder="Zoek in het Nederlands of Engels...">' +
       '<div class="row" style="gap:6px">' +
@@ -5756,16 +5850,16 @@ function transcriptBox(lines, tr) {
 function speakTimes(text, times) {
   if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
   const go2 = () => {
-    const v = dutchVoice();
+    const v = pickVoice();
     if (!v) { showNoDutchVoice(); return; }
     try { window.speechSynthesis.cancel(); } catch (e) {}
     for (let i = 0; i < times; i++) {
       const u = new SpeechSynthesisUtterance(String(text));
-      u.lang = String(v.lang || 'nl-NL'); u.voice = v; u.rate = state.speed || 1;
+      u.lang = String(v.lang || 'nl-NL'); u.voice = v; u.rate = readRate();
       window.speechSynthesis.speak(u);
     }
   };
-  if (dutchVoice()) go2(); else whenVoicesReady(go2);
+  if (pickVoice()) go2(); else whenVoicesReady(go2);
 }
 
 /* ============================================================
@@ -6033,6 +6127,14 @@ function spSndRound(kl, S) {
 }
 document.addEventListener('input', function (e) {
   const el = e.target;
+  if (el.getAttribute('data-act') === 'read-rate') {
+    const v = Math.round(Number(el.value) * 10) / 10;
+    state.readRate = v;
+    save(true);
+    $$('[data-act="read-rate"]').forEach(function (o) { if (o !== el) o.value = v; });
+    $$('[data-readrate-val]').forEach(function (o) { o.textContent = v.toFixed(1) + '\u00d7'; });
+    return;
+  }
   if (el.getAttribute('data-act') !== 'au-speed') return;
   const v = Number(el.value);
   auSpeed(v);
@@ -6284,6 +6386,7 @@ document.addEventListener('click', function (e) {
       break;
     }
     case 'name-cancel': go('today'); break;
+    case 'voice-test': speak('Hallo, dit is de stem die de app gebruikt.'); break;
     case 'prac-jump': pracStart(Number(d.theme), d.kind); break;
     case 'prac-back': pracBack(); break;
     case 'prac-again': pracStart(prac.theme, prac.kind); break;
@@ -6569,6 +6672,7 @@ document.addEventListener('change', function (e) {
   else if (act === 'audio-type') { audioFilter.type = el.value; render(); }
   else if (act === 'audio-status') { audioFilter.status = el.value; render(); }
   else if (act === 'verb-aux') { verbAux = el.value; render(); }
+  else if (act === 'voice-pick') { state.voice = el.value; save(true); speak('Hallo, dit is de stem die de app gebruikt.'); }
 });
 
 $('#importFile').addEventListener('change', function (e) {
@@ -7715,18 +7819,18 @@ function v4say(text, rate) {
   if (!t) return;
   if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
   const go2 = function () {
-    const v = dutchVoice();
+    const v = pickVoice();
     if (!v) { showNoDutchVoice(); return; }
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(t);
       u.lang = String(v.lang || 'nl-NL');
       u.voice = v;
-      u.rate = rate || state.ttsRate || 1;
+      u.rate = rate || readRate();
       window.speechSynthesis.speak(u);
     } catch (e) { showNoDutchVoice(); }
   };
-  if (dutchVoice()) go2(); else whenVoicesReady(go2);
+  if (pickVoice()) go2(); else whenVoicesReady(go2);
 }
 function v4mmss(s) {
   s = Math.max(0, Math.round(s));
@@ -9970,6 +10074,11 @@ VIEW_RENDER.words = function () {
     '<div class="row-between"><div><h1>Woorden</h1><p class="small muted">' + nfmt(all.length) + ' kaarten · ' + nfmt(solidCount()) + ' vast</p></div>' +
       '<button class="btn btn-primary" data-act="add-word">' + icon('pen') + ' Toevoegen</button></div>' +
     '<div class="card pad-sm stack-sm">' +
+      '<div class="tiny bold" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Voorlezen</div>' +
+      voicePickerHtml() +
+      rateControlHtml(true) +
+    '</div>' +
+    '<div class="card pad-sm stack-sm">' +
       '<input type="search" data-act="word-q" value="' + esc(wordFilter.q) + '" placeholder="Zoek in het Nederlands of Engels...">' +
       '<div class="row" style="gap:6px">' +
         '<select data-act="word-band" style="flex:1 1 140px">' +
@@ -10582,7 +10691,7 @@ let v6queue = 0;
 function v6speakText(text, rate) {
   const parts = String(text || '').replace(/\n+/g, ' ').match(/[^.!?]+[.!?]?/g) || [];
   if (!('speechSynthesis' in window)) { showNoDutchVoice(); return; }
-  const voice = dutchVoice();
+  const voice = pickVoice();
   if (!voice) { showNoDutchVoice(); return; }
   try { window.speechSynthesis.cancel(); } catch (e) {}
   parts.forEach(function (p) {
@@ -10592,7 +10701,7 @@ function v6speakText(text, rate) {
       const u = new SpeechSynthesisUtterance(t);
       u.lang = String(voice.lang || 'nl-NL');
       u.voice = voice;
-      u.rate = rate || 0.95;
+      u.rate = rate || readRate();
       window.speechSynthesis.speak(u);
     } catch (e) { showNoDutchVoice(); }
   });
