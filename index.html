@@ -602,6 +602,9 @@ input[type=text]:focus{outline:3px solid #93C5FD;outline-offset:1px;border-color
     <span class="brand-txt"><b>Spreektaal</b><span id="brandSub">Dutch A0 → A2</span></span>
   </button>
   <div class="topbar-sp"></div>
+  <button class="icon-btn" data-act="voice-sheet" aria-label="Stem en tempo" title="Stem en tempo">
+    <svg><use href="#i-volume"/></svg>
+  </button>
   <button class="icon-btn" data-act="open-search" aria-label="Zoeken">
     <svg><use href="#i-search"/></svg>
   </button>
@@ -2596,6 +2599,15 @@ function rateControlHtml(compact) {
     '</div>' +
     '<input type="range" min="0.6" max="1.2" step="0.1" value="' + r + '" data-act="read-rate" aria-label="Tempo van de stem" style="width:100%;margin-top:6px">' +
     '<div class="tiny muted">Hoe snel de app voorleest. 1.0\u00d7 is normaal.</div>' +
+  '</div>';
+}
+
+function voiceSheetHtml() {
+  return '<div class="stack-sm">' +
+    '<div class="tiny muted">Kies de stem en het tempo waarmee de app Nederlands voorleest. Het geldt meteen, op elke plek in de app.</div>' +
+    voicePickerHtml() +
+    rateControlHtml(false) +
+    '<button class="btn btn-line btn-block" data-act="close-modal" style="margin-top:14px">Klaar</button>' +
   '</div>';
 }
 
@@ -6386,6 +6398,7 @@ document.addEventListener('click', function (e) {
       break;
     }
     case 'name-cancel': go('today'); break;
+    case 'voice-sheet': openModal('Stem en tempo', voiceSheetHtml()); break;
     case 'voice-test': speak('Hallo, dit is de stem die de app gebruikt.'); break;
     case 'prac-jump': pracStart(Number(d.theme), d.kind); break;
     case 'prac-back': pracBack(); break;
